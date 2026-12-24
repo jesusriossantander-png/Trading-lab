@@ -1486,12 +1486,12 @@ plotshape(sellStudy, 'Sell', shape.triangledown, location.abovebar, #EE82EE, tex
 /* ===== Guardado en la nube (opcional) =====
    La app siempre guarda en este navegador. Si se conecta la nube (functions/api/sync.js en Cloudflare Pages),
    cada dato se copia también ahí. Nunca se pisa a ciegas: cada cambio dice sobre qué revisión se hizo, y si
-   otro dispositivo guardó antes, se juntan. Lo que llega de otro dispositivo se aplica al abrir la página,
-   porque la app tiene sus datos en memoria. */
+   otro dispositivo guardó antes, se juntan. Lo que llega de otro dispositivo se aplica en el momento si la app
+   sabe tomarlo sin recargar (LabSync.live); si no, al abrir la página. */
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'symbol', 'tf', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -1499,8 +1499,9 @@ window.LabSync = (() => {
   let st = { state: cfg ? 'wait' : 'off', msg: '', last: read('last', null) };
   let timer = null, busy = false, again = false, lastPush = 0, lastPull = 0, fails = 0, frozen = false;
   const held = new Set(), subs = [];
-  const vivas = {};   // claves que la app sabe tomar sin recargar la página
-  const tomar = (docs) => { if (frozen || !docs.length) return; apply(docs); docs.forEach(d => { try { vivas[d.k](); } catch {} }); };
+  const vivas = {};   // claves que la app sabe tomar sin recargar la página: clave (o prefijo terminado en ':') -> { f, puede }
+  const viva = (k) => vivas[k] || vivas[k.replace(/[^:]*$/, '')];
+  const tomar = (docs) => { if (frozen || !docs.length) return; apply(docs); new Set(docs.map(d => viva(d.k).f)).forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
   const set = (state, msg = '') => { st = { ...st, state, msg }; subs.forEach(f => { try { f(status()); } catch {} }); };
   const status = () => ({ ...st, on: !!cfg, held: held.size });
   const hash = (s) => { if (s === null || s === undefined) return ''; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -1543,6 +1544,8 @@ window.LabSync = (() => {
     }
     return null;
   }
+  // lo que se está viendo: si este dispositivo nunca lo sincronizó, vale lo de la nube
+  const VISTA = new Set(['lab:symbol', 'lab:tf']);
   const canMerge = (k) => k !== 'lab:inds';     // los indicadores del gráfico son un estado, no una biblioteca
   const isMap = (k) => k === 'lab:edDrafts' || k === 'lab:indDef';
   function apply(docs, link) {
@@ -1553,7 +1556,7 @@ window.LabSync = (() => {
       if (cur !== d.v && dirty(d.k) && cur !== null && d.v !== null) {
         let m = canMerge(d.k) ? merge(cur, d.v) : null;
         if (m === null && isMap(d.k)) try { m = JSON.stringify({ ...JSON.parse(d.v), ...JSON.parse(cur) }); } catch {}
-        if (m !== null) v = m; else if (!link) { v = cur; clash = true; }   // al conectar por primera vez gana lo que ya estaba en la nube
+        if (m !== null) v = m; else if (!link && !(VISTA.has(d.k) && !base[d.k])) { v = cur; clash = true; }   // al conectar por primera vez gana lo que ya estaba en la nube
       } else if (cur !== null && d.v === null && dirty(d.k)) v = cur;       // borrado allá, cambiado acá: se conserva
       if (v !== cur) { if (v === null) localStorage.removeItem(d.k); else localStorage.setItem(d.k, v); }
       base[d.k] = clash ? { ...rh, keep: 1 } : rh;
@@ -1580,7 +1583,7 @@ window.LabSync = (() => {
         }
         if (!ch.length) break;
         const r = await call('', { body: JSON.stringify({ changes: ch }), ...opt });
-        r.results.forEach((x, i) => { if (x.ok) base[x.k] = { rev: x.rev, h: hash(ch[i].v) }; else if (vivas[x.k]) { tomar([x]); again = true; } else held.add(x.k); });
+        r.results.forEach((x, i) => { if (x.ok) base[x.k] = { rev: x.rev, h: hash(ch[i].v) }; else if (viva(x.k)) { if (viva(x.k).puede(x.v)) tomar([x]); again = true; } else held.add(x.k); });
         write('base', base);
       }
       fails = 0; lastPush = Date.now(); done();
@@ -1600,22 +1603,31 @@ window.LabSync = (() => {
   }
   // ¿otro dispositivo guardó algo desde que se abrió la página?
   async function peek() {
-    if (!cfg || busy || st.state === 'stop' || Date.now() - lastPull < 20000) return; lastPull = Date.now();
-    try { const j = await call('?since=' + cursor); j.docs.forEach(d => { if (!LOCAL.has(d.k) && (!base[d.k] || d.rev > base[d.k].rev)) { if (localStorage.getItem(d.k) === d.v) base[d.k] = { rev: d.rev, h: hash(d.v) }; else if (vivas[d.k]) tomar([d]); else held.add(d.k); } }); set(st.state === 'wait' ? 'ok' : st.state, ''); touch(); }
+    if (!cfg || busy || st.state === 'stop' || Date.now() - lastPull < 8000) return; lastPull = Date.now();
+    try { const j = await call('?since=' + cursor); const cur = cursor, nuevos = []; let falta = false;
+      // si justo se está usando (por ejemplo, dibujando), queda para la próxima vuelta
+      j.docs.forEach(d => {
+        if (LOCAL.has(d.k) || (base[d.k] && d.rev <= base[d.k].rev)) return;
+        if (localStorage.getItem(d.k) === d.v) base[d.k] = { rev: d.rev, h: hash(d.v) };
+        else if (viva(d.k) && viva(d.k).puede(d.v)) nuevos.push(d);
+        else { falta = true; if (!viva(d.k)) held.add(d.k); }
+      });
+      tomar(nuevos); cursor = falta ? cur : Math.max(cur, j.rev); write('base', base); write('cursor', cursor);
+      set(st.state === 'wait' ? 'ok' : st.state, ''); touch(); }
     catch (e) { bad(e); }
   }
   async function pull(link, ms) { const j = await call('?since=' + (link ? 0 : cursor), { ms }); lastPull = Date.now(); apply(j.docs, link); held.clear(); return j; }
 
   const ready = !cfg ? Promise.resolve() : pull(false, 4000).then(() => { set('ok'); touch(); }, bad);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') peek(); else if (cfg && !frozen) { const n = dirtyKeys().reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0); clearTimeout(timer); push(n < 50000 ? { keepalive: true } : {}); } });
-  setInterval(() => { if (document.visibilityState === 'visible') peek(); }, 90000);
+  setInterval(() => { if (document.visibilityState === 'visible') peek(); }, 12000);
 
   return {
     ready, touch, status, frozen: () => frozen, on: (f) => subs.push(f), now: () => push(),
     check: (key) => call('?since=0', {}, key),
     async connect(key) { frozen = true; cfg = { key }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
     disconnect() { cfg = null; clearTimeout(timer); ['cfg', 'base', 'cursor', 'last'].forEach(k => write(k, null)); base = {}; cursor = 0; held.clear(); st.last = null; set('off'); },
-    live: (k, f) => { vivas[k] = f; },
+    live: (k, f, puede = () => true) => { vivas[k] = { f, puede }; },
     api: (url, body) => call('', { url, ...(body ? { body: JSON.stringify(body) } : {}) }),
     history: () => call('?history=1'), version: (id) => call('?version=' + id),
     // guardar lo pendiente y volver a abrir con lo que llegó de otro dispositivo
@@ -2788,6 +2800,7 @@ const Picker = (() => {
     const on = box.querySelector('.prow.on'); on && on.scrollIntoView({ block: 'nearest' });
   }
   function renderTabs() { $('#ptabs').innerHTML = CATS.map(([k, l]) => `<button data-pcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join(''); }
+  LabSync.live('lab:favs', () => { favs = store.get('favs', favs); try { Watch.tick(); Watch.render(); } catch {} if (!$('#pick').hidden) renderList(); });
   function toggleFav(s) { favs = favs.includes(s) ? favs.filter(x => x !== s) : [...favs, s]; store.set('favs', favs); try { Watch.tick(); Watch.render(); } catch {} }
   function open(callback, current, typed = '') {
     cb = callback; q = typed; hi = 0; $('#pq').value = typed; $('#pick').hidden = false; renderTabs(); renderList();
@@ -3539,7 +3552,9 @@ const Alerts = (() => {
       try {
         if (supported && Notification.permission === 'default') await Notification.requestPermission();
         if (supported && Notification.permission === 'granted' && nube() && puede && reg) { store.set('pushOff', false); await registrar(); toast('Notificaciones activadas', 'Este dispositivo va a recibir las alertas aunque la app esté cerrada.', 'buy'); await traer(); }
-      } catch (x) { sub = null; if (!auto) e.err = 'No se pudieron activar: ' + (x.message || x); }
+      } catch (x) { sub = null; if (!auto) e.err = /push service/i.test(x.message) ? (navigator.brave
+        ? 'Brave tiene apagado el servicio de notificaciones. Abrí brave://settings/privacy, activá "Usar los servicios de Google para la mensajería push", reiniciá Brave y volvé a tocar Activar.'
+        : 'El navegador no pudo conectarse con su servicio de notificaciones. Revisá la conexión o el bloqueador, y volvé a intentar.') : 'No se pudieron activar: ' + (x.message || x); }
       pintar();
     }
     async function desactivar() {
@@ -5091,6 +5106,7 @@ const Draw = (() => {
   $('#drawBar').addEventListener('touchstart', (e) => e.stopPropagation(), { capture: true, passive: true });
   $('#toggleDraw').onclick = () => { barOpen = !barOpen; store.set('drawBar', barOpen); if (!barOpen) setTool('cursor'); renderBar(); };
   function load() { list = store.get(key(), []); sel = null; ruler = null; creating = null; renderBar(); req(); }
+  LabSync.live('lab:draw:', () => { if (JSON.stringify(store.get(key(), [])) !== JSON.stringify(list)) load(); }, () => !drag && !creating);
   function resetAll() { try { Object.keys(localStorage).filter(k => k.startsWith('lab:draw:')).forEach(k => localStorage.removeItem(k)); } catch {} load(); }
   renderBar();
   function hitAt(p, touch) { const h = hitTest(p, touch); return h ? h.d.id : null; }
@@ -6095,7 +6111,7 @@ const Cloud = (() => {
         <div class="datarow"><button class="btn" data-cl="now">Guardar ahora</button><button class="btn ghost" data-cl="hist">Versiones anteriores</button></div>
         ${hist ? (hist.map(h => `<div class="libitem"><div class="n"><b>${esc(nameOf(h.k))}</b><span>${fdate(h.t)} · ${Math.max(1, Math.round(h.size / 1024))} KB</span></div><button class="mini" data-cl="back" data-id="${h.id}">Volver a esta</button></div>`).join('') || '<p class="hint">Todavía no hay versiones anteriores.</p>') : ''}
         <button class="btn ghost" data-cl="off" style="width:100%">Desconectar este dispositivo</button>`
-      : `<p class="hint">Tus indicadores, estrategias, dibujos y operaciones se copian a tu cuenta de Cloudflare. No se pierden si se borra el navegador, y los ves en la PC y el celular.</p>
+      : `<p class="hint">Tus indicadores, estrategias, dibujos, alertas y operaciones, y el símbolo y la temporalidad que estás viendo, se copian a tu cuenta de Cloudflare. No se pierden si se borra el navegador, y los ves en la PC y el celular.</p>
         <div class="datarow"><button class="btn" data-cl="on">Conectar</button></div>`);
   };
   async function act(k, id, refresh, backup) {
@@ -6197,6 +6213,22 @@ symIn.addEventListener('focus', () => symIn.select());
     const h = tester.getBoundingClientRect().height + (e.key === 'ArrowUp' ? 30 : -30);
     if (h < 70) setTester(false); else { setTester(true); tester.style.height = Math.min(innerHeight - 180, h) + 'px'; store.set('testerH', Math.round(h)); }
   });
+})();
+
+/* ---------- Lo que se cambia en otro dispositivo se ve acá sin recargar ---------- */
+(() => {
+  const ver = () => {
+    const sym = store.get('symbol', S.symbol), tf = store.get('tf', S.tf); if (sym === S.symbol && tf === S.tf) return;
+    S.symbol = sym; S.tf = tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === tf)); load();
+  };
+  // con velas importadas de un archivo, o eligiendo otro símbolo, no se cambia el gráfico
+  const libre = () => S.src !== 'csv' && $('#pick').hidden;
+  LabSync.live('lab:symbol', ver, libre); LabSync.live('lab:tf', ver, libre);
+  LabSync.live('lab:inds', () => {
+    const v = store.get('inds', S.inds); if (JSON.stringify(v) === JSON.stringify(S.inds)) return;
+    S.inds = v; if (S.bars.length) buildIndicators(); try { Multi.redraw(); } catch {}
+  // un indicador propio que acá todavía no está espera a "Actualizar"
+  }, (v) => !$('.drawer.open') && $$('.tvdlg').every(d => d.hidden) && JSON.parse(v || '[]').every(i => i.type !== 'user' || IndLib.some(u => u.id === i.def)));
 })();
 
 if (innerWidth < 700) setTester(false);
