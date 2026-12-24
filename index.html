@@ -228,6 +228,25 @@ textarea.code{width:100%;min-height:340px;background:var(--bg);border:1px solid 
 .drawsel[hidden]{display:none}
 .drawsel{max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}
 @media (max-width:700px){.drawsel .sw{width:26px;height:26px;flex:none}.drawsel .wd,.drawsel .ic{min-width:34px;height:34px;flex:none}}
+/* opciones de un dibujo: al costado, para ver el cambio en el gráfico; en el celular, desde abajo */
+#drawDlg{background:none;justify-content:flex-end;align-items:flex-start;padding:52px 90px 20px}
+#drawDlg .tvbox{width:min(420px,100%);height:min(620px,calc(100vh - 80px))}
+#drawDlg .tvgrp{padding:14px 0 4px}
+#drawDlg input[type=color]{flex:none;width:44px;height:30px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+#drawDlg input[type=range]{width:130px;accent-color:var(--blue)}
+.dlv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-bottom:10px}
+.dlv>div{display:flex;align-items:center;gap:6px;min-width:0}
+.dlv input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--blue)}
+.dlv input[type=number]{flex:1;min-width:0;width:0;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px}
+#drawDlg .dlv input[type=color]{width:32px}
+.dlv .x{flex:none;width:22px;padding:0}
+#drawDlg .dpt{flex-wrap:wrap} .dpt input{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px;color:var(--text);color-scheme:dark}
+#drawDlg .dpt input[type=number]{width:100px} #drawDlg .dpt label{min-width:56px}
+.dtf{display:flex;flex-wrap:wrap;gap:6px} .dtf .mini[aria-pressed="true"]{background:var(--blue);color:#fff}
+@media (max-width:700px){#drawDlg{padding:0;align-items:flex-end}#drawDlg .tvbox{width:100%;height:56vh;height:56dvh;border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}#drawDlg input:not([type=checkbox]):not([type=color]),#drawDlg select,#drawDlg textarea{font-size:16px}#drawDlg .dpt label{flex:1 0 100%}#drawDlg .dpt input[type=number]{flex:1}#drawDlg .tvfoot2{gap:6px;padding:8px 10px}}
+.drawsel .opt{gap:5px;padding:0 8px 0 4px;flex:none;white-space:nowrap}
+.drawbar .grp{position:relative}
+.drawbar .grp::after{content:"";position:absolute;right:3px;bottom:3px;border:3px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;opacity:.6}
 .drawsel .sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
 .drawsel .sw[aria-pressed="true"]{border-color:#fff}
 .drawsel .wd,.drawsel .ic{min-width:30px;height:30px;border-radius:4px;background:none;border:0;color:var(--text);display:flex;align-items:center;justify-content:center;font-size:12px}
@@ -314,6 +333,7 @@ i.live.on{background:var(--up)}
 #ctx.sheet .ctx-i{padding:13px 18px;font-size:15px}
 .ctx-i:hover{background:var(--panel2)}
 .ctx-i.danger{color:var(--down)}
+.ctx-i.on{color:var(--blue)}
 .ctx-ic{width:20px;text-align:center;flex:none}
 .ctx-sep{height:1px;background:var(--line);margin:4px 0}
 .ctx-sw{display:flex;gap:10px;padding:8px 16px}
@@ -412,7 +432,8 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 .sess .m{flex:1;font-size:12px}
 .sess .m span{color:var(--muted)}
 @media (max-width:700px){
-  .drawbar{flex-wrap:wrap;max-width:200px;bottom:30px}
+  .drawbar{flex-wrap:wrap;max-width:216px;bottom:30px}
+  .drawbar .dsep{display:none}
   .drawbar button{width:38px;height:38px}
   .resetview{right:76px}
   .mgrid{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -435,6 +456,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 #mid>#grid{flex:1;min-width:0}
 #mid>.drawbar{--cols:1;position:static;flex:none;width:calc(8px + 36px*var(--cols));display:grid;grid-template-columns:repeat(var(--cols),34px);justify-content:center;align-content:start;gap:2px;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:6px 0;overflow:hidden auto}
 #mid>.drawbar[hidden]{display:none}
+#mid>.drawbar button{height:32px}
 #mid>.drawbar .dsep{grid-column:1/-1;justify-self:center;width:24px;height:1px;margin:4px 0}
 #mid>.drawbar button[aria-pressed="true"]{background:none;color:var(--blue)}
 #watch{flex:none;width:270px;border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);min-height:0}
@@ -627,6 +649,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <div class="tvtabs" role="tablist"><button data-stab="in" aria-pressed="true">Entradas</button><button data-stab="st" aria-pressed="false">Estilo</button></div>
     <div class="tvsbody"><div id="instList"></div></div>
     <div class="tvfoot2"><button class="mini" data-sdef title="Volver a los valores de fábrica">Restablecer</button><button class="mini" data-ssave title="Usar estos valores cada vez que lo agregue">Predeterminar</button><span style="flex:1"></span><button class="btn ghost" data-scancel>Cancelar</button><button class="btn" data-sok>Aceptar</button></div>
+  </div>
+</div>
+<div class="tvdlg" id="drawDlg" hidden>
+  <div class="tvbox small" role="dialog" aria-labelledby="drawTitle">
+    <div class="tvhead"><b id="drawTitle"></b><button class="x" data-dx="no" aria-label="Cancelar">×</button></div>
+    <div class="tvsbody" id="drawOpts"></div>
+    <div class="tvfoot2"><button class="mini" data-def="reset" title="Volver a los valores de fábrica">Restablecer</button><button class="mini" data-def="save" title="Usar estos ajustes en los próximos dibujos de este tipo">Predeterminar</button><span style="flex:1"></span><button class="btn ghost" data-dx="no">Cancelar</button><button class="btn" data-dx="ok">Aceptar</button></div>
   </div>
 </div>
 <aside class="drawer" id="stratDrawer" aria-label="Estrategia" aria-hidden="true">
@@ -1544,7 +1573,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -4882,31 +4911,80 @@ const Multi = (() => {
   return { keys: () => cells.map(c => keyOf(c.slot)), onFeed, refresh, redraw: refresh };
 })();
 
-/* ---------- Dibujo: líneas, Fibonacci y regla ---------- */
+/* ---------- Dibujo: líneas, Fibonacci, formas, posiciones y regla ---------- */
 const Draw = (() => {
   const I = (p) => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${p}</svg>`;
-  const TOOLS = [
-    ['cursor', 'Cursor (mover y seleccionar)', I('<path d="M5 3l10 6-4.5 1.2L13 15l-2 1-2.4-4.8L5 14z" stroke-linejoin="round"/>')],
-    ['trend', 'Línea de tendencia', I('<path d="M4 16L16 4"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>')],
-    ['hline', 'Línea horizontal', I('<path d="M2 10h16"/><circle cx="10" cy="10" r="1.6"/>')],
-    ['vline', 'Línea vertical', I('<path d="M10 2v16"/><circle cx="10" cy="10" r="1.6"/>')],
-    ['fib', 'Retroceso de Fibonacci', I('<path d="M3 4h14M3 8h14M3 11h14M3 16h14" /><path d="M4 16L16 4" stroke-dasharray="2 2"/>')],
-    ['fibext', 'Extensión de Fibonacci', I('<path d="M3 15l4-7 4 5" stroke-dasharray="2 2"/><path d="M11 3h7M11 7h7M11 11h7"/>')],
-    ['ruler', 'Regla (medir precio y tiempo)', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>')],
+  // clave: [nombre, icono, tipo guardado, puntos que se marcan, ajustes iniciales]
+  // los tipos trend, hline, vline, fib y fibext son los de siempre: las alertas y los dibujos viejos dependen de ellos
+  const TOOLS = {
+    cursor: ['Cursor (mover y seleccionar)', I('<path d="M5 3l10 6-4.5 1.2L13 15l-2 1-2.4-4.8L5 14z" stroke-linejoin="round"/>')],
+    trend: ['Línea de tendencia', I('<path d="M4 16L16 4"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>'), 'trend', 2],
+    ray: ['Rayo', I('<path d="M4 16L18 2"/><circle cx="4" cy="16" r="1.6"/><circle cx="11" cy="9" r="1.6"/>'), 'trend', 2, { ext: true }],
+    extended: ['Línea extendida', I('<path d="M2 18L18 2"/><circle cx="7" cy="13" r="1.6"/><circle cx="13" cy="7" r="1.6"/>'), 'trend', 2, { ext: true, extL: true }],
+    info: ['Línea con información', I('<path d="M3 17L12 8"/><circle cx="3" cy="17" r="1.4"/><rect x="11" y="2" width="7" height="6" rx="1"/>'), 'trend', 2, { info: true }],
+    arrow: ['Flecha', I('<path d="M4 16L16 4M9 4h7v7"/>'), 'trend', 2, { arrow: true }],
+    hline: ['Línea horizontal', I('<path d="M2 10h16"/><circle cx="10" cy="10" r="1.6"/>'), 'hline', 1],
+    hray: ['Rayo horizontal', I('<path d="M4 10h14"/><circle cx="4" cy="10" r="1.6"/>'), 'hline', 1, { ray: true }],
+    vline: ['Línea vertical', I('<path d="M10 2v16"/><circle cx="10" cy="10" r="1.6"/>'), 'vline', 1],
+    cross: ['Líneas cruzadas', I('<path d="M10 2v16M2 10h16"/>'), 'cross', 1],
+    channel: ['Canal paralelo', I('<path d="M2 12L13 3M7 17L18 8"/><path d="M4.5 14.5L15.500 5.500" stroke-dasharray="2 2"/>'), 'channel', 3],
+    pitch: ['Tridente de Andrews', I('<path d="M3 15L17 5M6 6l8-4M10 16l8-5M6 6l4 10"/>'), 'pitch', 3],
+    fib: ['Retroceso de Fibonacci', I('<path d="M3 4h14M3 8h14M3 11h14M3 16h14" /><path d="M4 16L16 4" stroke-dasharray="2 2"/>'), 'fib', 2],
+    fibext: ['Extensión de Fibonacci', I('<path d="M3 15l4-7 4 5" stroke-dasharray="2 2"/><path d="M11 3h7M11 7h7M11 11h7"/>'), 'fibext', 3],
+    fibchan: ['Canal de Fibonacci', I('<path d="M2 10L12 2M3 13L15 4M5 16L18 6"/>'), 'fibchan', 3],
+    fibtime: ['Zonas temporales de Fibonacci', I('<path d="M3 3v14M6 3v14M10 3v14M17 3v14"/>'), 'fibtime', 2],
+    fibfan: ['Abanico de Fibonacci', I('<path d="M3 17L17 3M3 17L17 8M3 17l14-4M3 17h14"/>'), 'fibfan', 2],
+    rect: ['Rectángulo', I('<rect x="3" y="5" width="14" height="10"/>'), 'rect', 2],
+    ellipse: ['Elipse', I('<ellipse cx="10" cy="10" rx="7.500" ry="5"/>'), 'ellipse', 2],
+    tri: ['Triángulo', I('<path d="M10 3l7 13H3z"/>'), 'tri', 3],
+    brush: ['Pincel', I('<path d="M3 15c3-8 5 2 8-4s3-6 6-7"/>'), 'brush', 0],
+    text: ['Texto', I('<path d="M4 5V3.500h12V5M10 3.500v13M7.500 16.500h5"/>'), 'text', 1],
+    long: ['Posición larga', I('<rect x="3" y="3" width="14" height="8"/><path d="M3 11v5h14v-5M10 9V5M8 7l2-2 2 2"/>'), 'long', 1],
+    short: ['Posición corta', I('<rect x="3" y="9" width="14" height="8"/><path d="M3 9V4h14v5M10 11v4M8 13l2 2 2-2"/>'), 'short', 1],
+    range: ['Rango de precio y fecha', I('<rect x="3" y="3" width="14" height="14" stroke-dasharray="2 2"/><path d="M10 14V6M8 8l2-2 2 2M6 11h8"/>'), 'range', 2],
+    ruler: ['Regla (se borra al tocar)', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>'), 'ruler', 2],
+  };
+  const GROUPS = [
+    ['lines', 'Líneas y canales', ['trend', 'ray', 'extended', 'info', 'arrow', 'hline', 'hray', 'vline', 'cross', 'channel', 'pitch']],
+    ['fibs', 'Fibonacci', ['fib', 'fibext', 'fibchan', 'fibtime', 'fibfan']],
+    ['shapes', 'Formas', ['rect', 'ellipse', 'tri', 'brush']],
+    ['pos', 'Posiciones y medición', ['long', 'short', 'range', 'ruler']],
   ];
-  const FIB = [[0, '#787b86'], [0.236, '#f23645'], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.786, '#00bcd4'], [1, '#787b86'], [1.618, '#2962ff'], [2.618, '#9c27b0']];
-  const FIBX = [[0, '#787b86'], [0.382, '#ff9800'], [0.618, '#089981'], [1, '#787b86'], [1.272, '#00bcd4'], [1.618, '#2962ff'], [2, '#e040fb'], [2.618, '#9c27b0']];
-  const need = { trend: 2, fib: 2, ruler: 2, fibext: 3 };
-  let list = [], tool = 'cursor', sel = null, ruler = null, creating = null, drag = null, lastP = null, touchNow = null;
-  let magnet = store.get('drawMagnet', true);
-  const undo = [];
-  const snap = () => { undo.push(JSON.stringify(list)); if (undo.length > 50) undo.shift(); };
+  const lvs = (a) => a.map(([v, c, off]) => ({ v, c, on: !off }));
+  const FIB = lvs([[0, '#787b86'], [0.236, '#f23645'], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.786, '#00bcd4'], [1, '#787b86'], [1.272, '#ff9800', 1], [1.414, '#f23645', 1], [1.618, '#2962ff'], [2, '#089981', 1], [2.272, '#ff9800', 1], [2.414, '#4caf50', 1], [2.618, '#9c27b0'], [3.618, '#9c27b0', 1], [4.236, '#e91e63', 1], [4.618, '#e91e63', 1]]);
+  const FIBX = lvs([[0, '#787b86'], [0.236, '#f23645', 1], [0.382, '#ff9800'], [0.5, '#4caf50', 1], [0.618, '#089981'], [0.786, '#00bcd4', 1], [1, '#787b86'], [1.272, '#00bcd4'], [1.414, '#f23645', 1], [1.618, '#2962ff'], [2, '#e040fb'], [2.618, '#9c27b0'], [3.618, '#9c27b0', 1], [4.236, '#e91e63', 1]]);
+  const FIBC = lvs([[0, '#787b86'], [0.236, '#f23645', 1], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.786, '#00bcd4', 1], [1, '#787b86'], [1.618, '#2962ff'], [2.618, '#9c27b0', 1]]);
+  const FIBT = lvs([[0, '#787b86'], [1, '#2962ff'], [2, '#2962ff'], [3, '#2962ff'], [5, '#2962ff'], [8, '#2962ff'], [13, '#2962ff'], [21, '#2962ff'], [34, '#2962ff'], [55, '#2962ff', 1]]);
+  const FIBF = lvs([[0, '#787b86'], [0.25, '#ff9800', 1], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.75, '#00bcd4', 1], [1, '#787b86']]);
+  const line = { color: '#2962ff', w: 2, style: 'solid' }, thin = { ...line, w: 1.5 }, area = { ...line, fill: true, fa: 15 };
+  const fibo = { w: 1, style: 'solid', one: false, color: '#2962ff', fill: true, fa: 10, tl: true, prices: true, vals: 'v', pos: 'left', size: 11 };
+  const posn = { up: '#089981', down: '#f23645', fa: 20, acct: 1000, risk: 1, size: 11, stats: true };
+  const BASE = {
+    trend: line, hline: { ...thin, price: true }, vline: thin, cross: { ...thin, price: true }, channel: { ...area, fa: 12, mid: true }, pitch: { ...area, fa: 8 },
+    rect: area, ellipse: area, tri: area, brush: line, text: { color: '#ffffff', size: 14, bg: false, bgc: '#2962ff' },
+    fib: { ...fibo, lv: FIB }, fibext: { ...fibo, lv: FIBX }, fibchan: { ...fibo, prices: false, tl: false, lv: FIBC }, fibtime: { ...fibo, fill: false, tl: true, lv: FIBT }, fibfan: { ...fibo, prices: false, tl: false, lv: FIBF },
+    long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true },
+  };
+  const opt = (d) => ({ ...BASE[d.type], ...d });
+  const kOf = (d) => d.k && TOOLS[d.k] && TOOLS[d.k][2] === d.type ? d.k : d.type;
+  const nameOf = (d) => (TOOLS[kOf(d)] || ['Dibujo'])[0];
+  const isFib = (d) => d.type.startsWith('fib'), isPos = (d) => d.type === 'long' || d.type === 'short';
+  const KEEP_KEYS = ['id', 'type', 'k', 'pts', 'text', 'lock', 'tfs'];
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  let list = [], tool = 'cursor', sel = null, ruler = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
+  let magnet = store.get('drawMagnet', true), keep = store.get('drawKeep', false), lockAll = store.get('drawLock', false);
+  const last = { lines: 'trend', fibs: 'fib', shapes: 'rect', pos: 'long', ...store.get('drawLast', {}) };
+  let undo = [], redo = [];
+  const snap = (s) => { undo.push(s || JSON.stringify(list)); if (undo.length > 50) undo.shift(); redo = []; };
   const COLORS = ['#2962ff', '#f23645', '#089981', '#f7a600', '#e040fb', '#ffffff'];
   let visible = store.get('drawVisible', true), barOpen = store.get('drawBar', innerWidth > 700);
   const key = () => 'draw:' + S.symbol;
   const persist = () => store.set(key(), list);
   const uid = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const step = () => D && D.t.length > 1 ? D.t[D.t.length - 1] - D.t[D.t.length - 2] : 36e5;
+  const locked = (d) => lockAll || !!d.lock;
+  const shown = (d) => !Array.isArray(d.tfs) || d.tfs.includes(S.tf);
+  const make = (k, pts) => clone({ ...(TOOLS[k][4] || {}), ...(store.get('drawDef', {})[k] || {}), id: uid(), type: TOOLS[k][2], ...(k !== TOOLS[k][2] ? { k } : {}), pts });
   // tiempo real <-> índice lógico (funciona aunque cambies de temporalidad)
   function tToL(t) {
     const a = D.t, n = a.length; if (!n) return null;
@@ -4921,111 +4999,218 @@ const Draw = (() => {
     if (l >= n - 1) return a[n - 1] + (l - (n - 1)) * step();
     const i = Math.floor(l); return a[i] + (l - i) * (a[i + 1] - a[i]);
   }
-  const ts = () => main.timeScale();
-  function xy(pt) { const l = tToL(pt.t); const x = l === null ? null : ts().logicalToCoordinate(l); const y = candle.priceToCoordinate(pt.p); return x === null || y === null ? null : { x, y }; }
+  const ts = () => main.timeScale(), yOf = (p) => candle.priceToCoordinate(p);
+  function xy(pt) { const l = tToL(pt.t); const x = l === null ? null : ts().logicalToCoordinate(l); const y = yOf(pt.p); return x === null || y === null ? null : { x, y }; }
   function pt(x, y, snap) {
     const l = ts().coordinateToLogical(x), p = candle.coordinateToPrice(y); if (l === null || p === null) return null;
     if (snap && magnet && D) { // imán: pegar al máximo, mínimo, apertura o cierre más cercano
       const i = Math.round(l);
       if (i >= 0 && i < D.t.length) {
         let best = null, bd = snap;
-        for (const v of [D.h[i], D.l[i], D.o[i], D.c[i]]) { const yy = candle.priceToCoordinate(v); if (yy !== null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = v; } }
+        for (const v of [D.h[i], D.l[i], D.o[i], D.c[i]]) { const yy = yOf(v); if (yy !== null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = v; } }
         if (best !== null) return { t: D.t[i], p: best };
       }
     }
     return { t: Math.round(lToT(l)), p };
   }
-  const HINTS = { trend: ['Arrastrá desde el primer punto hasta el segundo', 'Tocá el segundo punto'], fib: ['Arrastrá desde el inicio hasta el final del movimiento', 'Tocá el final del movimiento'],
-    fibext: ['Arrastrá el impulso: de A a B', 'Tocá el punto B', 'Tocá el punto C (el retroceso)'], ruler: ['Arrastrá para medir', 'Tocá el punto final'],
-    hline: ['Tocá el precio de la línea'], vline: ['Tocá la vela de la línea'] };
+  const H2 = ['Arrastrá desde el primer punto hasta el segundo', 'Tocá el segundo punto'];
+  const HINTS = { fib: ['Arrastrá desde el inicio hasta el final del movimiento', 'Tocá el final del movimiento'], fibext: ['Arrastrá el impulso: de A a B', 'Tocá el punto B', 'Tocá el punto C (el retroceso)'],
+    channel: ['Arrastrá la primera línea del canal', 'Tocá el segundo punto', 'Tocá dónde va la línea paralela'], fibchan: ['Arrastrá la línea base del canal', 'Tocá el segundo punto', 'Tocá dónde va el nivel 1'],
+    pitch: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'], tri: ['Arrastrá el primer lado', 'Tocá el segundo punto', 'Tocá el tercer punto'],
+    fibtime: ['Arrastrá para marcar la primera zona', 'Tocá el final de la primera zona'], ruler: ['Arrastrá para medir', 'Tocá el punto final'], range: ['Arrastrá para medir', 'Tocá el punto final'],
+    hline: ['Tocá el precio de la línea'], vline: ['Tocá la vela de la línea'], cross: ['Tocá el punto donde se cruzan'], brush: ['Dibujá arrastrando'], text: ['Tocá dónde va el texto'],
+    long: ['Tocá el precio de entrada'], short: ['Tocá el precio de entrada'] };
   function hint() {
-    const el = $('#drawHint');
+    const el = $('#drawHint'), h = (t) => HINTS[t] || H2;
     let t = '';
-    if (creating) t = HINTS[creating.type][Math.min(creating.stage, HINTS[creating.type].length - 1)];
-    else if (tool !== 'cursor') t = HINTS[tool][0];
+    if (creating) t = h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
+    else if (tool !== 'cursor') t = h(TOOLS[tool][2])[0];
     else if (ruler) t = 'Tocá en cualquier lugar para quitar la regla';
     el.textContent = t; el.hidden = !t;
     renderSel();
   }
   // barra flotante del dibujo seleccionado (como en TradingView)
+  const STYLES = [['solid', 'Continua'], ['dash', 'Discontinua'], ['dot', 'Punteada']], DASH = { dash: [6, 4], dot: [1.5, 3] };
+  const styleIcon = (s) => `<svg width="22" height="20" viewBox="0 0 22 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h20" ${s === 'dash' ? 'stroke-dasharray="5 3"' : s === 'dot' ? 'stroke-dasharray="2 3"' : ''}/></svg>`;
+  const GEAR = I('<path d="M2 5h8M14 5h4M2 10h2M8 10h10M2 15h10M16 15h2"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="14" cy="15" r="2"/>');
+  const LOCK = (on) => I(`<rect x="4.500" y="9" width="11" height="8" rx="1"/><path d="${on ? 'M7 9V6.500a3 3 0 016 0V9' : 'M7 9V5.500a3 3 0 015.800-1'}"/>`);
+  const quick = (d) => !isFib(d) && !isPos(d) && d.type !== 'range', hasLine = (d) => 'w' in BASE[d.type];
   let selKey = '';
   function renderSel() {
     const box = $('#drawSel'), d = sel && list.find(x => x.id === sel);
-    if (!d || tool !== 'cursor' || drag) { box.hidden = true; selKey = ''; return; }
-    const k = d.id + (d.color || '') + (d.w || '') + (d.ext ? 1 : 0); box.hidden = false; if (k === selKey) return; selKey = k;
-    const lines = d.type !== 'fib' && d.type !== 'fibext';
-    box.innerHTML = (lines ? COLORS.map(c => `<button class="sw" data-col="${c}" style="background:${c}" aria-label="Color" aria-pressed="${(d.color || '#2962ff') === c}"></button>`).join('') + '<span class="dsep"></span>'
-      + [1, 2, 3].map(w => `<button class="wd" data-w="${w}" aria-label="Grosor ${w}" aria-pressed="${(d.w || (d.type === 'trend' ? 2 : 1.5)) === w || ((d.w || 0) === 0 && w === 2)}"><span style="display:block;width:16px;height:${w}px;background:currentColor"></span></button>`).join('') + '<span class="dsep"></span>' : '')
-      + (d.type === 'trend' ? `<button class="ic" data-ext aria-pressed="${!!d.ext}" title="Extender hacia la derecha" aria-label="Extender hacia la derecha">${I('<path d="M3 14L13 6"/><path d="M13 6l4-3" stroke-dasharray="2 2"/>')}</button>` : '')
+    if (!d || tool !== 'cursor' || drag || dlg) { box.hidden = true; selKey = ''; return; }
+    const o = opt(d), k = JSON.stringify({ ...d, pts: 0 }); box.hidden = false; if (k === selKey) return; selKey = k;
+    box.innerHTML = `<button class="ic opt" data-opt title="Opciones: ${esc(nameOf(d))}">${GEAR}<span>${isFib(d) ? 'Niveles' : 'Opciones'}</span></button><span class="dsep"></span>`
+      + (quick(d) ? COLORS.map(c => `<button class="sw" data-col="${c}" style="background:${c}" aria-label="Color" aria-pressed="${o.color === c}"></button>`).join('') + '<span class="dsep"></span>' : '')
+      + (hasLine(d) ? (quick(d) ? [1, 2, 3].map(w => `<button class="wd" data-w="${w}" aria-label="Grosor ${w}" aria-pressed="${o.w === w}"><span style="display:block;width:16px;height:${w}px;background:currentColor"></span></button>`).join('') : '')
+        + `<button class="ic" data-style title="Tipo de línea" aria-label="Tipo de línea">${styleIcon(o.style)}</button>` : '')
+      + (d.type === 'trend' ? `<button class="ic" data-ext aria-pressed="${!!d.ext}" title="Extender la línea" aria-label="Extender la línea">${I('<path d="M3 14L13 6"/><path d="M13 6l4-3" stroke-dasharray="2 2"/>')}</button>` : '')
       + (d.type === 'hline' || d.type === 'trend' ? `<button class="ic" data-alert title="Crear alerta en esta línea" aria-label="Crear alerta en esta línea">${I('<path d="M6 13V9a4 4 0 018 0v4l1.3 1.8H4.7L6 13zM8.5 16.5a1.5 1.5 0 003 0"/>')}</button>` : '')
+      + `<button class="ic" data-lock aria-pressed="${!!d.lock}" title="${d.lock ? 'Desbloquear' : 'Bloquear'}" aria-label="${d.lock ? 'Desbloquear' : 'Bloquear'}">${LOCK(d.lock)}</button>`
       + `<button class="ic" data-clone title="Duplicar" aria-label="Duplicar">${I('<rect x="6" y="6" width="10" height="10" rx="1"/><path d="M4 13V4h9"/>')}</button>`
       + `<button class="ic" data-rm title="Borrar" aria-label="Borrar" style="color:var(--down)">${I('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>')}</button>`;
   }
   const req = () => { PRIM._p && PRIM._p.requestUpdate(); hint(); };
   const fmtDur = (ms) => { const m = Math.round(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return [d && d + 'd', h && h + 'h', mi && mi + 'm'].filter(Boolean).join(' ') || '0m'; };
+  const nf = (v, d = 2) => isFinite(v) ? v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const sg = (v) => v >= 0 ? '+' : '−';
+  const delta = (a, b) => { const dp = b.p - a.p, bars = Math.round(tToL(b.t) - tToL(a.t)); return [`${sg(dp)}${fp(Math.abs(dp))} (${sg(dp)}${nf(Math.abs(dp / a.p * 100))}%)`, `${bars} velas · ${fmtDur(Math.abs(bars) * step())}`]; };
+
+  /* ---- geometría: cada dibujo se arma con piezas simples, que sirven para pintar y para saber qué se tocó ----
+     l: línea · f: relleno · t: texto · b: cartel. "hit" en f y t indica que tocar adentro también selecciona. */
+  function reach(a, b, W, H) { // hasta dónde llega la línea a→b dentro del gráfico
+    const dx = b.x - a.x, dy = b.y - a.y, c = [];
+    if (dx > 0) c.push((W - a.x) / dx); else if (dx < 0) c.push(-a.x / dx);
+    if (dy > 0) c.push((H - a.y) / dy); else if (dy < 0) c.push(-a.y / dy);
+    const t = Math.max(1, c.length ? Math.min(...c) : 1); return { x: a.x + dx * t, y: a.y + dy * t };
+  }
+  function geom(d, W, H) {
+    const o = opt(d), P = d.pts.map(xy), G = [], col = o.color, st = { c: col, w: o.w, s: o.style };
+    if (!P.length || P.some(p => !p)) return { G, P: [] };
+    const L = (a, b, q = st) => G.push({ k: 'l', a, b, ...q });
+    const F = (pts, c, fa, hit) => G.push({ k: 'f', pts, c, fa: fa / 100, hit });
+    const T = (s, x, y, c = col, q = {}) => G.push({ k: 't', s, x, y, c, al: 'left', bl: 'bottom', size: 11, ...q });
+    const two = (a, b) => [o.extL ? reach(b, a, W, H) : a, o.ext ? reach(a, b, W, H) : b];
+    const lv = isFib(d) ? (Array.isArray(o.lv) ? o.lv : BASE[d.type].lv).filter(l => l.on && isFinite(l.v)).sort((a, b) => a.v - b.v) : null, lc = (l) => o.one ? o.color : l.c;
+    const lbl = (l, pr) => [o.vals === 'v' ? String(l.v) : o.vals === 'p' ? nf(l.v * 100, 1) + '%' : '', o.prices && pr !== undefined ? (o.vals === 'n' ? fp(pr) : `(${fp(pr)})`) : ''].filter(Boolean).join(' ');
+    const guide = { c: '#787b86', w: 1, s: 'dash' };
+    const bands = (x1, x2, price) => { // niveles horizontales de Fibonacci
+      const X1 = o.extL ? 0 : x1, X2 = o.ext ? W : x2; let prev = null;
+      for (const l of lv) {
+        const pr = price(l.v), y = yOf(pr); if (y === null) continue; const c = lc(l), s = lbl(l, pr);
+        if (prev !== null && o.fill) F([{ x: X1, y: prev }, { x: X2, y: prev }, { x: X2, y }, { x: X1, y }], c, o.fa);
+        L({ x: X1, y }, { x: X2, y }, { ...st, c });
+        if (s) o.pos === 'right' ? T(s, X2 - 4, y - 2, c, { al: 'right', size: o.size }) : o.pos === 'center' ? T(s, (X1 + X2) / 2, y - 2, c, { al: 'center', size: o.size }) : T(s, X1 + 4, y - 2, c, { size: o.size });
+        prev = y;
+      }
+    };
+    const note = (x, y, al = 'left') => { if (d.text) T(d.text, x, y, col, { al, size: 12 }); };
+    switch (d.type) {
+      case 'trend': {
+        const [a, b] = two(P[0], P[1]); L(a, b);
+        if (o.arrow) { const e = P[1], g = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x), n = 9 + o.w * 2; for (const s of [2.6, -2.6]) L(e, { x: e.x + n * Math.cos(g + s), y: e.y + n * Math.sin(g + s) }, { ...st, s: 'solid' }); }
+        if (o.info) G.push({ k: 'b', x: P[1].x + 12, y: P[1].y - 20, lines: delta(d.pts[0], d.pts[1]), c: '#363a45' });
+        note((P[0].x + P[1].x) / 2, (P[0].y + P[1].y) / 2 - 6, 'center'); break;
+      }
+      case 'hline': L({ x: o.ray ? P[0].x : 0, y: P[0].y }, { x: W, y: P[0].y }); if (o.price) T(fp(d.pts[0].p), W - 6, P[0].y - 3, col, { al: 'right' }); note(o.ray ? P[0].x + 8 : 8, P[0].y - 3); break;
+      case 'vline': L({ x: P[0].x, y: 0 }, { x: P[0].x, y: H }); note(P[0].x + 6, H - 12); break;
+      case 'cross': L({ x: P[0].x, y: 0 }, { x: P[0].x, y: H }); L({ x: 0, y: P[0].y }, { x: W, y: P[0].y }); if (o.price) T(fp(d.pts[0].p), W - 6, P[0].y - 3, col, { al: 'right' }); break;
+      case 'channel': case 'fibchan': {
+        const dx = P[1].x - P[0].x, off = dx ? P[2].y - (P[0].y + (P[1].y - P[0].y) * (P[2].x - P[0].x) / dx) : 0;
+        const at = (v) => two({ x: P[0].x, y: P[0].y + off * v }, { x: P[1].x, y: P[1].y + off * v });
+        if (lv) {
+          let prev = null;
+          for (const l of lv) { const [a, b] = at(l.v), c = lc(l), s = lbl(l); if (prev && o.fill) F([...prev, b, a], c, o.fa); L(a, b, { ...st, c }); if (s) o.pos === 'right' ? T(s, b.x + 4, b.y, c, { bl: 'middle', size: o.size }) : T(s, a.x - 4, a.y, c, { al: 'right', bl: 'middle', size: o.size }); prev = [a, b]; }
+        } else {
+          const A = at(0), B = at(1); if (o.fill) F([A[0], A[1], B[1], B[0]], col, o.fa); L(...A); L(...B); if (o.mid) L(...at(.5), { ...st, w: 1, s: 'dash' });
+          note((P[0].x + P[1].x) / 2, Math.min((P[0].y + P[1].y) / 2, (P[0].y + P[1].y) / 2 + off) - 6, 'center');
+        }
+        break;
+      }
+      case 'pitch': {
+        const m = { x: (P[1].x + P[2].x) / 2, y: (P[1].y + P[2].y) / 2 }, v = { x: m.x - P[0].x, y: m.y - P[0].y }, go = (p) => reach(p, { x: p.x + v.x, y: p.y + v.y }, W, H);
+        if (v.x || v.y) { const b = go(P[1]), c = go(P[2]); if (o.fill) F([P[1], b, c, P[2]], col, o.fa); L(P[0], go(P[0])); L(P[1], b); L(P[2], c); }
+        L(P[1], P[2]); break;
+      }
+      case 'fib': {
+        const x1 = Math.min(P[0].x, P[1].x), x2 = Math.max(P[0].x, P[1].x, x1 + 30), A = d.pts[o.rev ? 1 : 0].p, B = d.pts[o.rev ? 0 : 1].p;
+        bands(x1, x2, (v) => B + (A - B) * v); if (o.tl) L(P[0], P[1], guide); break;
+      }
+      case 'fibext': {
+        const mv = d.pts[1].p - d.pts[0].p, x1 = P[2].x;
+        if (d.stage === undefined || d.stage > 1) bands(x1, x1 + Math.max(60, Math.abs(P[1].x - P[0].x)), (v) => d.pts[2].p + mv * v);
+        if (o.tl || d.stage !== undefined) { L(P[0], P[1], guide); L(P[1], P[2], guide); } break;
+      }
+      case 'fibtime': {
+        const u = tToL(d.pts[1].t) - tToL(d.pts[0].t), l0 = tToL(d.pts[0].t); let prev = null;
+        for (const l of lv) { const x = ts().logicalToCoordinate(l0 + u * l.v), c = lc(l); if (x === null) continue; if (prev !== null && o.fill) F([{ x: prev, y: 0 }, { x, y: 0 }, { x, y: H }, { x: prev, y: H }], c, o.fa); L({ x, y: 0 }, { x, y: H }, { ...st, c }); if (o.vals !== 'n') T(String(l.v), x + 4, H - 6, c, { size: o.size }); prev = x; }
+        if (o.tl) L(P[0], P[1], guide); break;
+      }
+      case 'fibfan': {
+        let prev = null;
+        for (const l of lv) {
+          const pr = d.pts[1].p + (d.pts[0].p - d.pts[1].p) * l.v, y = yOf(pr); if (y === null) continue;
+          const e = { x: P[1].x, y }, b = P[1].x === P[0].x ? e : reach(P[0], e, W, H), c = lc(l), s = lbl(l, pr);
+          if (prev && o.fill) F([P[0], prev, b], c, o.fa); L(P[0], b, { ...st, c }); if (s) T(s, e.x + 4, e.y - 2, c, { size: o.size }); prev = b;
+        }
+        break;
+      }
+      case 'rect': { const [a, b] = P, x1 = o.extL ? 0 : Math.min(a.x, b.x), x2 = o.ext ? W : Math.max(a.x, b.x), q = [{ x: x1, y: a.y }, { x: x2, y: a.y }, { x: x2, y: b.y }, { x: x1, y: b.y }];
+        if (o.fill) F(q, col, o.fa); q.forEach((p, i) => L(p, q[(i + 1) % 4])); note(x1 + 6, Math.min(a.y, b.y) + 18); break; }
+      case 'ellipse': { const cx = (P[0].x + P[1].x) / 2, cy = (P[0].y + P[1].y) / 2, rx = Math.abs(P[1].x - P[0].x) / 2, ry = Math.abs(P[1].y - P[0].y) / 2, q = Array.from({ length: 60 }, (_, i) => ({ x: cx + rx * Math.cos(i * Math.PI / 30), y: cy + ry * Math.sin(i * Math.PI / 30) }));
+        if (o.fill) F(q, col, o.fa); G.push({ k: 'p', pts: [...q, q[0]], ...st }); note(cx, cy + 6, 'center'); break; }
+      case 'tri': if (o.fill) F(P, col, o.fa); P.forEach((p, i) => L(p, P[(i + 1) % 3])); break;
+      case 'brush': G.push({ k: 'p', pts: P, ...st }); break;
+      case 'text': { const ls = String(d.text || 'Texto').split('\n'), h = o.size * 1.3; if (o.bg) G.push({ k: 'b', x: P[0].x, y: P[0].y, lines: ls, c: o.bgc, tc: col, size: o.size, hit: true }); else ls.forEach((s, i) => T(s, P[0].x, P[0].y + i * h, col, { bl: 'top', size: o.size, hit: true })); break; }
+      case 'long': case 'short': {
+        const [E, Tg, Sl] = d.pts, x1 = Math.min(P[0].x, P[1].x), x2 = Math.max(P[0].x, P[1].x), box = (y) => [{ x: x1, y: P[0].y }, { x: x2, y: P[0].y }, { x: x2, y }, { x: x1, y }];
+        F(box(P[1].y), o.up, o.fa, true); F(box(P[2].y), o.down, o.fa, true);
+        L({ x: x1, y: P[1].y }, { x: x2, y: P[1].y }, { c: o.up, w: 1, s: 'solid' }); L({ x: x1, y: P[2].y }, { x: x2, y: P[2].y }, { c: o.down, w: 1, s: 'solid' }); L({ x: x1, y: P[0].y }, { x: x2, y: P[0].y }, { c: '#b2b5be', w: 1, s: 'solid' });
+        if (o.stats) {
+          const g = Math.abs(Tg.p - E.p), r = Math.abs(E.p - Sl.p), q = r ? o.acct * o.risk / 100 / r : 0, mx = (x1 + x2) / 2, hi = P[1].y < P[2].y, pc = (v) => nf(v / E.p * 100) + '%', hh = o.size + 10;
+          const vis = x2 > 0 && x1 < W, B = (s, y, c) => G.push({ k: 'b', x: mx, y, cx: true, clamp: vis, lines: [s], c, size: o.size });
+          B(`Objetivo ${fp(Tg.p)} (${pc(g)}) · +${nf(q * g)}`, hi ? P[1].y - hh - 2 : P[1].y + 2, o.up);
+          B(`Stop ${fp(Sl.p)} (${pc(r)}) · −${nf(q * r)}`, hi ? P[2].y + 2 : P[2].y - hh - 2, o.down);
+          B(`Riesgo/beneficio ${r ? nf(g / r) : '—'} · Cantidad ${q ? q.toLocaleString('es-AR', { maximumSignificantDigits: 5 }) : '—'}`, P[0].y - hh / 2, '#363a45');
+        }
+        break;
+      }
+      case 'range': case 'ruler': {
+        const a = d.pts[0], b = d.pts[1], up = b.p >= a.p, c = o.auto ? (up ? '#2962ff' : '#f23645') : o.color, q = { c, w: 1.5, s: 'solid' }, mx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
+        if (o.fill) F([P[0], { x: P[1].x, y: P[0].y }, P[1], { x: P[0].x, y: P[1].y }], c, o.fa, true);
+        if (o.dprice) L({ x: mx, y: P[0].y }, { x: mx, y: P[1].y }, q); if (o.dtime) L({ x: P[0].x, y: my }, { x: P[1].x, y: my }, q);
+        const ls = delta(a, b).filter((_, i) => i ? o.dtime : o.dprice), top = Math.min(P[0].y, P[1].y), bot = Math.max(P[0].y, P[1].y);
+        if (ls.length) G.push({ k: 'b', x: mx, y: up ? top - 8 - ls.length * 17 : bot + 6, cx: true, lines: ls, c, size: 12, clamp: Math.max(P[0].x, P[1].x) > 0 && Math.min(P[0].x, P[1].x) < W, top: bot > 0 && top < H });
+      }
+    }
+    return { G, P };
+  }
+  // puntos que se pueden arrastrar: [x, y, cómo cambia el dibujo]
+  function handles(d, P) {
+    if (!P.length || d.type === 'brush') return [];
+    const all = P.map((p, i) => ({ ...p, set: (c) => { d.pts[i] = c; } }));
+    if (d.type === 'channel' || d.type === 'fibchan') { // el tercer punto se agarra desde el medio de la paralela
+      const dx = P[1].x - P[0].x, off = dx ? P[2].y - (P[0].y + (P[1].y - P[0].y) * (P[2].x - P[0].x) / dx) : 0; all[2].x = (P[0].x + P[1].x) / 2; all[2].y = (P[0].y + P[1].y) / 2 + off;
+    }
+    if (d.type === 'rect' || d.type === 'ellipse' || d.type === 'range') all.push({ x: P[0].x, y: P[1].y, set: (c) => { d.pts[0].t = c.t; d.pts[1].p = c.p; } }, { x: P[1].x, y: P[0].y, set: (c) => { d.pts[1].t = c.t; d.pts[0].p = c.p; } });
+    if (isPos(d)) {
+      const s = d.type === 'long' ? 1 : -1, [E, T, X] = d.pts, over = (a, b) => (a - b) * s > 0 ? a : b, under = (a, b) => (a - b) * s < 0 ? a : b;
+      return [{ ...P[0], set: (c) => { E.t = Math.min(c.t, T.t); E.p = under(over(c.p, X.p), T.p); } }, { x: P[0].x, y: P[1].y, set: (c) => { T.p = over(c.p, E.p); } }, { x: P[0].x, y: P[2].y, set: (c) => { X.p = under(c.p, E.p); } },
+        { x: P[1].x, y: P[0].y, set: (c) => { T.t = X.t = Math.max(c.t, E.t + step()); } }];
+    }
+    return all;
+  }
 
   /* ---- pintar ---- */
+  const FF = getComputedStyle(document.body).fontFamily;
+  const hex = (c) => /^#[0-9a-f]{6}$/i.test(c) ? c : '#2962ff', alpha = (c, a) => hex(c) + Math.round(Math.max(0, Math.min(1, a || 0)) * 255).toString(16).padStart(2, '0');
+  let mctx = null;
+  const textW = (s, size) => { mctx = mctx || document.createElement('canvas').getContext('2d'); mctx.font = `${size}px ${FF}`; return mctx.measureText(s).width; };
+  function bbox(g, W) { // cartel: posición y tamaño
+    const size = g.size || 11, w = Math.max(...g.lines.map(s => textW(s, size))) + 14, h = g.lines.length * size * 1.4 + 6;
+    let x = g.cx ? g.x - w / 2 : g.x, y = g.y; if (g.clamp) x = Math.max(4, Math.min(x, W - w - 4)); if (g.top) y = Math.max(4, y); return { x, y, w, h, size };
+  }
   function paint({ context: c, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
     if (!D || !D.t.length) return;
-    const W = bitmapSize.width;
-    const L = (x1, y1, x2, y2, col, w = 1, dash) => { c.beginPath(); c.setLineDash(dash ? dash.map(v => v * hr) : []); c.strokeStyle = col; c.lineWidth = w * hr; c.moveTo(x1 * hr, y1 * vr); c.lineTo(x2 * hr, y2 * vr); c.stroke(); c.setLineDash([]); };
-    const T = (s, x, y, col, align = 'left', base = 'bottom') => { c.font = `${11 * vr}px ${getComputedStyle(document.body).fontFamily}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = base; c.fillText(s, x * hr, y * vr); };
+    const W = bitmapSize.width / hr, H = bitmapSize.height / vr;
+    const T = (s, x, y, col, align = 'left', base = 'bottom', size = 11) => { c.font = `${size * vr}px ${FF}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = base; c.fillText(s, x * hr, y * vr); };
+    const path = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x * hr, p.y * vr) : c.moveTo(p.x * hr, p.y * vr)); };
     const big = matchMedia('(pointer: coarse)').matches;
-    const H = (p, on) => { if (!p) return; c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = on ? '#2962ff' : '#2962ff'; c.stroke(); };
-    const items = [...(visible ? list : []), ...(creating ? [creating] : []), ...(ruler ? [ruler] : [])];
+    const items = [...(visible ? list.filter(shown) : []), ...(creating ? [creating] : []), ...(ruler ? [ruler] : [])];
     for (const d of items) {
-      const P = d.pts.map(xy), on = d.id === sel || d === creating, col = d.color || '#2962ff';
-      if (d.type === 'trend' && P[0] && P[1]) {
-        let x2 = P[1].x, y2 = P[1].y;
-        if (d.ext && P[1].x !== P[0].x) { const m = (P[1].y - P[0].y) / (P[1].x - P[0].x), dir = P[1].x > P[0].x ? 1 : -1; x2 = dir > 0 ? W / hr : 0; y2 = P[0].y + m * (x2 - P[0].x); }
-        L(P[0].x, P[0].y, x2, y2, col, d.w || 2); if (on) P.forEach(p => H(p, on));
+      if (!BASE[d.type]) continue;
+      const { G, P } = geom(d, W, H), on = d.id === sel || d === creating;
+      for (const g of G) {
+        if (g.k === 'f') { path(g.pts); c.closePath(); c.fillStyle = alpha(g.c, g.fa); c.fill(); }
+        else if (g.k === 'l' || g.k === 'p') { path(g.k === 'l' ? [g.a, g.b] : g.pts); c.setLineDash((DASH[g.s] || []).map(v => v * hr * Math.max(1, g.w / 1.5))); c.strokeStyle = hex(g.c); c.lineWidth = g.w * hr; c.lineJoin = 'round'; c.stroke(); c.setLineDash([]); }
+        else if (g.k === 't') T(g.s, g.x, g.y, hex(g.c), g.al, g.bl, g.size);
+        else { const b = bbox(g, W); c.fillStyle = hex(g.c); c.fillRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr); g.lines.forEach((s, i) => T(s, b.x + 7, b.y + 3 + (i + .5) * b.size * 1.4, g.tc || '#ffffff', 'left', 'middle', b.size)); }
       }
-      if (d.type === 'hline' && P[0]) { L(0, P[0].y, W / hr, P[0].y, col, d.w || 1.5); T(fp(d.pts[0].p), W / hr - 6, P[0].y - 3, col, 'right'); if (on) H(P[0], on); }
-      if (d.type === 'vline' && P[0]) { L(P[0].x, 0, P[0].x, bitmapSize.height / vr, col, d.w || 1.5); if (on) H(P[0], on); }
+      if (!on || !P.length) continue;
+      if (!locked(d)) for (const p of handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
       // dibujo seleccionado: precio de cada punto pegado al eje (como TradingView)
-      if (on && d.type !== 'vline' && d.type !== 'ruler') d.pts.forEach((q, k) => { const p = P[k]; if (!p) return;
-        const txt = fp(q.p); c.font = `${11 * vr}px ${getComputedStyle(document.body).fontFamily}`; const tw = c.measureText(txt).width / hr + 10;
-        c.fillStyle = '#2962ff'; c.fillRect(W - tw * hr, (p.y - 9) * vr, tw * hr, 18 * vr); T(txt, W / hr - tw + 5, p.y, '#fff', 'left', 'middle'); });
-      if (d.type === 'fib' && P[0] && P[1]) {
-        const x1 = Math.min(P[0].x, P[1].x), x2 = Math.max(P[0].x, P[1].x, x1 + 30), A = d.pts[0].p, B = d.pts[1].p;
-        let prevY = null;
-        for (const [lv, lc] of FIB) {
-          const pr = B + (A - B) * lv, y = candle.priceToCoordinate(pr); if (y === null) continue;
-          if (prevY !== null) { c.fillStyle = lc + '1a'; c.fillRect(x1 * hr, Math.min(y, prevY) * vr, (x2 - x1) * hr, Math.abs(y - prevY) * vr); }
-          L(x1, y, x2, y, lc, 1); T(`${lv} (${fp(pr)})`, x1 + 4, y - 2, lc); prevY = y;
-        }
-        L(P[0].x, P[0].y, P[1].x, P[1].y, '#787b86', 1, [4, 4]); if (on) P.forEach(p => H(p, on));
-      }
-      if (d.type === 'fibext' && P[0] && P[1]) {
-        L(P[0].x, P[0].y, P[1].x, P[1].y, '#787b86', 1, [4, 4]);
-        if (P[2]) {
-          L(P[1].x, P[1].y, P[2].x, P[2].y, '#787b86', 1, [4, 4]);
-          const x1 = P[2].x, x2 = x1 + Math.max(60, Math.abs(P[1].x - P[0].x)), mv = d.pts[1].p - d.pts[0].p, C = d.pts[2].p;
-          let prevY = null;
-          for (const [lv, lc] of FIBX) {
-            const pr = C + mv * lv, y = candle.priceToCoordinate(pr); if (y === null) continue;
-            if (prevY !== null) { c.fillStyle = lc + '1a'; c.fillRect(x1 * hr, Math.min(y, prevY) * vr, (x2 - x1) * hr, Math.abs(y - prevY) * vr); }
-            L(x1, y, x2, y, lc, 1); T(`${lv} (${fp(pr)})`, x1 + 4, y - 2, lc); prevY = y;
-          }
-        }
-        if (on) P.forEach(p => H(p, on));
-      }
-      if (d.type === 'ruler' && P[0] && P[1]) {
-        const a = d.pts[0], b = d.pts[1], dp = b.p - a.p, upw = dp >= 0, col2 = upw ? '41,98,255' : '242,54,69';
-        const x1 = Math.min(P[0].x, P[1].x), y1 = Math.min(P[0].y, P[1].y), w = Math.abs(P[1].x - P[0].x), hh = Math.abs(P[1].y - P[0].y);
-        c.fillStyle = `rgba(${col2},.18)`; c.fillRect(x1 * hr, y1 * vr, w * hr, hh * vr);
-        const mx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
-        L(mx, P[0].y, mx, P[1].y, `rgb(${col2})`, 1.5); L(P[0].x, my, P[1].x, my, `rgb(${col2})`, 1.5);
-        const bars = Math.round(tToL(b.t) - tToL(a.t));
-        const l1 = `${upw ? '+' : '−'}${fp(Math.abs(dp))} (${upw ? '+' : '−'}${Math.abs(dp / a.p * 100).toLocaleString('es-AR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%)`;
-        const l2 = `${bars} velas · ${fmtDur(Math.abs(bars) * step())}`;
-        c.font = `${12 * vr}px ${getComputedStyle(document.body).fontFamily}`;
-        const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) / hr + 16;
-        let bx = mx - tw / 2, by = upw ? Math.min(P[0].y, P[1].y) - 46 : Math.max(P[0].y, P[1].y) + 6;
-        bx = Math.max(4, Math.min(bx, W / hr - tw - 4)); by = Math.max(4, by);
-        c.fillStyle = `rgb(${col2})`; c.fillRect(bx * hr, by * vr, tw * hr, 40 * vr);
-        T(l1, bx + 8, by + 18, '#fff', 'left', 'alphabetic'); T(l2, bx + 8, by + 34, '#fff', 'left', 'alphabetic');
-      }
+      if (!['vline', 'ruler', 'brush', 'text', 'fibtime'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
+        c.fillStyle = '#2962ff'; c.fillRect((W - tw) * hr, (p.y - 9) * vr, tw * hr, 18 * vr); T(txt, W - tw + 5, p.y, '#fff', 'left', 'middle'); });
     }
   }
   function paintTouch(sc) {
@@ -5034,7 +5219,7 @@ const Draw = (() => {
     c.setLineDash([3 * hr, 3 * hr]); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = hr;
     c.beginPath(); c.moveTo(0, P.y * vr); c.lineTo(bitmapSize.width, P.y * vr); c.moveTo(P.x * hr, 0); c.lineTo(P.x * hr, bitmapSize.height); c.stroke(); c.setLineDash([]);
     const txt = `${fp(touchNow.p)} · ${fdate(touchNow.t)}`;
-    c.font = `${12 * vr}px ${getComputedStyle(document.body).fontFamily}`;
+    c.font = `${12 * vr}px ${FF}`;
     const w = c.measureText(txt).width / hr + 16;
     let bx = Math.max(4, Math.min(P.x - w / 2, bitmapSize.width / hr - w - 4)), by = P.y - 70; if (by < 4) by = P.y + 40;
     c.fillStyle = 'rgba(41,98,255,.95)'; c.fillRect(bx * hr, by * vr, w * hr, 24 * vr);
@@ -5046,26 +5231,27 @@ const Draw = (() => {
 
   /* ---- selección ---- */
   const segDist = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); };
+  const inside = (p, q) => { let r = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i].y > p.y) !== (q[j].y > p.y) && p.x < (q[j].x - q[i].x) * (p.y - q[i].y) / (q[j].y - q[i].y) + q[i].x) r = !r; return r; };
+  const near = (p, x, y, w, h, m) => p.x >= x - m && p.x <= x + w + m && p.y >= y - m && p.y <= y + h + m;
   function hitTest(p, touch) {
     if (!visible) return null;
-    const tol = touch ? 22 : 8;
-    for (const d of [...list].reverse()) {
-      const P = d.pts.map(xy);
-      for (let k = 0; k < P.length; k++) if (P[k] && Math.hypot(P[k].x - p.x, P[k].y - p.y) < tol + (touch ? 10 : 4) && (d.type !== 'hline' && d.type !== 'vline')) return { d, idx: k };
-      if (d.type === 'trend' && P[0] && P[1] && segDist(p, P[0], P[1]) < tol) return { d, idx: -1 };
-      if (d.type === 'hline' && P[0] && Math.abs(p.y - P[0].y) < tol) return { d, idx: -1 };
-      if (d.type === 'vline' && P[0] && Math.abs(p.x - P[0].x) < tol) return { d, idx: -1 };
-      if ((d.type === 'fib' || d.type === 'fibext') && P[0] && P[1]) {
-        const lv = d.type === 'fib' ? FIB : FIBX, base = d.type === 'fib' ? null : P[2];
-        if (d.type === 'fibext' && !base) continue;
-        const x1 = d.type === 'fib' ? Math.min(P[0].x, P[1].x) : base.x, x2 = d.type === 'fib' ? Math.max(P[0].x, P[1].x, x1 + 30) : x1 + Math.max(60, Math.abs(P[1].x - P[0].x));
-        if (p.x >= x1 - tol && p.x <= x2 + tol) for (const [l] of lv) {
-          const pr = d.type === 'fib' ? d.pts[1].p + (d.pts[0].p - d.pts[1].p) * l : d.pts[2].p + (d.pts[1].p - d.pts[0].p) * l;
-          const y = candle.priceToCoordinate(pr); if (y !== null && Math.abs(p.y - y) < tol) return { d, idx: -1 };
-        }
+    const tol = touch ? 22 : 8, r = box.getBoundingClientRect(), W = plotW(), H = r.height;
+    const order = [...list].reverse().filter(d => shown(d) && BASE[d.type]).sort((a, b) => (b.id === sel) - (a.id === sel));
+    let area = null;
+    for (const d of order) {
+      const { G, P } = geom(d, W, H);
+      let best = null, bd = tol + (touch ? 10 : 4);
+      if (!['hline', 'vline', 'cross', 'text'].includes(d.type) && !locked(d)) handles(d, P).forEach((h, k) => { const q = Math.hypot(h.x - p.x, h.y - p.y); if (q < bd) { bd = q; best = k; } });
+      if (best !== null) return { d, idx: best };
+      for (const g of G) {
+        if (g.k === 'l' && segDist(p, g.a, g.b) < tol) return { d, idx: -1 };
+        if (g.k === 'p') for (let i = 1; i < g.pts.length; i++) if (segDist(p, g.pts[i - 1], g.pts[i]) < tol) return { d, idx: -1 };
+        if (g.hit && g.k === 't' && near(p, g.x, g.y, textW(g.s, g.size), g.size * 1.3, touch ? 10 : 3)) return { d, idx: -1 };
+        if (g.hit && g.k === 'b') { const b = bbox(g, W); if (near(p, b.x, b.y, b.w, b.h, touch ? 8 : 2)) return { d, idx: -1 }; }
+        if (g.hit && g.k === 'f' && !area && inside(p, g.pts)) area = { d, idx: -1 }; // el relleno cede ante cualquier línea
       }
     }
-    return null;
+    return area;
   }
 
   /* ---- interacción ---- */
@@ -5074,38 +5260,55 @@ const Draw = (() => {
   const plotW = () => box.getBoundingClientRect().width - main.priceScale('right').width();
   const block = (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
   const freeze = (on) => main.applyOptions({ handleScroll: on ? false : SCROLL_ON, handleScale: on ? false : SCALE_ON });
+  const done = () => setTool(keep && tool !== 'text' ? tool : 'cursor');
+  function add(d) { snap(); list.push(d); persist(); done(); sel = tool === 'cursor' ? d.id : null; req(); renderBar(); }
   function down(e) {
     if (e.target.closest && e.target.closest('#drawBar, #drawSel, .legend, #resetView')) return;
-    if (e.touches && e.touches.length > 1) { if (drag) { drag = null; freeze(false); } return; }
+    if (e.touches && e.touches.length > 1) { if (drag) { if (drag.d && drag.moved) persist(); if (drag.brush) creating = null; drag = null; touchNow = null; freeze(false); req(); } return; }
     if (!D || !D.t.length || (e.button !== undefined && e.button !== 0 && !e.touches)) return;
     const p = posOf(e); if (!p || p.x > plotW()) return; lastP = p;
     if (ruler && tool !== 'ruler') { ruler = null; req(); }
     if (tool === 'cursor') {
       const h = hitTest(p, !!e.touches);
       if (!h) { if (sel) { sel = null; req(); renderBar(); } return; }
-      block(e); snap(); sel = h.d.id; drag = { d: h.d, idx: h.idx, start: pt(p.x, p.y), orig: h.d.pts.map(q => ({ ...q })) }; freeze(true); req(); renderBar(); return;
+      sel = h.d.id;
+      if (locked(h.d)) { req(); renderBar(); return; } // bloqueado: se elige, pero el gráfico se mueve normalmente
+      block(e); drag = { d: h.d, idx: h.idx, at: p, start: pt(p.x, p.y), orig: clone(h.d.pts), before: JSON.stringify(list) }; freeze(true); req(); renderBar(); return;
     }
     block(e);
-    const snapPx = e.touches ? 28 : 14;
-    const q = pt(p.x, p.y, snapPx); if (!q) return; touchNow = e.touches ? q : null;
-    if (tool === 'hline' || tool === 'vline') { snap(); const d = { id: uid(), type: tool, pts: [q] }; list.push(d); persist(); sel = d.id; setTool('cursor'); req(); return; }
-    if (creating) { creating.pts[creating.stage] = q; creating.stage++; if (creating.stage >= need[creating.type]) finish(); else creating.pts[creating.stage] = q; drag = { tap: true }; freeze(true); req(); return; }
-    creating = { id: uid(), type: tool, pts: Array(need[tool]).fill(q).map(o => ({ ...o })), stage: 1 };
+    const snapPx = e.touches ? 28 : 14, type = TOOLS[tool][2], n = TOOLS[tool][3];
+    const q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : snapPx); if (!q) return; touchNow = e.touches && type !== 'brush' ? q : null;
+    if (type === 'brush') { creating = { ...make(tool, [q]), stage: 1 }; drag = { brush: true, at: p }; freeze(true); req(); return; }
+    if (n === 1) {
+      const d = make(tool, [q]); touchNow = null;
+      if (isPos(d)) { // riesgo inicial: una décima parte de lo que se ve, con objetivo del doble
+        const s = d.type === 'long' ? 1 : -1, h = box.getBoundingClientRect().height, a = candle.coordinateToPrice(h * .1), b = candle.coordinateToPrice(h * .9), r = Math.min(Math.abs(a - b) * .125, q.p * .3);
+        const w = ts().getVisibleLogicalRange(), t = Math.round(lToT(tToL(q.t) + Math.max(5, w ? (w.to - w.from) * .2 : 20)));
+        d.pts.push({ t, p: q.p + 2 * r * s }, { t, p: q.p - r * s });
+      }
+      add(d); if (type === 'text') { drag = null; openOpts(d.id, true); } return;
+    }
+    if (creating) { creating.pts.fill(q, creating.stage); creating.stage++; if (creating.stage >= n) finish(); drag = { tap: true }; freeze(true); req(); return; }
+    creating = { ...make(tool, Array(n).fill(q)), stage: 1 };
     if (tool === 'ruler') ruler = null;
     drag = { creating: true, at: p }; freeze(true); req();
   }
   function move(e) {
     if (!D || !D.t.length) return;
-    const p = posOf(e); if (!p) return; lastP = p;
+    const p = posOf(e); if (!p) return;
     if (e.touches && e.touches.length > 1) return;
+    if (drag && drag.brush && creating) { block(e); if (Math.hypot(p.x - drag.at.x, p.y - drag.at.y) > 3) { const q = pt(p.x, p.y); if (q) { creating.pts.push(q); drag.at = p; req(); } } return; }
+    lastP = p;
     if (creating && (drag || !e.touches)) {
-      const q = pt(p.x, p.y, e.touches ? 28 : 14); if (q && creating.stage < creating.pts.length) { creating.pts[creating.stage] = q; touchNow = e.touches ? q : null; req(); }
+      const q = pt(p.x, p.y, e.touches ? 28 : 14); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); touchNow = e.touches ? q : null; req(); }
       if (drag) block(e); return;
     }
     if (drag && drag.d) {
-      block(e); const cur = pt(p.x, p.y, drag.idx >= 0 ? (e.touches ? 28 : 14) : 0); if (!cur || !drag.start) return;
+      block(e); if (!drag.moved && Math.hypot(p.x - drag.at.x, p.y - drag.at.y) < 2) return;
+      const cur = pt(p.x, p.y, drag.idx >= 0 ? (e.touches ? 28 : 14) : 0); if (!cur || !drag.start) return;
+      if (!drag.moved) { drag.moved = true; snap(drag.before); }
       touchNow = e.touches ? cur : null;
-      if (drag.idx >= 0) drag.d.pts[drag.idx] = cur;
+      if (drag.idx >= 0) { drag.d.pts = clone(drag.orig); handles(drag.d, drag.d.pts.map(xy))[drag.idx].set(cur); }
       else { const dl = tToL(cur.t) - tToL(drag.start.t), dp = cur.p - drag.start.p; drag.d.pts = drag.orig.map(o => ({ t: Math.round(lToT(tToL(o.t) + dl)), p: o.p + dp })); }
       req(); return;
     }
@@ -5113,91 +5316,206 @@ const Draw = (() => {
   }
   function up(e) {
     if (!drag) return; const w = drag; drag = null; freeze(false); e.stopPropagation(); touchNow = null; setTimeout(hint, 0); req();
+    if (w.brush && creating) { if (creating.pts.length > 1) finish(); else creating = null; req(); return; }
     if (w.creating && creating) {
-      if (lastP && Math.hypot(lastP.x - w.at.x, lastP.y - w.at.y) > 6) { creating.stage++; if (creating.stage >= need[creating.type]) finish(); else creating.pts[creating.stage] = { ...creating.pts[creating.stage - 1] }; }
+      if (lastP && Math.hypot(lastP.x - w.at.x, lastP.y - w.at.y) > 6) { creating.stage++; if (creating.stage >= creating.pts.length) finish(); }
       req(); return;
     }
-    if (w.d) { persist(); renderBar(); }
+    if (w.d) { if (w.moved) persist(); renderBar(); }
   }
   function finish() {
-    const d = { id: creating.id, type: creating.type, pts: creating.pts.slice(0, need[creating.type]) };
-    creating = null;
-    if (d.type === 'ruler') ruler = d; else { snap(); list.push(d); persist(); sel = d.id; }
-    setTool('cursor'); req();
+    const { stage, ...d } = creating; creating = null; d.pts = clone(d.pts);
+    if (d.pts.length > 300) { const k = Math.ceil(d.pts.length / 300); d.pts = d.pts.filter((_, i) => i % k === 0 || i === d.pts.length - 1); }
+    if (d.type === 'ruler') { ruler = d; setTool('cursor'); req(); } else add(d);
   }
   const pane = $('#mainPane');
   pane.addEventListener('mousedown', down, { capture: true });
   pane.addEventListener('touchstart', down, { capture: true, passive: false });
+  pane.addEventListener('dblclick', (e) => { if (tool !== 'cursor' || !box.contains(e.target)) return; const h = hitTest(posOf(e), false); if (h) openOpts(h.d.id); });
   window.addEventListener('mousemove', move, { capture: true });
   window.addEventListener('touchmove', (e) => { if (drag || creating) move(e); }, { capture: true, passive: false });
   ['mouseup', 'touchend', 'touchcancel'].forEach(ev => window.addEventListener(ev, up, { capture: true }));
   document.addEventListener('keydown', (e) => {
-    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+    if (dlg) { if (e.key === 'Escape') closeOpts(false); return; }
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $$('.tvdlg').some(d => !d.hidden)) return;
+    const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { removeSel(); e.preventDefault(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { doUndo(); e.preventDefault(); }
+    if (ctrl && k === 'z') { e.shiftKey ? doRedo() : doUndo(); e.preventDefault(); }
+    if (ctrl && k === 'y') { doRedo(); e.preventDefault(); }
+    const alt = e.altKey && !ctrl && { KeyT: 'trend', KeyH: 'hline', KeyJ: 'hray', KeyV: 'vline', KeyC: 'cross', KeyF: 'fib' }[e.code];
+    if (alt) { showBar(); setTool(alt); e.preventDefault(); }
     if (e.key === 'Escape') { creating = null; ruler = null; setTool('cursor'); req(); }
+  });
+
+  /* ---- opciones de un dibujo ---- */
+  const LINE = [['color', 'Color', 'color'], ['w', 'Grosor', 'width'], ['style', 'Tipo de línea', 'style']], FILL = [['fill', 'Relleno', 'bool'], ['fa', 'Opacidad del relleno', 'pct']];
+  const EXT = [['ext', 'Extender desde el segundo punto', 'bool'], ['extL', 'Extender desde el primer punto', 'bool']], EXTH = [['ext', 'Extender a la derecha', 'bool'], ['extL', 'Extender a la izquierda', 'bool']];
+  const TXT = [['text', 'Texto', 'text']];
+  const FL = [['lv', '', 'levels']], FC = [['one', 'Usar un solo color', 'bool'], ['color', 'Color único', 'color'], ['w', 'Grosor', 'width'], ['style', 'Tipo de línea', 'style'], ...FILL], VALS = ['vals', 'Mostrar niveles', 'select', [['v', 'Como valor (0.618)'], ['p', 'Como porcentaje (61,8%)'], ['n', 'No mostrar']]],
+    POS = ['pos', 'Posición de los textos', 'select', [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']]], SIZE = ['size', 'Tamaño del texto', 'num'];
+  const POSN = [['Colores', [['up', 'Objetivo', 'color'], ['down', 'Stop', 'color'], ['fa', 'Opacidad del relleno', 'pct']]], ['Cálculo', [['acct', 'Tamaño de la cuenta', 'num'], ['risk', 'Riesgo por operación (%)', 'num'], ['stats', 'Mostrar los datos', 'bool'], SIZE]]];
+  const FORM = {
+    trend: [['Línea', [...LINE, ...EXT, ['arrow', 'Flecha al final', 'bool'], ['info', 'Mostrar diferencia, velas y tiempo', 'bool']]], ['Texto', TXT]],
+    hline: [['Línea', [...LINE, ['ray', 'Sólo hacia la derecha', 'bool'], ['price', 'Mostrar el precio', 'bool']]], ['Texto', TXT]],
+    vline: [['Línea', LINE], ['Texto', TXT]], cross: [['Línea', [...LINE, ['price', 'Mostrar el precio', 'bool']]]],
+    channel: [['Canal', [...LINE, ['mid', 'Línea del medio', 'bool'], ...EXT, ...FILL]], ['Texto', TXT]], pitch: [['Tridente', [...LINE, ...FILL]]],
+    fib: [['Niveles', FL], ['Líneas', [...FC, ...EXTH, ['tl', 'Mostrar la línea de tendencia', 'bool'], ['rev', 'Invertir', 'bool']]], ['Textos', [VALS, ['prices', 'Mostrar precios', 'bool'], POS, SIZE]]],
+    fibext: [['Niveles', FL], ['Líneas', [...FC, ...EXTH, ['tl', 'Mostrar la línea de tendencia', 'bool']]], ['Textos', [VALS, ['prices', 'Mostrar precios', 'bool'], POS, SIZE]]],
+    fibchan: [['Niveles', FL], ['Líneas', [...FC, ...EXT]], ['Textos', [VALS, ['pos', 'Posición de los textos', 'select', [['left', 'Izquierda'], ['right', 'Derecha']]], SIZE]]],
+    fibtime: [['Zonas', FL], ['Líneas', [...FC, ['tl', 'Mostrar la línea de tendencia', 'bool']]], ['Textos', [['vals', 'Mostrar números', 'select', [['v', 'Sí'], ['n', 'No']]], SIZE]]],
+    fibfan: [['Niveles', FL], ['Líneas', FC], ['Textos', [VALS, ['prices', 'Mostrar precios', 'bool'], SIZE]]],
+    rect: [['Rectángulo', [...LINE, ...FILL, ...EXTH]], ['Texto', TXT]], ellipse: [['Elipse', [...LINE, ...FILL]], ['Texto', TXT]], tri: [['Triángulo', [...LINE, ...FILL]]], brush: [['Trazo', LINE]],
+    text: [['Texto', [...TXT, ['color', 'Color', 'color'], ['size', 'Tamaño', 'num'], ['bg', 'Fondo', 'bool'], ['bgc', 'Color del fondo', 'color']]]],
+    long: POSN, short: POSN,
+    range: [['Medición', [['dprice', 'Mostrar el cambio de precio', 'bool'], ['dtime', 'Mostrar velas y tiempo', 'bool'], ['auto', 'Color según suba o baje', 'bool'], ['color', 'Color fijo', 'color'], ...FILL]]],
+  };
+  const PNAMES = (d) => isPos(d) ? ['Entrada', 'Objetivo', 'Stop'] : d.pts.map((_, i) => d.pts.length > 1 ? 'Punto ' + (i + 1) : 'Punto');
+  const dtl = (t) => { const x = new Date(t); return isNaN(x) ? '' : new Date(t - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+  function field([k, label, kind, ops], o) {
+    const id = 'do_' + k, v = o[k], lab = `<label for="${id}">${label}</label>`, a = `id="${id}" data-k="${k}"`;
+    if (kind === 'bool') return `<div class="f">${lab}<input type="checkbox" ${a} ${v ? 'checked' : ''}></div>`;
+    if (kind === 'color') return `<div class="f">${lab}<input type="color" ${a} value="${hex(v)}"></div>`;
+    if (kind === 'num') return `<div class="f">${lab}<input type="number" step="any" min="0" ${a} value="${+v}"></div>`;
+    if (kind === 'pct') return `<div class="f">${lab}<input type="range" min="0" max="100" ${a} value="${+v}"></div>`;
+    if (kind === 'text') return `<textarea class="txt" rows="3" maxlength="500" ${a} aria-label="${label}" placeholder="Escribí acá">${esc(v || '')}</textarea>`;
+    if (kind === 'width') { ops = [1, 1.5, 2, 3, 4].map(w => [w, nf(w, w % 1 ? 1 : 0) + ' px']); }
+    if (kind === 'style') ops = STYLES;
+    if (kind === 'levels') return `<div class="dlv">${v.map((l, i) => `<div><input type="checkbox" data-lv="${i}" data-p="on" ${l.on ? 'checked' : ''} aria-label="Mostrar el nivel ${+l.v}"><input type="number" step="any" data-lv="${i}" data-p="v" value="${+l.v}" aria-label="Valor del nivel"><input type="color" data-lv="${i}" data-p="c" value="${hex(l.c)}" aria-label="Color del nivel"><button class="x" data-lrm="${i}" aria-label="Quitar el nivel">×</button></div>`).join('')}</div><button class="mini" data-ladd>+ Agregar nivel</button>`;
+    return `<div class="f">${lab}<select ${a}>${ops.map(([x, l]) => `<option value="${x}" ${x === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  }
+  const dlgEl = $('#drawDlg'), dlgBody = $('#drawOpts');
+  function renderOpts() {
+    const d = dlg.d, o = opt(d), sec = (t, h) => `<div class="tvgrp">${t}</div>${h}`;
+    $('#drawTitle').textContent = nameOf(d);
+    dlgBody.innerHTML = FORM[d.type].map(([t, fs]) => sec(t, fs.map(f => field(f, o)).join(''))).join('')
+      + (d.type === 'brush' ? '' : sec('Coordenadas', d.pts.map((q, i) => `<div class="f dpt"><label>${PNAMES(d)[i]}</label><input type="number" step="any" data-pt="${i}" data-p="p" value="${+q.p.toFixed(Math.max(PDP, 2))}" aria-label="Precio">${isPos(d) && i === 2 ? '' : `<input type="datetime-local" data-pt="${i}" data-p="t" value="${dtl(q.t)}" aria-label="Fecha y hora">`}</div>`).join('')))
+      + sec('Mostrar en estas temporalidades', `<div class="dtf">${TFS.map(([v, l]) => `<button class="mini" data-tfv="${v}" aria-pressed="${!Array.isArray(d.tfs) || d.tfs.includes(v)}">${l}</button>`).join('')}</div>`)
+      + `<div class="f"><label for="do_lock">Bloquear para que no se mueva</label><input type="checkbox" id="do_lock" data-k="lock" ${d.lock ? 'checked' : ''}></div>`;
+  }
+  function openOpts(id, fresh) {
+    const d = list.find(x => x.id === id); if (!d || !FORM[d.type]) return;
+    if (drag) { drag = null; freeze(false); }
+    sel = id; dlg = { d, before: JSON.stringify(list), fresh }; renderOpts(); dlgBody.scrollTop = 0; dlgEl.hidden = false; req();
+    if (fresh) $('#do_text').focus();
+  }
+  function closeOpts(ok) {
+    if (!dlg) return; const { d, before, fresh } = dlg; dlg = null; dlgEl.hidden = true;
+    if (fresh && (!ok || !(d.text || '').trim())) { list = list.filter(x => x !== d); undo.pop(); sel = null; persist(); }
+    else if (!ok) list = JSON.parse(before);
+    else if (JSON.stringify(list) !== before) { if (!fresh) snap(before); persist(); }
+    selKey = ''; req(); renderBar();
+  }
+  const ownLv = (d) => d.lv = clone(opt(d).lv);
+  dlgBody.addEventListener('input', (e) => {
+    const t = e.target, d = dlg && dlg.d; if (!d) return;
+    const val = t.type === 'checkbox' ? t.checked : t.type === 'number' || t.type === 'range' ? (t.value === '' ? NaN : +t.value) : t.value;
+    if (typeof val === 'number' && !isFinite(val)) return;
+    if (t.dataset.k) { const k = t.dataset.k; d[k] = k === 'w' ? +val : k === 'size' ? Math.max(6, Math.min(80, val)) : val; if (k === 'lock' && !val) delete d.lock; }
+    if (t.dataset.lv) ownLv(d)[+t.dataset.lv][t.dataset.p] = val;
+    if (t.dataset.pt) {
+      const i = +t.dataset.pt, q = d.pts[i];
+      if (t.dataset.p === 'p') q.p = val; else { const ms = new Date(val).getTime(); if (!isFinite(ms)) return; q.t = ms; if (isPos(d) && i === 1) d.pts[2].t = ms; }
+    }
+    req();
+  });
+  dlgEl.addEventListener('click', (e) => {
+    if (!dlg) return; const d = dlg.d, b = e.target.closest('button');
+    if (e.target === dlgEl) return closeOpts(true);
+    if (!b) return;
+    if (b.dataset.dx !== undefined) return closeOpts(b.dataset.dx === 'ok');
+    if (b.dataset.lrm) { ownLv(d).splice(+b.dataset.lrm, 1); renderOpts(); }
+    if (b.dataset.ladd !== undefined) { const a = ownLv(d); a.push({ v: +(Math.max(0, ...a.map(l => l.v)) + (d.type === 'fibtime' ? 10 : .5)).toFixed(3), c: PALETTE[a.length % PALETTE.length], on: true }); renderOpts(); const i = $$('.dlv input[data-p=v]', dlgBody).pop(); i.focus(); i.select(); }
+    if (b.dataset.tfv) { const v = b.dataset.tfv, all = TFS.map(x => x[0]), cur = Array.isArray(d.tfs) ? d.tfs : all, n = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (n.length === all.length) delete d.tfs; else d.tfs = n; b.setAttribute('aria-pressed', n.includes(v)); }
+    if (b.dataset.def === 'reset') { for (const k of Object.keys(d)) if (!KEEP_KEYS.includes(k)) delete d[k]; Object.assign(d, clone(TOOLS[kOf(d)][4] || {})); renderOpts(); }
+    if (b.dataset.def === 'save') { const s = clone(d); KEEP_KEYS.forEach(k => delete s[k]); store.set('drawDef', { ...store.get('drawDef', {}), [kOf(d)]: s }); Alerts.toast('Guardado como predeterminado', `${nameOf(d)}: los próximos van a salir así.`, ''); }
+    req();
   });
 
   /* ---- barra ---- */
   function removeSel() { snap(); list = list.filter(d => d.id !== sel); sel = null; persist(); req(); renderBar(); }
-  function doUndo() { if (!undo.length) return; list = JSON.parse(undo.pop()); if (sel && !list.find(d => d.id === sel)) sel = null; persist(); renderBar(); req(); }
+  function travel(from, to) { if (!from.length || dlg || drag) return; to.push(JSON.stringify(list)); list = JSON.parse(from.pop()); if (sel && !list.find(d => d.id === sel)) sel = null; creating = null; persist(); renderBar(); req(); }
+  const doUndo = () => travel(undo, redo), doRedo = () => travel(redo, undo);
+  function act(id, k, v) {
+    const d = list.find(x => x.id === id); if (!d) return; snap();
+    if (k === 'color' || k === 'w') d[k] = v;
+    if (k === 'style') d.style = STYLES[(STYLES.findIndex(s => s[0] === opt(d).style) + 1) % STYLES.length][0];
+    if (k === 'ext') d.ext = !d.ext;
+    if (k === 'lock') { if (d.lock) delete d.lock; else d.lock = true; }
+    if (k === 'front') list = [...list.filter(x => x !== d), d];
+    if (k === 'back') list = [d, ...list.filter(x => x !== d)];
+    if (k === 'clone') { const n = { ...clone(d), id: uid() }; delete n.lock; n.pts = n.pts.map(q => ({ t: q.t + 5 * step(), p: q.p })); list.push(n); sel = n.id; }
+    if (k === 'rm') { list = list.filter(x => x !== d); if (sel === id) sel = null; }
+    persist(); req(); renderBar();
+  }
   // acciones de la barra del dibujo seleccionado
   $('#drawSel').addEventListener('click', (e) => {
-    const b = e.target.closest('button'), d = sel && list.find(x => x.id === sel); if (!b || !d) return;
-    snap();
-    if (b.dataset.col) d.color = b.dataset.col;
-    if (b.dataset.w) d.w = +b.dataset.w;
-    if (b.dataset.ext !== undefined) d.ext = !d.ext;
-    if (b.dataset.clone !== undefined) { const step2 = (q) => ({ t: q.t + 5 * step(), p: q.p }); const n = { ...JSON.parse(JSON.stringify(d)), id: uid() }; n.pts = n.pts.map(step2); list.push(n); sel = n.id; }
-    if (b.dataset.rm !== undefined) { undo.pop(); removeSel(); return; }
-    if (b.dataset.alert !== undefined) { undo.pop(); Alerts.openForm({ src: 'price', op: 'cross', rtype: 'draw', draw: d.id, trig: 'once' }); return; }
-    persist(); req();
+    const b = e.target.closest('button'), id = sel; if (!b || !id) return;
+    if (b.dataset.opt !== undefined) return openOpts(id);
+    if (b.dataset.alert !== undefined) return Alerts.openForm({ src: 'price', op: 'cross', rtype: 'draw', draw: id, trig: 'once' });
+    if (b.dataset.col) return act(id, 'color', b.dataset.col);
+    if (b.dataset.w) return act(id, 'w', +b.dataset.w);
+    for (const k of ['style', 'ext', 'lock', 'clone', 'rm']) if (b.dataset[k] !== undefined) return act(id, k);
   });
-  ['mousedown', 'touchstart'].forEach(ev => $('#drawSel').addEventListener(ev, (e) => e.stopPropagation(), { capture: true, passive: true }));
-  function setTool(t) { tool = t; if (t !== 'cursor') { sel = null; if (!visible) { visible = true; store.set('drawVisible', true); } } creating = null; renderBar(); req(); box.style.cursor = t !== 'cursor' ? 'crosshair' : ''; }
+  ['mousedown', 'touchstart', 'dblclick'].forEach(ev => $('#drawSel').addEventListener(ev, (e) => e.stopPropagation(), { capture: true, passive: true }));
+  function setTool(t) {
+    tool = t; if (t !== 'cursor') { sel = null; if (!visible) { visible = true; store.set('drawVisible', true); } const g = GROUPS.find(x => x[2].includes(t)); if (g && last[g[0]] !== t) { last[g[0]] = t; store.set('drawLast', last); } }
+    creating = null; renderBar(); req(); box.style.cursor = t !== 'cursor' ? 'crosshair' : '';
+  }
+  function showBar() { if (!barOpen) { barOpen = true; store.set('drawBar', true); renderBar(); } }
   function renderBar() {
     const bar = $('#drawBar'); bar.hidden = !barOpen; $('#toggleDraw').setAttribute('aria-pressed', barOpen);
     if (!barOpen) return;
-    bar.innerHTML = TOOLS.map(([k, l, ic]) => `<button data-tool="${k}" title="${l}" aria-label="${l}" aria-pressed="${tool === k}">${ic}</button>`).join('')
- + `<button data-dact="magnet" title="Imán: pegar a máximos, mínimos, aperturas y cierres" aria-label="Imán" aria-pressed="${magnet}">${I('<path d="M5 3v7a5 5 0 0010 0V3h-3v7a2 2 0 01-4 0V3z"/><path d="M5 6h3M12 6h3"/>')}</button>`
+    const one = (k) => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k}">${TOOLS[k][1]}</button>`;
+    const grp = ([g, l, ks]) => { const on = ks.includes(tool), k = on ? tool : last[g] in TOOLS ? last[g] : ks[0]; return `<button class="grp" data-grp="${g}" title="${l}" aria-label="${l}" aria-haspopup="menu" aria-pressed="${on}">${TOOLS[k][1]}</button>`; };
+    const tog = (k, on, l, ic, dis) => `<button data-dact="${k}" title="${l}" aria-label="${l}" ${on === null ? '' : `aria-pressed="${on}"`} ${dis ? 'disabled' : ''}>${I(ic)}</button>`;
+    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('text')
+      + tog('magnet', magnet, 'Imán: pegar a máximos, mínimos, aperturas y cierres', '<path d="M5 3v7a5 5 0 0010 0V3h-3v7a2 2 0 01-4 0V3z"/><path d="M5 6h3M12 6h3"/>')
       + `<span class="dsep"></span>`
-      + `<button data-dact="undo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" ${undo.length ? '' : 'disabled'}>${I('<path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/>')}</button>`
-      + `<button data-dact="del" title="Eliminar el dibujo seleccionado" aria-label="Eliminar el dibujo seleccionado" ${sel ? '' : 'disabled'}>${I('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>')}</button>`
-      + `<button data-dact="eye" title="${visible ? 'Ocultar' : 'Mostrar'} dibujos" aria-label="${visible ? 'Ocultar' : 'Mostrar'} dibujos" aria-pressed="${!visible}">${visible ? I('<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/>') : I('<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><path d="M3 17L17 3"/>')}</button>`
-      + `<button data-dact="clear" title="Borrar todos los dibujos de ${esc(S.symbol)}" aria-label="Borrar todos los dibujos">${I('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10M9 9v4M11 9v4"/>')}</button>`;
+      + tog('keep', keep, 'Seguir dibujando con la misma herramienta', '<path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M12 17h5"/>')
+      + tog('lockall', lockAll, lockAll ? 'Desbloquear todos los dibujos' : 'Bloquear todos los dibujos', `<rect x="4.500" y="9" width="11" height="8" rx="1"/><path d="${lockAll ? 'M7 9V6.500a3 3 0 016 0V9' : 'M7 9V5.500a3 3 0 015.800-1'}"/>`)
+      + tog('eye', !visible, (visible ? 'Ocultar' : 'Mostrar') + ' dibujos', '<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/>' + (visible ? '<circle cx="10" cy="10" r="2.2"/>' : '<path d="M3 17L17 3"/>'))
+      + tog('undo', null, 'Deshacer (Ctrl+Z)', '<path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/>', !undo.length)
+      + tog('redo', null, 'Rehacer (Ctrl+Y)', '<path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 000 10h2"/>', !redo.length)
+      + tog('clear', null, `Borrar todos los dibujos de ${esc(S.symbol)}`, '<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10M9 9v4M11 9v4"/>', !list.length);
   }
   $('#drawBar').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tool) setTool(b.dataset.tool === tool && tool !== 'cursor' ? 'cursor' : b.dataset.tool);
-    if (b.dataset.dact === 'del' && sel) removeSel();
-    if (b.dataset.dact === 'magnet') { magnet = !magnet; store.set('drawMagnet', magnet); renderBar(); }
-    if (b.dataset.dact === 'eye') { visible = !visible; store.set('drawVisible', visible); sel = null; renderBar(); req(); }
-    if (b.dataset.dact === 'undo') doUndo();
-    if (b.dataset.dact === 'clear' && list.length && confirm(`¿Borrar todos los dibujos de ${S.symbol}?`)) { snap(); list = []; sel = null; persist(); renderBar(); req(); }
+    if (b.dataset.grp) { const [, l, ks] = GROUPS.find(g => g[0] === b.dataset.grp), r = b.getBoundingClientRect(); Ctx.show(r.right + 6, r.top, l, ks.map(k => ({ icon: TOOLS[k][1], label: TOOLS[k][0], on: tool === k, run: () => setTool(k) }))); }
+    const a = b.dataset.dact;
+    if (a === 'magnet') { magnet = !magnet; store.set('drawMagnet', magnet); renderBar(); }
+    if (a === 'keep') { keep = !keep; store.set('drawKeep', keep); renderBar(); }
+    if (a === 'lockall') { lockAll = !lockAll; store.set('drawLock', lockAll); renderBar(); req(); }
+    if (a === 'eye') toggleVisible();
+    if (a === 'undo') doUndo();
+    if (a === 'redo') doRedo();
+    if (a === 'clear' && list.length && confirm(`¿Borrar todos los dibujos de ${S.symbol}?`)) { snap(); list = []; sel = null; persist(); renderBar(); req(); }
   });
   $('#drawBar').addEventListener('mousedown', (e) => e.stopPropagation(), true);
   $('#drawBar').addEventListener('touchstart', (e) => e.stopPropagation(), { capture: true, passive: true });
   $('#toggleDraw').onclick = () => { barOpen = !barOpen; store.set('drawBar', barOpen); if (!barOpen) setTool('cursor'); renderBar(); };
-  function load() { list = store.get(key(), []); sel = null; ruler = null; creating = null; renderBar(); req(); }
-  LabSync.live('lab:draw:', () => { if (JSON.stringify(store.get(key(), [])) !== JSON.stringify(list)) load(); }, () => !drag && !creating);
+  let shownKey = '';
+  function load() { if (dlg) { dlg = null; dlgEl.hidden = true; } if (key() !== shownKey) { undo = []; redo = []; shownKey = key(); } list = store.get(key(), []); sel = null; ruler = null; creating = null; renderBar(); req(); }
+  LabSync.live('lab:draw:', () => { if (JSON.stringify(store.get(key(), [])) !== JSON.stringify(list)) load(); }, () => !drag && !creating && !dlg);
   function resetAll() { try { Object.keys(localStorage).filter(k => k.startsWith('lab:draw:')).forEach(k => localStorage.removeItem(k)); } catch {} load(); }
   renderBar();
   function hitAt(p, touch) { const h = hitTest(p, touch); return h ? h.d.id : null; }
-  function selectId(id) { sel = id; if (drag) { drag = null; freeze(false); } req(); renderBar(); }
-  function act(id, k, v) {
-    const d = list.find(x => x.id === id); if (!d) return; snap();
-    if (k === 'color') d.color = v;
-    if (k === 'w') d.w = v;
-    if (k === 'ext') d.ext = !d.ext;
-    if (k === 'clone') { const n = { ...JSON.parse(JSON.stringify(d)), id: uid() }; n.pts = n.pts.map(q => ({ t: q.t + 5 * step(), p: q.p })); list.push(n); sel = n.id; }
-    if (k === 'rm') { list = list.filter(x => x !== d); if (sel === id) sel = null; }
-    persist(); req(); renderBar();
-  }
-  function addH(price) { snap(); const d = { id: uid(), type: 'hline', pts: [{ t: D.t[D.t.length - 1], p: price }] }; list.push(d); persist(); sel = d.id; req(); renderBar(); return d.id; }
-  function cancel() { if (drag) { drag = null; freeze(false); } creating = null; touchNow = null; req(); }
+  function selectId(id) { sel = id; if (drag) { if (drag.moved) persist(); drag = null; freeze(false); } touchNow = null; req(); renderBar(); }
+  function addH(price) { snap(); const d = make('hline', [{ t: D.t[D.t.length - 1], p: price }]); list.push(d); persist(); sel = d.id; req(); renderBar(); return d.id; }
+  function cancel() { if (drag) { if (drag.d && drag.moved) persist(); drag = null; freeze(false); } creating = null; touchNow = null; req(); }
   function toggleVisible() { visible = !visible; store.set('drawVisible', visible); sel = null; renderBar(); req(); }
-  return { load, resetAll, hitAt, selectId, act, addH, cancel, toggleVisible, setTool: (t) => { if (!barOpen) { barOpen = true; store.set('drawBar', true); } setTool(t); },
-    get: (id) => list.find(x => x.id === id), tool: () => tool, visible: () => visible, COLORS };
+  // menú contextual de un dibujo: [título, opciones]
+  function menu(id) {
+    const d = list.find(x => x.id === id), o = opt(d), it = [{ icon: '⚙', label: isFib(d) ? 'Niveles y opciones…' : 'Opciones…', run: () => openOpts(id) }];
+    if (quick(d)) it.unshift({ swatches: COLORS, cur: o.color, pick: (c) => act(id, 'color', c) });
+    if (d.type === 'trend') it.push({ icon: '↗', label: d.ext ? 'No extender' : 'Extender la línea', run: () => act(id, 'ext') });
+    if (d.type === 'hline' || d.type === 'trend') it.push({ icon: '🔔', label: 'Crear alerta en esta línea', run: () => Alerts.openForm({ src: 'price', op: 'cross', rtype: 'draw', draw: id, trig: 'once' }) });
+    it.push({ icon: d.lock ? '🔓' : '🔒', label: d.lock ? 'Desbloquear' : 'Bloquear', run: () => act(id, 'lock') }, { icon: '⧉', label: 'Duplicar', run: () => act(id, 'clone') });
+    if (list.length > 1) it.push({ icon: '⤒', label: 'Traer al frente', run: () => act(id, 'front') }, { icon: '⤓', label: 'Enviar al fondo', run: () => act(id, 'back') });
+    it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => act(id, 'rm') });
+    return [nameOf(d) + (d.type === 'hline' ? ' ' + fp(d.pts[0].p) : ''), it];
+  }
+  return { load, resetAll, hitAt, selectId, addH, cancel, toggleVisible, menu, setTool: (t) => { showBar(); setTool(t); }, tool: () => tool, visible: () => visible };
 })();
 
 
@@ -5564,7 +5882,7 @@ const Ctx = (() => {
       if (it.sep) return '<div class="ctx-sep"></div>';
       if (it.head) return `<div class="ctx-h" style="margin-top:4px">${it.head}</div>`;
       acts['a' + k] = it.run;
-      return `<button class="ctx-i ${it.danger ? 'danger' : ''}" data-a="a${k}" role="menuitem">${it.icon === undefined ? '' : `<span class="ctx-ic">${it.icon}</span>`}${it.label}</button>`;
+      return `<button class="ctx-i ${it.danger ? 'danger' : ''} ${it.on ? 'on' : ''}" data-a="a${k}" role="menuitem">${it.icon === undefined ? '' : `<span class="ctx-ic">${it.icon}</span>`}${it.label}</button>`;
     }).join('');
     box.hidden = false; scrim.hidden = false;
     if (coarse() || innerWidth < 700) { box.classList.add('sheet'); box.style.left = box.style.top = ''; }
@@ -5582,17 +5900,7 @@ const Ctx = (() => {
     // 1) un dibujo debajo del dedo
     const did = Draw.visible() ? Draw.hitAt({ x: px, y: py }, coarse()) : null;
     if (did) {
-      const d = Draw.get(did); Draw.selectId(did);
-      const name = { trend: 'Línea de tendencia', hline: 'Línea horizontal ' + n(d.pts[0].p), vline: 'Línea vertical', fib: 'Retroceso de Fibonacci', fibext: 'Extensión de Fibonacci' }[d.type];
-      const lineLike = d.type === 'trend' || d.type === 'hline' || d.type === 'vline';
-      const it = [];
-      if (lineLike) it.push({ swatches: Draw.COLORS, cur: d.color || '#2962ff', pick: (c) => Draw.act(did, 'color', c) });
-      if (lineLike) it.push({ icon: '━', label: 'Grosor: ' + ((d.w || 2) >= 3 ? 'fino' : 'más grueso'), run: () => Draw.act(did, 'w', (d.w || 2) >= 3 ? 1 : (d.w || 2) + 1) });
-      if (d.type === 'trend') it.push({ icon: '↗', label: d.ext ? 'No extender' : 'Extender hacia la derecha', run: () => Draw.act(did, 'ext') });
-      if (d.type === 'hline' || d.type === 'trend') it.push({ icon: '🔔', label: 'Crear alerta en esta línea', run: () => Alerts.openForm({ src: 'price', op: 'cross', rtype: 'draw', draw: did, trig: 'once' }) });
-      it.push({ icon: '⧉', label: 'Duplicar', run: () => Draw.act(did, 'clone') });
-      it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => Draw.act(did, 'rm') });
-      return show(x, y, name, it);
+      Draw.selectId(did); return show(x, y, ...Draw.menu(did));
     }
     const al = Alerts.enLinea(py, coarse() ? 16 : 8); if (al) return Alerts.menuDe(al, x, y);
     // 2) una línea de operación manual (SL, TP, entrada u orden límite)
@@ -6180,7 +6488,7 @@ const Cloud = (() => {
     const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Tu usuario, ajustes y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
     $('#stale').hidden = !s.held; const b = $('#cloudSt'); if (b) b.textContent = TXT[s.state] || ''; const m = $('#cloudMsg'); if (m) m.textContent = s.msg;
   }
-  const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', trash: 'Borrados' };
+  const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', drawDef: 'Dibujos predeterminados', trash: 'Borrados' };
   const nameOf = (k) => { k = k.slice(4); return k.startsWith('draw:') ? 'Dibujos de ' + k.slice(5) : NAMES[k] || k; };
   /* ---- usuarios ----
      vista: null = lo normal; 'nuevo' = crear la cuenta con una invitación; 'propio' = el dueño se pone usuario; 'cambiar' = contraseña nueva */
