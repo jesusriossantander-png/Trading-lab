@@ -14,6 +14,10 @@ Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, 
 
 En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del bloque `Cel` de `index.html`.
 
+## Comparar activos
+
+El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.
+
 ## Dibujos
 
 La barra de dibujo agrupa 25 herramientas: líneas y canales, Fibonacci, formas, texto, posiciones y medición. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
