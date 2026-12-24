@@ -4,7 +4,7 @@
 //                    con sesión:  { salir } | { cambiar: { actual, nueva } }
 //                    dueño:       { propio: { usuario, clave } } | { invitar: nombre } | { renovar: id } | { anular: id } | { quitar: id } | { borrar: id }
 // La contraseña nunca llega: el navegador manda una derivada con PBKDF2 (43 caracteres) y acá se guarda sólo su huella.
-import { json, quien, portador, huella, azar, tablasUsuarios } from '../_lib/usuarios.js';
+import { json, quien, esDueno, portador, huella, azar, tablasUsuarios } from '../_lib/usuarios.js';
 import { tablas } from '../_lib/avisos.js';
 import { setup } from './sync.js';
 
@@ -97,7 +97,8 @@ export async function onRequest({ request, env }) {
       if (await db.prepare("SELECT 1 FROM usuarios WHERE usuario = ?1 AND id <> ''").bind(usuario).first()) return mal('Ese usuario ya existe. Elegí otro.', 409);
       await db.prepare("INSERT INTO usuarios (id, usuario, nombre, clave, t) VALUES ('', ?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET usuario = ?1, nombre = ?2, clave = ?3").bind(usuario, String(b.propio.usuario).trim(), await guardada('', b.propio.clave), now).run();
       await db.prepare("DELETE FROM sesiones WHERE u = '' AND h <> ?1").bind(await huella(portador(request))).run();
-      return json({ ok: true });
+      // si estaba con la LAB_CLAVE, sigue con una sesión propia: así cambiar la clave no lo desconecta
+      return json({ ok: true, ...(await esDueno(portador(request), env.LAB_CLAVE) ? { token: await sesion(db, '') } : {}) });
     }
     const nuevoCodigo = async (u, nombre) => {
       const codigo = azar(24);
