@@ -62,7 +62,7 @@ button{cursor:pointer}
 .cell .cmsg{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:10px;pointer-events:none}
 .cell .cmsg[hidden]{display:none}
 body.cel .cell .legend *{pointer-events:none}
-.maxbt{position:absolute;right:80px;top:5px;z-index:5;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:0;border-radius:6px;color:var(--text)}
+.maxbt{position:absolute;right:80px;top:5px;z-index:7;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:0;border-radius:6px;color:var(--text)}
 .l1 .maxbt,.max .maxbt{display:none}
 @media (hover:hover){.maxbt{opacity:0;transition:opacity .15s}:is(#mainPane,.cpane):hover .maxbt,.maxbt:focus-visible{opacity:1}}
 @media (pointer:coarse){.maxbt{width:36px;height:36px}}
@@ -5583,9 +5583,11 @@ const Multi = (() => {
   const rango = (r, n) => { if (r) [main, ...panes.map(p => p.chart)].forEach(ch => { ch.timeScale().setVisibleLogicalRange({ from: r.a + n, to: r.b + n }); ch.priceScale('right').applyOptions({ autoScale: true }); }); };
 
   /* ---- cambiar de gráfico activo ---- */
+  // los símbolos "TV:…" sólo se ven en el gráfico incrustado de TradingView: no hay velas para una celda, que se queda con el suyo
+  const soloTV = (sym) => /^TV:/.test(sym);
   function activate(c) {
     if (!cells.includes(c)) return;
-    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = { sym: S.symbol, tf: S.tf };
+    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = soloTV(S.symbol) ? { ...c.slot } : { sym: S.symbol, tf: S.tf };
     if (!eraCsv && S.bars.length) {   // las velas que ya están en pantalla sirven para el gráfico que deja de ser activo
       const k = keyOf(previo), d = Feed.get(k); if (!d || (!d.live && !d.loading)) Feed.data[k] = { bars: S.bars.slice(-1500), loading: null, err: null, live: false };
     }
@@ -5622,7 +5624,7 @@ const Multi = (() => {
     if (solo) ubicar();
     if (!sync.sym && !sync.tf) return; let hubo = false;
     for (const c of cells) {
-      const q = { sym: sync.sym ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
+      const q = { sym: sync.sym && !soloTV(S.symbol) ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
       c.slot = q; hubo = true; fill(c, true);
     }
     if (hubo) { persist(); Feed.connect(); }
