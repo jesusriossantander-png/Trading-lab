@@ -16,6 +16,7 @@ Cada persona entra con su usuario y contraseña y tiene todo separado: configura
 - **Contraseña olvidada:** Nueva contraseña, al lado de la persona, da otro link.
 - **Quitar acceso** cierra su sesión en todos lados y conserva sus datos. Después se puede volver a dar acceso o borrar todo.
 - **El administrador** es quien tiene la `LAB_CLAVE`. Con "Crear mi usuario" puede entrar también con usuario y contraseña. Sus datos de antes de que hubiera usuarios siguen siendo suyos.
+- **Cambiar la `LAB_CLAVE`:** primero, en un dispositivo conectado, Crear mi usuario. Después cambiar el secreto en Cloudflare y volver a publicar. Los dispositivos que entraban con la clave anterior piden entrar de nuevo, sin perder lo que tenían.
 - **Cerrar sesión** borra los datos de ese navegador, después de copiarlos a la nube.
 
 La contraseña no sale del navegador: se manda una derivada (PBKDF2) y el servidor guarda sólo su huella. Quien administra la cuenta de Cloudflare puede ver los datos guardados en la base.
