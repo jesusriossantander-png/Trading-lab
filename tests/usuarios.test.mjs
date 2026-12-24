@@ -54,7 +54,10 @@ test('sólo el dueño administra', async () => {
 });
 test('el dueño entra con su usuario y ve lo mismo que con la clave', async () => {
   assert.equal((await f('cuenta', { k: M, b: { propio: { usuario: 'Jesus', clave: D('j') } } })).s, 200);
+  const { token } = await f('cuenta', { k: M, b: { propio: { usuario: 'Jesus', clave: D('j') } } });
   const j = await entrar('jesus', 'j'); assert.equal(j.admin, true); assert.equal((await f('sync?since=0', { k: j.token })).docs[0].v, '"jesus"');
+  // al cambiar la LAB_CLAVE siguen las sesiones y deja de servir la anterior
+  env.LAB_CLAVE = 'otra-clave-maestra'; for (const [k, s] of [[token, 200], [j.token, 200], [A, 200], ['otra-clave-maestra', 200], [M, 401]]) assert.equal((await f('sync', { k })).s, s); env.LAB_CLAVE = M;
 });
 test('cambiar la contraseña cierra las otras sesiones', async () => {
   const otra = (await entrar('ana', 'Ana')).token; assert.equal((await entrar('ana', 'mal')).s, 401);

@@ -1504,8 +1504,11 @@ window.LabSync = (() => {
   const vivas = {};   // claves que la app sabe tomar sin recargar la página: clave (o prefijo terminado en ':') -> { f, puede }
   const viva = (k) => vivas[k] || vivas[k.replace(/[^:]*$/, '')];
   const tomar = (docs) => { if (frozen || !docs.length) return; apply(docs); new Set(docs.map(d => viva(d.k).f)).forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
-  const set = (state, msg = '') => { st = { ...st, state, msg }; subs.forEach(f => { try { f(status()); } catch {} }); };
-  const status = () => ({ ...st, on: !!cfg, held: held.size });
+  const set = (state, msg = '', code = 0) => { st = { ...st, state, msg, code }; subs.forEach(f => { try { f(status()); } catch {} }); };
+  // de quién son los datos de este navegador: 'admin' o el nombre de usuario. null = no se sabe
+  const dueno = () => !cfg ? null : cfg.u || (cfg.key.startsWith('s_') ? null : 'admin');
+  // fuera: la clave cambió o la sesión se cerró, y hay que volver a entrar
+  const status = () => ({ ...st, on: !!cfg, fuera: !!cfg && st.state === 'stop' && st.code === 401, dueno: dueno(), held: held.size });
   const hash = (s) => { if (s === null || s === undefined) return ''; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const mine = () => Object.keys(localStorage).filter(k => k.startsWith(PRE) && !LOCAL.has(k));
   const dirty = (k) => hash(localStorage.getItem(k)) !== (base[k] ? base[k].h : '');
@@ -1596,7 +1599,7 @@ window.LabSync = (() => {
   }
   function done() { st.last = Date.now(); write('last', st.last); set('ok'); }
   function bad(e) {
-    set(e.code === 'net' || e.code >= 500 && e.code !== 503 ? 'wait' : 'stop', e.message);
+    set(e.code === 'net' || e.code >= 500 && e.code !== 503 ? 'wait' : 'stop', e.message, e.code);
     if (st.state === 'wait') { clearTimeout(timer); timer = setTimeout(push, Math.min(300000, 5000 * 2 ** fails++)); }
   }
   function touch(k) {
@@ -1629,7 +1632,15 @@ window.LabSync = (() => {
   return {
     ready, touch, status, frozen: () => frozen, on: (f) => subs.push(f), now: () => push(),
     check: (key) => call('?since=0', {}, key),
-    async connect(key) { frozen = true; cfg = { key }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
+    // la misma persona vuelve a entrar: sigue con lo que hay en este navegador y sube lo que haya quedado sin copiar
+    reentrar(key, u) {
+      if (dueno() !== u) throw new Error('En este navegador hay datos de otro usuario. Para entrar con este, primero cerrá sesión.');
+      frozen = true; clearTimeout(timer); cfg = { key, u }; write('cfg', cfg); location.reload();
+    },
+    // cambia la forma de entrar sin recargar
+    conSesion(key) { cfg = { key, u: 'admin' }; write('cfg', cfg); },
+    soy(u) { if (cfg && cfg.u !== u) { cfg.u = u; write('cfg', cfg); } },
+    async connect(key, u) { frozen = true; cfg = { key, u }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
     // sube lo que falte y dice cuántas cosas quedaron sin copiar
     async flush() { for (let i = 0; i < 40 && cfg; i++) { if (!busy) { await push(); if (!busy && !again) break; } await new Promise(r => setTimeout(r, 250)); } return cfg ? dirtyKeys().length : 0; },
     // cerrar sesión: los datos quedan en la nube y se borran de este navegador, para que no se mezclen con los de otro usuario
@@ -6114,7 +6125,10 @@ document.addEventListener('keydown', (e) => {
 const Cloud = (() => {
   const TXT = { ok: 'Al día', sync: 'Guardando…', wait: 'Pendiente, se reintenta solo', stop: 'Detenido' };
   let hist = null;
+  let avisado = false;
   function paint(s) {
+    if (s.fuera && !avisado) setTimeout(() => Alerts.toast('Volvé a entrar', 'Este dispositivo dejó de copiar a la nube. Abrí Ajustes y datos y entrá de nuevo: lo que tenés acá no se pierde.', 'sell'), 0);
+    avisado = s.fuera;
     const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Tu usuario, ajustes y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
     $('#stale').hidden = !s.held; const b = $('#cloudSt'); if (b) b.textContent = TXT[s.state] || ''; const m = $('#cloudMsg'); if (m) m.textContent = s.msg;
   }
@@ -6131,7 +6145,7 @@ const Cloud = (() => {
   }
   async function cargar(refresh) {
     if (!LabSync.status().on) return;
-    try { yo = await LabSync.cuenta(); refresh(); } catch {}
+    try { yo = await LabSync.cuenta(); LabSync.soy(yo.admin ? 'admin' : yo.usuario); refresh(); } catch {}
   }
   const campo = (id, lbl, attrs) => `<label for="${id}">${lbl}</label><input class="txt" id="${id}" ${attrs}>`;
   const U = (v = '', fijo) => campo('cuU', 'Usuario', `autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" value="${esc(v)}"${fijo ? ' readonly' : ''}`);
@@ -6145,6 +6159,8 @@ const Cloud = (() => {
       + form(U(inv.usuario || '', !!inv.usuario) + P('cuP', 'Contraseña (8 caracteres o más)', true) + P('cuP2', 'Repetila', true), inv.usuario ? 'Guardar y entrar' : 'Crear y entrar', 'Cancelar');
     if (!s.on) return `<div class="sec">Tu usuario</div><p class="hint">Entrá para que tu configuración, indicadores, estrategias, dibujos y alertas se guarden en la nube y los veas igual en la PC y el celular. Para tener un usuario hace falta una invitación.</p>`
       + form(U() + P('cuP', 'Contraseña'), 'Entrar') + `<button class="lnk" data-cl="dueno">Entrar con la clave de administrador</button>`;
+    if (s.fuera) return `<div class="sec">Volvé a entrar</div><p class="hint">Cambió la contraseña o se cerró la sesión. Lo que hay en este dispositivo sigue acá, y lo que falte copiar se sube cuando entres.</p>`
+      + form(U(s.dueno && s.dueno !== 'admin' ? s.dueno : '') + P('cuP', 'Contraseña'), 'Entrar') + (s.dueno === 'admin' ? `<button class="lnk" data-cl="dueno">Entrar con la clave de administrador</button><br>` : '') + `<button class="lnk" data-cl="off">Cerrar sesión en este dispositivo</button>`;
     if (vista === 'propio' || vista === 'cambiar') return `<div class="sec">${vista === 'propio' ? 'Tu usuario y contraseña' : 'Cambiar la contraseña'}</div>`
       + (vista === 'propio' ? '<p class="hint">Para entrar en cualquier dispositivo sin escribir la clave de administrador, que sigue sirviendo.</p>' : '')
       + form((vista === 'propio' ? U(yo.usuario || '') : U(yo.usuario, true) + P('cuA', 'Contraseña actual')) + P('cuP', 'Contraseña nueva (8 caracteres o más)', true) + P('cuP2', 'Repetila', true), 'Guardar', 'Cancelar');
@@ -6168,14 +6184,15 @@ const Cloud = (() => {
   const hayLocal = () => !deEjemplo(store.get('stratLib', [])) || ['indLib', 'indTpl', 'alertList', 'autoSessions'].some(k => store.get(k, []).length) || (store.get('manual', {}).history || []).length > 0
     || Object.keys(localStorage).some(k => k.startsWith('lab:draw:') && localStorage.getItem(k).length > 2);
   // la clave es la de administrador o la sesión que devolvió api/cuenta
-  async function conectar(key, backup) {
+  async function conectar(key, u, backup) {
     const j = await LabSync.check(key);
+    if (LabSync.status().on) { LabSync.reentrar(key, u); return true; }
     if (hayLocal()) {
       if (!confirm(j.docs.length ? 'En este navegador ya hay cosas guardadas. Las bibliotecas se juntan con las de tu usuario. En lo demás (indicadores puestos en el gráfico, operaciones manuales) queda lo de tu usuario. Antes se descarga una copia de lo que hay acá. ¿Continuar?'
         : 'Lo que ya hay guardado en este navegador va a pasar a tu usuario. Si es de otra persona, tocá Cancelar. ¿Continuar?')) return false;
       if (j.docs.length) backup();
     }
-    await LabSync.connect(key); return true;
+    await LabSync.connect(key, u); return true;
   }
   async function enviar(refresh, backup) {
     const v = (id) => ($(id) || {}).value || '', u = v('#cuU').trim(), p = v('#cuP'), error = (t) => { msg = t; const e = $('#cuErr'); if (e) e.textContent = t; };
@@ -6183,14 +6200,15 @@ const Cloud = (() => {
     const ok = $('#cuOk'), antes = ok.textContent; ok.disabled = true; ok.textContent = 'Un momento…'; error('');
     try {
       const clave = await derivar(u, p);
-      if (LabSync.status().on) {
-        await LabSync.cuenta(vista === 'propio' ? { propio: { usuario: u, clave } } : { cambiar: { actual: await derivar(u, v('#cuA')), nueva: clave } });
+      if (LabSync.status().on && !LabSync.status().fuera) {
+        const r = await LabSync.cuenta(vista === 'propio' ? { propio: { usuario: u, clave } } : { cambiar: { actual: await derivar(u, v('#cuA')), nueva: clave } });
+        if (r.token) LabSync.conSesion(r.token);
         Alerts.toast('Contraseña guardada', vista === 'propio' ? 'Ya podés entrar con tu usuario en cualquier dispositivo.' : 'En tus otros dispositivos vas a tener que volver a entrar.', 'buy');
         vista = null; await cargar(refresh); return;
       }
       const r = await LabSync.cuenta(vista === 'nuevo' ? { crear: { codigo: inv.codigo, usuario: u, clave } } : { entrar: { usuario: u, clave } }, true);
       vista = null; inv = null;
-      if (await conectar(r.token, backup)) return;
+      if (await conectar(r.token, r.admin ? 'admin' : r.usuario, backup)) return;
       refresh(); return;
     } catch (e) { error(e.message); }
     ok.disabled = false; ok.textContent = antes;
@@ -6222,7 +6240,7 @@ const Cloud = (() => {
       if (k === 'propio' || k === 'cambiar') vista = k;
       if (k === 'dueno') {
         const key = await ask('Entrar como administrador', { type: 'password', ok: 'Entrar', text: 'Escribí la clave que pusiste como LAB_CLAVE en Cloudflare.' }); if (!key) return;
-        await conectar(key, backup); return;
+        await conectar(key, 'admin', backup); return;
       }
       if (k === 'invitar') {
         const nombre = await ask('Invitar a alguien', { ok: 'Crear invitación', placeholder: 'Nombre', text: '¿Cómo se llama? Es para que lo reconozcas en la lista.' }); if (!nombre) return;
