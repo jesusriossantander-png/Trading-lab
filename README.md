@@ -58,11 +58,11 @@ La clave da acceso a todo lo del administrador y a manejar los usuarios, incluid
 
 1. **Entrar con tu usuario** en el celular.
 2. **Instalar la app.** En Chrome de Android: Alertas → Instalar la app, o menú ⋮ → Agregar a la pantalla principal → Instalar.
-3. **Activar.** Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
+3. **Activar.** La primera vez que se abre desde su ícono, la app pide permiso para las notificaciones y queda activada. Si no se aceptó: Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
 
 La app ofrece instalarse sola al crear la cuenta y al abrirla en un navegador donde no está. Si se toca Ahora no, no vuelve a aparecer; queda en el botón de datos → Instalar la app. En iPhone se agrega desde Compartir → Agregar a inicio, y hay que entrar de nuevo la primera vez.
 
-El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y manda la notificación. Si el precio tocó un nivel y volvió entre una revisión y otra, también avisa. Las alertas que usan código propio y las de futuros, acciones y commodities (`.P`) avisan sólo con la app abierta: Cloudflare no puede ejecutar código guardado y Binance no le da esos precios.
+El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y manda la notificación. Si el precio tocó un nivel y volvió entre una revisión y otra, también avisa. Las alertas que usan código propio y las de futuros, acciones y commodities (`.P`) avisan sólo con la app abierta o en segundo plano: el plan gratuito de Cloudflare no puede ejecutar código guardado y Binance rechaza sus pedidos de futuros (403, también por WebSocket). En Android, el segundo plano se activa solo cuando hay alguna de esas alertas.
 
 **El reloj.** Cloudflare Pages no tiene tareas programadas, así que un Worker aparte llama a la revisión cada minuto. Se instala una sola vez: Workers & Pages → Create Worker, nombre `trading-lab-reloj`, pegar `reloj/worker.js`, y en Settings: Trigger Events → cron `* * * * *`; Bindings → Service binding `SELF` hacia el mismo Worker; Placement → Region → AWS `sa-east-1` (San Pablo), porque Binance rechaza los pedidos que salen de algunos países. Si cambia la dirección de la app, hay que cambiarla también ahí. Entra en el plan gratuito: usa unos 4.300 pedidos por día con un par y una temporalidad, y 1.440 más por cada combinación extra, de los 100.000 diarios. Revisa hasta 45 combinaciones entre todos los usuarios, repartidas parejo.
 
