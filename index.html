@@ -674,7 +674,7 @@ body.cel .tvnav{border:0} body.cel .tvnav button{border:0;background:var(--panel
 body.cel .prow{min-height:56px;border:0;padding:6px 16px} body.cel .prow.on{background:none} body.cel .pmain b,body.cel .irow .nm b{font-size:16px}
 body.cel .addlist button,body.cel .txt,body.cel .f input[type=number],body.cel .f select{background:var(--panel)}
 body.cel #tester :is(.f input[type=number],.f select,.card,.scard,.autohead){background:var(--bg)}
-body.cel :is(.stale,.inst#instBox){bottom:calc(var(--pie) + 10px)}
+body.cel :is(.stale,.inst#instBox,.inst#notiBox){bottom:calc(var(--pie) + 10px)}
 body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 /* celular acostado: las pestañas van al costado y el gráfico usa todo el alto */
 @media (min-width:701px){
@@ -948,6 +948,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 </div>
 <div class="tvdlg" id="askDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="askT"><b id="askT"></b><p id="askP"></p><input class="txt" id="askIn" autocomplete="off" aria-labelledby="askT"><div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button class="btn" id="askOk">Aceptar</button></div></form></div>
 <section class="inst" id="instBox" aria-labelledby="instT" hidden></section>
+<section class="inst" id="notiBox" aria-labelledby="notiT" hidden></section>
 <div class="stale" id="stale" hidden><span>Hay cambios guardados desde otro dispositivo.</span><button class="btn" id="staleGo">Actualizar</button></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="pick" id="pick" hidden>
@@ -2027,7 +2028,7 @@ const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'TRY', 'BRL
 const REST = ['https://data-api.binance.vision', 'https://api.binance.com'];
 const WSS = ['wss://data-stream.binance.vision/ws/', 'wss://stream.binance.com:9443/ws/'];
 // Binance Futuros: acciones, ETFs, commodities y divisas (contratos TradFi). Se nombran con ".P" como en TradingView.
-const FREST = 'https://fapi.binance.com', FWSS = 'wss://fstream.binance.com';
+const FREST = 'https://fapi.binance.com', FWSS = 'wss://fstream.binance.com/market';   // desde abril de 2026 Binance manda las velas de futuros sólo por /market
 const isFut = (sym) => /\.P$/.test(sym || ''), baseSym = (sym) => (sym || '').replace(/\.P$/, '');
 
 /* ---------- Catálogo de indicadores ---------- */
@@ -4169,6 +4170,8 @@ const Alerts = (() => {
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
   /* motor:fin */
 
+  // por qué una alerta necesita la app abierta, o '' si la revisa el servidor
+  const soloAbierta = (a) => enServidor({ ...a, n: { push: true } }) ? '' : /\.P$/.test(a.sym) ? 'Binance no deja consultar los futuros, acciones y commodities (.P) desde el servidor.' : 'usa código propio, que no se puede ejecutar en el servidor.';
   // lo que cambia vela a vela queda en este dispositivo: si viajara a la nube, dos dispositivos abiertos se pisarían todo el tiempo
   const VISTO = ['lastBar', 'lastChecked', 'lastVal'];
   let visto = store.get('alertSeen', {});
@@ -4180,12 +4183,12 @@ const Alerts = (() => {
   const persist = () => {
     visto = Object.fromEntries(L.map(a => [a.id, { armed: armada(a), x: Object.fromEntries(VISTO.map(k => [k, a[k]])) }])); store.set('alertSeen', visto);
     store.set('alertList', L.map(a => { const b = { ...a }; VISTO.forEach(k => delete b[k]); return b; })); store.set('alertLog', log.slice(0, 100)); store.set('alertsG', G); };
-  const supported = 'Notification' in window;
+  const supported = 'Notification' in window, esAndroid = /Android/i.test(navigator.userAgent);
   const keyOf = (x) => x.sym + '|' + x.tf;
   const tfLbl = (tf) => TFS.find(x => x[0] === tf)?.[1] || tf;
   const n2 = (v, d = 2) => v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').then(r => { reg = r; Push.iniciar(); }).catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').then(async (r) => { reg = r; await Push.iniciar(); setTimeout(Push.pedir, 1200); }).catch(() => {});
 
   /* ---- avisos con la app cerrada: el servidor revisa las alertas y le manda la notificación a cada dispositivo ---- */
   const Push = (() => {
@@ -4251,8 +4254,32 @@ const Alerts = (() => {
         store.set('alertSrv', r.hasta); persist(); pintar();
       } catch {}
     }
+    // la app instalada pide el permiso sola la primera vez que se abre. Si no se contestó, o el navegador exige un toque, queda una tarjeta.
+    // 'labnoti' es de este dispositivo: 'pedido' = ya se preguntó; 'no' = no volver a mostrar la tarjeta
+    const nota = (v) => { try { if (v) localStorage.setItem('labnoti', v); return localStorage.getItem('labnoti'); } catch { return 'no'; } };
+    async function pedir() {
+      if (!supported || !puede || !Instalar.instalada() || store.get('pushOff', false)) return;
+      if (Notification.permission === 'default' && !nota() && navigator.standalone === undefined) { nota('pedido'); await activar(true); }
+      tarjeta();
+    }
+    function tarjeta() {
+      const c = $('#notiBox'), p = Notification.permission, falta = p !== 'granted' ? p : nube() ? null : 'entrar';
+      c.hidden = !falta || nota() === 'no' || store.get('pushOff', false); if (c.hidden) return;
+      const [t, x, b] = { default: ['Activá las notificaciones', 'Así te llegan las alertas aunque la app esté cerrada.', 'Activar'],
+        denied: ['Las notificaciones están bloqueadas', 'Para recibir las alertas, abrí los Ajustes del teléfono, entrá en <b>Aplicaciones</b>, <b>Trading Lab</b>, <b>Notificaciones</b> y activalas.', ''],
+        entrar: ['Falta entrar con tu usuario', 'Las notificaciones ya tienen permiso. Con tu usuario, las alertas llegan aunque la app esté cerrada.', 'Entrar'] }[falta];
+      c.innerHTML = `<img src="iconos/icono-192.png" alt=""><div><b id="notiT">${t}</b><p>${x}</p><div class="datarow"><button class="btn ghost" data-noti="no">${b ? 'Ahora no' : 'Entendido'}</button>${b ? `<button class="btn" data-noti="si">${b}</button>` : ''}</div></div>`;
+      c.onclick = async (ev) => {
+        const k = (ev.target.closest('[data-noti]') || { dataset: {} }).dataset.noti; if (!k) return;
+        if (k === 'no') { nota('no'); c.hidden = true; return; }
+        c.hidden = true;
+        if (falta === 'entrar') { $('#openData').click(); return; }
+        await activar(true); tarjeta();
+      };
+    }
+    window.addEventListener('appinstalled', () => { if (Notification.permission !== 'granted') toast('Trading Lab quedó instalada', 'Abrila desde su ícono y aceptá las notificaciones para recibir las alertas.', 'buy'); });
     Instalar.on(() => pintar());
-    return { activar, desactivar, soltar, probar, iniciar, traer, on: () => !!sub, estado: () => e };
+    return { activar, desactivar, soltar, probar, iniciar, pedir, traer, on: () => !!sub, estado: () => e };
   })();
 
   /* ---- avisos ---- */
@@ -4532,6 +4559,7 @@ const Alerts = (() => {
     } else if (f.src.startsWith('sig:strat')) cond += `<p class="hint">Usa la estrategia configurada ahora en <b>Estrategia</b>. Se guarda una copia al crear la alerta.</p>`;
     else if (f.src.startsWith('usig:')) cond += `<p class="hint">Usa el indicador propio con los parámetros que tiene ahora en el gráfico. Se guarda una copia al crear la alerta.</p>`;
     else cond += `<p class="hint">Usa los parámetros del indicador Breakout + OBOS + Divergencias que tenés en el gráfico. Igual que las alertas del script en TradingView.</p>`;
+    const sola = soloAbierta({ ...f, strat: f.src.startsWith('sig:strat') ? { mode: S.mode } : null });
     $('#alertBody').innerHTML = `
       <div class="sec" style="margin-top:6px">${f.id ? 'Editar alerta' : 'Crear alerta'}</div>
       <div class="f"><label for="afSym">Par</label><input id="afSym" data-pick readonly value="${esc(f.sym)}" spellcheck="false" autocomplete="off" style="width:130px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px;text-transform:uppercase"></div>
@@ -4539,6 +4567,7 @@ const Alerts = (() => {
       <div class="sec">Condición</div>
       <div class="f"><label for="afSrc">Fuente</label><select id="afSrc" style="width:180px">${srcOpts}</select></div>
       ${cond}
+      ${sola ? `<div class="perm"><p class="bad" id="afSola">Esta alerta no llega con la app cerrada: ${sola} ${esAndroid ? 'Al guardarla, la app queda funcionando en segundo plano para poder avisarte. No la cierres.' : 'Dejá la app abierta para que te avise.'}</p></div>` : ''}
       <div class="sec">Disparar</div>
       <div class="f"><label for="afTrig">Frecuencia</label><select id="afTrig" style="width:180px">${TRIG.map(([k, l]) => `<option value="${k}" ${f.trig === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <p class="hint">${({ once: 'Avisa la primera vez y se desactiva.', bar: 'Puede avisar durante la vela, una vez por vela.', close: 'Revisa sólo al cerrar cada vela: no avisa señales que después desaparecen.', minute: 'Mientras se cumpla, avisa como mucho una vez por minuto.' })[f.trig]}</p>
@@ -4597,7 +4626,8 @@ const Alerts = (() => {
     else { a.id = f.id || uid(); a.created = Date.now(); a.fires = 0; L.unshift(a); }
     persist(); Feed.connect(); chartLines(); view = 'list'; render();
     toast(f.id ? 'Alerta guardada' : 'Alerta creada', `${a.sym} ${tfLbl(a.tf)} · ${a.name || summary(a)}`, '');
-    if (supported && Notification.permission === 'default') try { Notification.requestPermission().then(() => Push.activar(true)); } catch {}
+    if (a.n.push && supported && !Push.on() && (Notification.permission === 'default' || (Notification.permission === 'granted' && !store.get('pushOff', false)))) Push.activar(true);
+    if (quiereBg() && !bgOn()) startBg(true);
   }
 
   /* ---- lista ---- */
@@ -4623,7 +4653,7 @@ const Alerts = (() => {
       <button class="btn" id="alNew" style="width:100%;margin:12px 0 4px">+ Crear alerta</button>
       <div class="seg" role="tablist"><button data-atab="alerts" aria-pressed="${tab === 'alerts'}">Alertas (${act}/${L.length})</button><button data-atab="log" aria-pressed="${tab === 'log'}">Registro</button></div>
       ${tab === 'alerts' ? (L.length ? L.map(a => `<div class="card"><div class="top"><b style="font-size:13px">${esc(a.name || summary(a))}</b>${st(a)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}${Push.on() && a.active && a.n.push && !enServidor(a) ? '<br>Avisa sólo con la app abierta: ' + (/\.P$/.test(a.sym) ? 'los precios de futuros, acciones y commodities no se pueden revisar desde el servidor.' : 'usa código propio, que no se puede ejecutar en el servidor.') : ''}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}${Push.on() && a.active && a.n.push && soloAbierta(a) ? '<br>Avisa sólo con la app abierta o en segundo plano: ' + soloAbierta(a) : ''}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">${a.active ? `<button class="mini" data-pause="${a.id}">Pausar</button>` : `<button class="mini" data-resume="${a.id}">${a.status === 'pausada' ? 'Reanudar' : 'Reactivar'}</button>`}<button class="mini" data-edit-a="${a.id}">Editar</button><button class="mini" data-dup="${a.id}">Duplicar</button>${a.sym !== S.symbol || a.tf !== S.tf ? `<button class="mini" data-goal="${a.id}">Ver gráfico</button>` : ''}<button class="mini danger" data-rm-a="${a.id}">Borrar</button></div></div>`).join('')
         : `<p class="hint">Todavía no hay alertas. Podés avisarte cuando el precio cruce un valor o una línea, cuando un indicador cruce otro (por ejemplo RSI mayor que 70 o EMA 21 cruza EMA 89), cuando el precio entre o salga de un rango, o con las señales Buy/Sell y divergencias del indicador.</p>`)
         : (log.length ? log.slice(0, 60).map(e => `<div class="logi"><b>${esc(e.title)}</b><br>${esc(e.body)}<br><span class="t">${fdate(e.t)}</span></div>`).join('') + `<button class="mini" id="logClear" style="margin-top:8px">Borrar registro</button>` : `<p class="hint">Todavía no hubo avisos.</p>`)}
@@ -4693,6 +4723,8 @@ const Alerts = (() => {
   /* modo segundo plano: audio inaudible + controles multimedia (como YouTube) */
   let bgAudio = null, hiddenAt = null;
   const bgOn = () => !!(bgAudio && !bgAudio.paused);
+  // en Android se activa solo si hay alertas que el servidor no puede revisar, salvo que se haya apagado a mano
+  const quiereBg = () => { const m = store.get('bgMode', null); return m === null ? esAndroid && L.some(a => a.active && a.n && a.n.push && soloAbierta(a)) : m; };
   function toneUrl() {
     // 1 s de seno a 20 Hz y −47 dBFS: inaudible, pero el sistema lo cuenta como audio en reproducción
     const rate = 8000, n = rate, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
@@ -4709,21 +4741,21 @@ const Alerts = (() => {
       navigator.mediaSession.playbackState = bgOn() ? 'playing' : 'paused';
     } catch {}
   }
-  async function startBg() {
+  async function startBg(solo) {
     try {
       if (!bgAudio) {
         bgAudio = new Audio(toneUrl()); bgAudio.loop = true; bgAudio.volume = 1;
-        bgAudio.addEventListener('pause', () => { store.set('bgMode', false); mediaInfo(); const c = $('#al-bg'); if (c) c.checked = false; });
+        bgAudio.addEventListener('pause', () => { mediaInfo(); const c = $('#al-bg'); if (c) c.checked = false; });
         if ('mediaSession' in navigator) {
           try { navigator.mediaSession.setActionHandler('pause', () => stopBg()); navigator.mediaSession.setActionHandler('play', () => startBg()); navigator.mediaSession.setActionHandler('stop', () => stopBg()); } catch {}
         }
       }
-      await bgAudio.play(); store.set('bgMode', true); mediaInfo();
-    } catch { const c = $('#al-bg'); if (c) c.checked = false; toast('No se pudo activar el segundo plano', 'Tocá de nuevo la opción: el navegador pide que lo actives con un toque.', 'sell'); }
+      await bgAudio.play(); if (!solo) store.set('bgMode', true); mediaInfo(); const c = $('#al-bg'); if (c) c.checked = true;
+    } catch { if (solo) return; const c = $('#al-bg'); if (c) c.checked = false; toast('No se pudo activar el segundo plano', 'Tocá de nuevo la opción: el navegador pide que lo actives con un toque.', 'sell'); }
   }
   function stopBg() { if (bgAudio) bgAudio.pause(); store.set('bgMode', false); mediaInfo(); }
   // el navegador sólo deja reproducir audio después de un toque: se reactiva con el primero
-  if (store.get('bgMode', false)) document.addEventListener('pointerdown', () => { if (!bgOn()) startBg(); }, { once: true });
+  if (quiereBg()) document.addEventListener('pointerdown', () => { if (!bgOn() && quiereBg()) startBg(true); }, { once: true });
 
 
   function reset() { log = []; L = []; fired.clear(); persist(); chartLines(); Feed.connect(); if (view === 'list') render(); }

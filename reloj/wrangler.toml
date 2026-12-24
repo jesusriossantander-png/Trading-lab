@@ -5,3 +5,10 @@ workers_dev = false
 
 [triggers]
 crons = ["* * * * *"]
+
+[placement]
+region = "aws:sa-east-1"
+
+[[services]]
+binding = "SELF"
+service = "trading-lab-reloj"
