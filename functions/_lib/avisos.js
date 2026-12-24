@@ -12,8 +12,11 @@ export const tablas = (db) => listas || (listas = db.batch([
   'CREATE TABLE IF NOT EXISTS watch (g TEXT PRIMARY KEY, t INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, err TEXT)',
 ].map(q => db.prepare(q))).then(async () => {
   // u: de qué usuario es el dispositivo ('' = el dueño, como los que ya estaban anotados)
-  const hay = () => db.prepare("SELECT 1 FROM pragma_table_info('push_subs') WHERE name = 'u'").first();
-  if (!await hay()) try { await db.prepare("ALTER TABLE push_subs ADD COLUMN u TEXT NOT NULL DEFAULT ''").run(); } catch (e) { if (!await hay()) throw e; }
+  // app: 0 = navegador; 1 = app instalada; 2 = navegador donde se pidió recibirlas igual
+  for (const [c, tipo] of [['u', "TEXT NOT NULL DEFAULT ''"], ['app', 'INTEGER NOT NULL DEFAULT 0']]) {
+    const hay = () => db.prepare(`SELECT 1 FROM pragma_table_info('push_subs') WHERE name = '${c}'`).first();
+    if (!await hay()) try { await db.prepare(`ALTER TABLE push_subs ADD COLUMN ${c} ${tipo}`).run(); } catch (e) { if (!await hay()) throw e; }
+  }
 }).catch((e) => { listas = null; throw e; }));
 
 export async function claves(db) {
@@ -21,6 +24,15 @@ export async function claves(db) {
   let r = await leer();
   if (!r) { await db.prepare("INSERT OR IGNORE INTO push_cfg (k, v) VALUES ('vapid', ?1)").bind(JSON.stringify(await crearClaves())).run(); r = await leer(); }
   return JSON.parse(r.v);
+}
+// Un celular con la app instalada y además otro navegador anotado recibiría todo dos veces: se callan los navegadores de Android.
+// No hay forma de saber si son el mismo teléfono, por eso en el navegador se puede pedir recibirlas igual.
+export const callados = (subs) => subs.some(s => s.nombre === 'Android' && s.app === 1) ? subs.filter(s => s.nombre === 'Android' && !s.app) : [];
+// A todos los dispositivos de un usuario. Si no se pudo entregar a ninguna app instalada, avisan los callados.
+export async function repartirAvisos(db, subs, avisos, contacto) {
+  const c = callados(subs), r = await mandar(db, subs.filter(s => !c.includes(s)), avisos, contacto);
+  const llego = (s) => r.some(x => x.endpoint === s.endpoint && x.estado >= 200 && x.estado < 300);
+  return c.length && !subs.some(s => s.nombre === 'Android' && s.app === 1 && llego(s)) ? [...r, ...await mandar(db, c, avisos, contacto)] : r;
 }
 export async function mandar(db, subs, avisos, contacto) {
   if (!subs.length || !avisos.length) return [];

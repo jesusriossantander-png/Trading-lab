@@ -1,9 +1,9 @@
 // Dispositivos que reciben las alertas con la app cerrada. Cada usuario ve y anota sólo lo suyo.
 //   GET  /api/push            -> { clave }   clave pública para suscribirse
 //   GET  /api/push?desde=N    -> { hasta, avisos, estados, reloj, fallas }   lo que avisó el servidor
-//   POST /api/push { alta, tz, nombre } | { baja: endpoint } | { probar: endpoint }
+//   POST /api/push { alta, tz, nombre, app } -> { ok, callado } | { baja: endpoint } | { probar: endpoint }
 import { json, quien, sinPre, esDe } from '../_lib/usuarios.js';
-import { tablas, claves, mandar } from '../_lib/avisos.js';
+import { tablas, claves, mandar, callados } from '../_lib/avisos.js';
 
 export async function onRequest({ request, env }) {
   if (!env.DB || !env.LAB_CLAVE || env.LAB_CLAVE.length < 12) return json({ error: 'Falta configurar el guardado en la nube en Cloudflare.' }, 503);
@@ -30,9 +30,10 @@ export async function onRequest({ request, env }) {
       const s = b.alta, k = s.keys || {};
       if (!/^https:\/\/.{1,1000}$/.test(s.endpoint || '') || !/^[\w-]{80,100}$/.test(k.p256dh || '') || !/^[\w-]{16,40}$/.test(k.auth || '')) return json({ error: 'El pedido no es válido.' }, 400);
       let tz = String(b.tz || ''); try { new Intl.DateTimeFormat('es-AR', { timeZone: tz }); } catch { tz = 'America/Argentina/Buenos_Aires'; }
-      await db.prepare('INSERT INTO push_subs (endpoint, p256dh, auth, tz, nombre, t, u) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, tz = ?4, nombre = ?5, t = ?6, u = ?7')
-        .bind(s.endpoint, k.p256dh, k.auth, tz, String(b.nombre || '').slice(0, 40), Date.now(), yo.u).run();
-      return json({ ok: true });
+      await db.prepare('INSERT INTO push_subs (endpoint, p256dh, auth, tz, nombre, t, u, app) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (endpoint) DO UPDATE SET p256dh = ?2, auth = ?3, tz = ?4, nombre = ?5, t = ?6, u = ?7, app = CASE WHEN ?8 = 0 AND u = ?7 THEN app ELSE ?8 END')
+        .bind(s.endpoint, k.p256dh, k.auth, tz, String(b.nombre || '').slice(0, 40), Date.now(), yo.u, [1, 2].includes(b.app) ? b.app : 0).run();   // abrir en una pestaña no borra que ahí está la app
+      const suyos = (await db.prepare('SELECT endpoint, nombre, app FROM push_subs WHERE u = ?1').bind(yo.u).all()).results;
+      return json({ ok: true, callado: callados(suyos).some(x => x.endpoint === s.endpoint) });
     }
     if (b && typeof b.baja === 'string') { await db.prepare('DELETE FROM push_subs WHERE endpoint = ?1 AND u = ?2').bind(b.baja, yo.u).run(); return json({ ok: true }); }
     if (b && typeof b.probar === 'string') {
