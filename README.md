@@ -6,7 +6,7 @@ Gráficos, indicadores, estrategias, backtest y operación simulada en una sola 
 
 Siempre en el navegador. Si además se entra con un usuario, indicadores, estrategias, plantillas, dibujos, alertas y operaciones se copian a una base de datos en tu propia cuenta de Cloudflare, y aparecen iguales en la PC y el celular.
 
-Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
+El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la lista de seguimiento y las alertas pasan de un dispositivo abierto a otro en unos segundos, sin recargar; lo demás se ve al abrir la app o al tocar Actualizar. La cantidad de gráficos y los tamaños de los paneles son de cada pantalla. Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
 
 ## Usuarios
 
