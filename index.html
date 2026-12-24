@@ -4192,31 +4192,33 @@ const Alerts = (() => {
 
   /* ---- avisos con la app cerrada: el servidor revisa las alertas y le manda la notificación a cada dispositivo ---- */
   const Push = (() => {
-    let sub = null, e = { listo: false, reloj: null, fallas: '', err: '' };
+    let sub = null, callado = false, e = { listo: false, reloj: null, fallas: '', err: '' };
     const puede = 'PushManager' in window && 'serviceWorker' in navigator;
     const pintar = () => { if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); };
     const nube = () => LabSync.status().on;
     const nombre = () => (/Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'Otro');
     const bytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    async function registrar() {
+    // igual: recibirlas en este navegador aunque el usuario tenga la app instalada en un Android
+    async function registrar(igual) {
       const { clave } = await LabSync.api('api/push'), k = bytes(clave);
       sub = await reg.pushManager.getSubscription();
       const vieja = sub && sub.options && sub.options.applicationServerKey && new Uint8Array(sub.options.applicationServerKey);
       if (vieja && (vieja.length !== k.length || vieja.some((x, i) => x !== k[i]))) { await sub.unsubscribe(); sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
-      await LabSync.api('api/push', { alta: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, nombre: nombre() });
+      callado = !!(await LabSync.api('api/push', { alta: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, nombre: nombre(), app: Instalar.instalada() ? 1 : igual ? 2 : 0 })).callado;
     }
     // auto: sin mostrar errores de algo que el usuario no pidió
     async function activar(auto) {
       e.err = '';
       try {
         if (supported && Notification.permission === 'default') await Notification.requestPermission();
-        if (supported && Notification.permission === 'granted' && nube() && puede && reg) { store.set('pushOff', false); await registrar(); toast('Notificaciones activadas', 'Este dispositivo va a recibir las alertas aunque la app esté cerrada.', 'buy'); await traer(); }
+        if (supported && Notification.permission === 'granted' && nube() && puede && reg) { store.set('pushOff', false); await registrar(); if (!callado) toast('Notificaciones activadas', 'Este dispositivo va a recibir las alertas aunque la app esté cerrada.', 'buy'); await traer(); }
       } catch (x) { sub = null; if (!auto) e.err = /push service/i.test(x.message) ? (navigator.brave
         ? 'Brave tiene apagado el servicio de notificaciones. Abrí brave://settings/privacy, activá "Usar los servicios de Google para la mensajería push", reiniciá Brave y volvé a tocar Activar.'
         : 'El navegador no pudo conectarse con su servicio de notificaciones. Revisá la conexión o el bloqueador, y volvé a intentar.') : 'No se pudieron activar: ' + (x.message || x); }
       pintar();
     }
+    async function igual() { try { await registrar(true); e.err = ''; } catch (x) { e.err = 'No se pudo activar: ' + (x.message || x); } pintar(); }
     async function desactivar() {
       store.set('pushOff', true);
       try { if (sub) { await LabSync.api('api/push', { baja: sub.endpoint }); await sub.unsubscribe(); } sub = null; } catch (x) { e.err = x.message || String(x); }
@@ -4279,7 +4281,7 @@ const Alerts = (() => {
     }
     window.addEventListener('appinstalled', () => { if (Notification.permission !== 'granted') toast('Trading Lab quedó instalada', 'Abrila desde su ícono y aceptá las notificaciones para recibir las alertas.', 'buy'); });
     Instalar.on(() => pintar());
-    return { activar, desactivar, soltar, probar, iniciar, pedir, traer, on: () => !!sub, estado: () => e };
+    return { activar, desactivar, igual, callado: () => !!sub && callado, soltar, probar, iniciar, pedir, traer, on: () => !!sub, estado: () => e };
   })();
 
   /* ---- avisos ---- */
@@ -4308,7 +4310,7 @@ const Alerts = (() => {
     if (o.popup) toast(title, body, kind);
     beep(kind, o.sound);
     if (o.vib) try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch {}
-    if (o.push && supported && Notification.permission === 'granted') {
+    if (o.push && !o.enApp && supported && Notification.permission === 'granted') {
       const op = { body, tag: o.tag || key || String(Date.now()), renotify: true, icon: 'iconos/icono-192.png', badge: 'iconos/insignia-96.png' };
       try { const r = reg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()); if (r) { await r.showNotification(title, op); return; } } catch {}
       try { new Notification(title, op); } catch {}
@@ -4393,7 +4395,7 @@ const Alerts = (() => {
     a.fires = (a.fires || 0) + 1; a.lastFire = Date.now(); a.lastVal = info && info.v;
     const texto = `${a.sym} ${tfLbl(a.tf)} · ${body}`, tag = etiqueta(a, bar.t, a.lastFire);
     a.last = { t: a.lastFire, title, body: texto }; a.updated = a.lastFire;
-    notify(title, texto, kind, null, { ...a.n, tag });
+    notify(title, texto, kind, null, { ...a.n, tag, enApp: Push.callado() && enServidor(a) });   // si la manda el servidor a la app instalada, acá sería la segunda
     if (a.n.hook) hook(a.n.hook, `${a.sym} ${tfLbl(a.tf)}: ${body}`, a);
     if (a.trig === 'once') { a.active = false; a.status = 'disparada'; }
   }
@@ -4638,6 +4640,7 @@ const Alerts = (() => {
     if (Notification.permission === 'denied') return caja('<p class="bad">Las notificaciones están bloqueadas para este sitio. Activalas desde el candado de la barra de direcciones → Notificaciones, o en Android desde Ajustes → Aplicaciones → Trading Lab → Notificaciones.</p>');
     const e = Push.estado(), err = e.err ? `<p class="bad">${esc(e.err)}</p>` : '';
     if (!LabSync.status().on) return caja(`${Notification.permission === 'granted' ? '<p>Por ahora las alertas avisan sólo mientras la app está abierta o en segundo plano.</p>' : ''}<p>Para recibirlas con la app cerrada, entrá con tu usuario en este dispositivo.</p><button class="btn" id="permNube">Entrar</button>${Notification.permission === 'granted' ? '' : ' <button class="btn ghost" id="permBt">Activar sólo con la app abierta</button>'}`);
+    if (Push.callado()) return caja(`<p><span class="ok">Las alertas te llegan por la app instalada.</span> Para que no se repitan, este navegador no las muestra.</p>${err}<button class="mini" id="permIgual">Recibirlas también acá</button>`);
     if (Push.on()) {
       const hace = e.reloj ? Math.round((Date.now() - e.reloj) / 6e4) : null;
       const vivo = hace !== null && hace < 5;
@@ -4672,6 +4675,7 @@ const Alerts = (() => {
     if (b.id === 'afSndTest') { readForm(); beep('buy', F.n.sound); return; }
     if (b.id === 'alertTest') { if (Push.on()) { Push.probar(); return; } notify('🔔 Prueba de alerta', `${S.symbol} · así se ven los avisos.`, 'buy'); return; }
     if (b.id === 'permBt') { Push.activar(); return; }
+    if (b.id === 'permIgual') { Push.igual(); return; }
     if (b.id === 'permOff') { Push.desactivar(); return; }
     if (b.id === 'permNube') { closeDrawers(); $('#openData').click(); return; }
     if (b.id === 'appInst') { Instalar.instalar(); return; }
