@@ -30,6 +30,12 @@ test('una mecha anterior a la alerta, o ya revisada, no avisa', async () => {
   assert.equal((await correr({ ...base, created: now - 9e4 }, { m1, ok: 0 })).avisos.length, 0);
   assert.equal((await correr(base, { m1, ok: now - 6e4 })).avisos.length, 0);
 });
+test('mover la alerta mide el cruce desde el precio de ese momento, no desde la vela anterior', async () => {
+  const h1 = planas(); h1[19] = vela(hora(19), 120);   // la vela anterior cerró en 100, ahora vale 120
+  const movida = { ...base, op: 'cross', rv: 115, armed: now - 3e4, p0: 120 };
+  const r = await correr(movida, { h1 }); assert.equal(r.avisos.length, 0);
+  h1[19] = vela(hora(19), 114); assert.equal((await correr(movida, { h1, t: now + 6e4, estados: r.cambios })).avisos.length, 1);
+});
 test('al cierre: espera a que cierre la vela y avisa una vez por vela', async () => {
   const a = { ...base, trig: 'close', op: 'gt' }, h1 = planas(); h1[19] = vela(hora(19), 111);
   const r1 = await correr(a, { h1 }); assert.equal(r1.avisos.length, 0);

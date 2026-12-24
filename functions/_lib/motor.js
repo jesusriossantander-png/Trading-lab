@@ -967,7 +967,9 @@ const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'b
       const R = r.p.lbR;
       return ({ btfBuy: r.buyStudy[i], btfSell: r.sellStudy[i], divBull: r.div.bull[i], divBear: r.div.bear[i], hdivBull: r.div.hbull[i], hdivBear: r.div.hbear[i], movUp: r.movUp[i], movDn: r.movDn[i] })[s] ? { v: d.c[i], note: s.includes('div') ? ` (pivot de hace ${R} velas)` : '' } : false;
     }
-    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i], a0 = Ls[i - 1];
+    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i];
+    // en la vela en que se creó o se movió la alerta, el cruce se mide desde el precio de ese momento y no desde la vela anterior
+    const a0 = a.src === 'price' && a.rtype !== 'series' && TA.isNum(a.p0) && armada(a) > d.t[i] ? a.p0 : Ls[i - 1];
     if (!TA.isNum(a1) || !TA.isNum(a0)) return null;
     const res = (ok) => ok ? { v: a1 } : false;
     if (isMov(a.op)) {

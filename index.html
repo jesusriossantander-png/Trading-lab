@@ -3646,7 +3646,9 @@ const Alerts = (() => {
       const R = r.p.lbR;
       return ({ btfBuy: r.buyStudy[i], btfSell: r.sellStudy[i], divBull: r.div.bull[i], divBear: r.div.bear[i], hdivBull: r.div.hbull[i], hdivBear: r.div.hbear[i], movUp: r.movUp[i], movDn: r.movDn[i] })[s] ? { v: d.c[i], note: s.includes('div') ? ` (pivot de hace ${R} velas)` : '' } : false;
     }
-    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i], a0 = Ls[i - 1];
+    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i];
+    // en la vela en que se creó o se movió la alerta, el cruce se mide desde el precio de ese momento y no desde la vela anterior
+    const a0 = a.src === 'price' && a.rtype !== 'series' && TA.isNum(a.p0) && armada(a) > d.t[i] ? a.p0 : Ls[i - 1];
     if (!TA.isNum(a1) || !TA.isNum(a0)) return null;
     const res = (ok) => ok ? { v: a1 } : false;
     if (isMov(a.op)) {
@@ -3752,14 +3754,76 @@ const Alerts = (() => {
   }
 
   /* ---- líneas de alerta en el gráfico ---- */
-  let lines = [];
+  let lines = [], arr = null;      // arr: línea que se está tocando { l, y0, x0, mueve, tactil }
   function chartLines() {
-    lines.forEach(l => { try { candle.removePriceLine(l); } catch {} }); lines = [];
+    if (arr) { arr.rehacer = true; return; }
+    lines.forEach(l => { try { candle.removePriceLine(l.pl); } catch {} }); lines = [];
     for (const a of L) {
       if (!a.active || a.sym !== S.symbol || a.src !== 'price') continue;
-      const vals = isCh(a.op) ? [a.lo, a.hi] : (a.rtype === 'value' && !isMov(a.op) ? [a.rv] : []);
-      vals.forEach(v => { if (TA.isNum(v)) lines.push(candle.createPriceLine({ price: v, color: '#f7a600', lineWidth: 1, lineStyle: LW.LineStyle.LargeDashed, axisLabelVisible: true, title: '🔔' })); });
+      const ks = isCh(a.op) ? ['lo', 'hi'] : (a.rtype === 'value' && !isMov(a.op) ? ['rv'] : []);
+      ks.forEach(k => { if (TA.isNum(a[k])) lines.push({ id: a.id, k, v: a[k], pl: candle.createPriceLine({ price: a[k], color: '#f7a600', lineWidth: 1, lineStyle: LW.LineStyle.LargeDashed, axisLabelVisible: true, title: '🔔' }) }); });
     }
+  }
+  // empezar una vuelta nueva: olvida lo que ya avisó y recuerda de qué lado del nivel estaba el precio
+  function rearmar(a, px) { a.lastChecked = a.armed = a.updated = Date.now(); a.lastBar = null; a.last = null; a.p0 = TA.isNum(px) ? px : null; }
+  const precio = (a) => { const fd = Feed.get(keyOf(a)), b = fd && fd.bars[fd.bars.length - 1]; return a.sym === S.symbol && D && D.c.length ? D.c[D.c.length - 1] : b ? b.c : null; };
+
+  /* arrastrar la línea cambia el precio; tocarla abre el menú */
+  const caja = $('#mainChart');
+  const punto = (e) => { const r = caja.getBoundingClientRect(), t = e.touches ? e.touches[0] || e.changedTouches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top, cx: t.clientX, cy: t.clientY, eje: t.clientX - r.left > r.width - main.priceScale('right').width() }; };
+  function lineaEn(y, tol = 8) { let m = null; for (const l of lines) { const yy = candle.priceToCoordinate(l.v), d = yy === null ? Infinity : Math.abs(yy - y); if (d < tol) { tol = d; m = l; } } return m; }
+  const quieto = (si) => main.applyOptions({ handleScroll: si ? false : SCROLL_ON, handleScale: si ? false : SCALE_ON });
+  function tomar(e) {
+    if (e.touches ? e.touches.length > 1 : e.button !== 0) { soltar(false); return; }
+    const q = punto(e); if (q.eje || arr) return;
+    const l = lineaEn(q.y, e.touches ? 14 : 8); if (!l) return;
+    arr = { l, x0: q.x, y0: q.y, cx: q.cx, cy: q.cy, mueve: false, tactil: !!e.touches };
+    // con el dedo se espera a ver si el gesto es vertical: si es horizontal, es para desplazar el gráfico
+    if (!arr.tactil) { quieto(true); e.stopImmediatePropagation(); e.preventDefault(); }
+  }
+  function mover(e) {
+    if (!arr) return;
+    if (e.touches && e.touches.length > 1) { soltar(false); return; }
+    const q = punto(e), dy = Math.abs(q.y - arr.y0), dx = Math.abs(q.x - arr.x0);
+    if (!arr.mueve) {
+      if (arr.tactil && dx > 8 && dx >= dy) { soltar(false); return; }
+      if (dy < (arr.tactil ? 8 : 4)) return;
+      arr.mueve = true; quieto(true);
+    }
+    e.stopPropagation(); if (e.cancelable) e.preventDefault();
+    const v = candle.coordinateToPrice(q.y); if (v === null || !(v > 0)) return;
+    arr.l.v = +v.toFixed(PDP); arr.l.pl.applyOptions({ price: arr.l.v });
+  }
+  function soltar(ok) {
+    if (!arr) return; const x = arr; arr = null; if (x.mueve || !x.tactil) quieto(false);
+    const a = L.find(o => o.id === x.l.id);
+    if (ok && a && x.mueve && x.l.v !== a[x.l.k]) {
+      const antes = a[x.l.k]; a[x.l.k] = x.l.v; rearmar(a, precio(a)); persist();
+      toast('Alerta movida', `${a.sym} · de ${fp(antes)} a ${fp(x.l.v)}`, '');
+      if ($('#alertDrawer').classList.contains('open') && view === 'list') render();
+    }
+    chartLines();
+    if (ok && a && !x.mueve) menuDe(a.id, x.cx, x.cy);
+  }
+  caja.addEventListener('mousedown', tomar, { capture: true });
+  caja.addEventListener('touchstart', tomar, { capture: true, passive: true });
+  window.addEventListener('mousemove', mover, { capture: true });
+  window.addEventListener('touchmove', mover, { capture: true, passive: false });
+  window.addEventListener('mouseup', (e) => { if (arr) { e.stopPropagation(); soltar(true); } }, { capture: true });
+  window.addEventListener('touchend', (e) => { if (arr) { if (arr.mueve || e.cancelable) e.preventDefault(); soltar(true); } }, { capture: true, passive: false });
+  window.addEventListener('touchcancel', () => soltar(false), { capture: true });
+  window.addEventListener('mousemove', (e) => { if (!arr && caja.contains(e.target) && Draw.tool() === 'cursor') { const q = punto(e); if (!q.eje && lineaEn(q.y)) caja.style.cursor = 'ns-resize'; } });
+  function editar(id) { const a = L.find(x => x.id === id); if (!a) return; F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), noExp: !a.exp }; view = 'form'; render(); }
+  function pausar(id) { const a = L.find(x => x.id === id); if (!a) return; a.active = false; a.status = 'pausada'; a.updated = Date.now(); }
+  const guardar = () => { persist(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open')) render(); };
+  function menuDe(id, x, y) {
+    const a = L.find(o => o.id === id); if (!a) return;
+    Ctx.show(x, y, `🔔 ${esc(a.name || summary(a))} · ${tfLbl(a.tf)}`, [
+      { icon: '✎', label: 'Editar la alerta', run: () => { editar(id); openDrawer('#alertDrawer'); } },
+      { icon: '⏸', label: 'Pausar', run: () => { pausar(id); guardar(); } },
+      { sep: true },
+      { icon: '🗑', label: 'Borrar', danger: true, run: () => { L = L.filter(o => o.id !== id); guardar(); } },
+    ]);
   }
 
   /* ---- formulario ---- */
@@ -3857,7 +3921,7 @@ const Alerts = (() => {
     $('#afSave').disabled = true; $('#afSave').textContent = 'Comprobando…';
     const fd = await Feed.ensure(keyOf(f), 700);
     if (!fd || !fd.bars.length) { $('#afSave').disabled = false; $('#afSave').textContent = f.id ? 'Guardar' : 'Crear alerta'; return err(/Invalid symbol/i.test(fd?.err || '') ? `${f.sym} no existe en Binance.` : 'No se pudieron cargar las velas.'); }
-    const a = { ...JSON.parse(JSON.stringify(f)), exp: f.noExp ? null : f.exp, active: true, status: 'activa', lastBar: null, lastChecked: Date.now(), armed: Date.now(), updated: Date.now(), last: null };
+    const a = { ...JSON.parse(JSON.stringify(f)), exp: f.noExp ? null : f.exp, active: true, status: 'activa', lastBar: null, lastChecked: null }; rearmar(a, fd.bars[fd.bars.length - 1].c);
     if (f.id && L.some(x => x.id === f.id)) { const k = L.findIndex(x => x.id === f.id); a.created = L[k].created; a.fires = L[k].fires || 0; L[k] = a; }
     else { a.id = f.id || uid(); a.created = Date.now(); a.fires = 0; L.unshift(a); }
     persist(); Feed.connect(); chartLines(); view = 'list'; render();
@@ -3913,10 +3977,10 @@ const Alerts = (() => {
     if (b.id === 'appInst') { Push.instalar(); return; }
     if (b.id === 'logClear') { log = []; persist(); render(); return; }
     if (b.dataset.atab) { tab = b.dataset.atab; render(); return; }
-    if (b.dataset.pause) { const a = find(b.dataset.pause); a.active = false; a.status = 'pausada'; a.updated = Date.now(); }
-    if (b.dataset.resume) { const a = find(b.dataset.resume); a.active = true; a.status = 'activa'; a.lastChecked = a.armed = a.updated = Date.now(); a.lastBar = null; if (a.exp && a.exp < Date.now()) a.exp = Date.now() + 30 * 864e5; }
+    if (b.dataset.pause) { pausar(b.dataset.pause); }
+    if (b.dataset.resume) { const a = find(b.dataset.resume); a.active = true; a.status = 'activa'; rearmar(a, precio(a)); if (a.exp && a.exp < Date.now()) a.exp = Date.now() + 30 * 864e5; }
     if (b.dataset.rmA && confirm('¿Borrar esta alerta?')) L = L.filter(x => x.id !== b.dataset.rmA);
-    if (b.dataset.editA) { const a = find(b.dataset.editA); F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), noExp: !a.exp }; view = 'form'; render(); return; }
+    if (b.dataset.editA) { editar(b.dataset.editA); return; }
     if (b.dataset.dup) { const a = find(b.dataset.dup); F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), id: null, noExp: !a.exp, exp: a.exp && a.exp > Date.now() ? a.exp : Date.now() + 30 * 864e5 }; view = 'form'; render(); return; }
     if (b.dataset.goal) { const a = find(b.dataset.goal); S.symbol = a.sym; S.tf = a.tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === a.tf)); ['symbol', 'tf'].forEach(k => store.set(k, S[k])); load(); closeDrawers(); return; }
     persist(); Feed.connect(); chartLines(); render();
@@ -3995,7 +4059,7 @@ const Alerts = (() => {
   function reset() { log = []; L = []; fired.clear(); persist(); chartLines(); Feed.connect(); if (view === 'list') render(); }
   LabSync.live('lab:alertList', () => { L = leer(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); });
   setTimeout(refresh, 600);
-  return { notify, toast, mediaInfo, reset, onFeed, refresh, chartLines, openForm, srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
+  return { notify, toast, mediaInfo, reset, onFeed, refresh, chartLines, openForm, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
     onBarClose() {}, onPrice() {} };
 })();
 
@@ -5439,6 +5503,7 @@ const Ctx = (() => {
       it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => Draw.act(did, 'rm') });
       return show(x, y, name, it);
     }
+    const al = Alerts.enLinea(py, coarse() ? 16 : 8); if (al) return Alerts.menuDe(al, x, y);
     // 2) una línea de operación manual (SL, TP, entrada u orden límite)
     const m = Manual.lineAt(py);
     if (m) {
@@ -5511,9 +5576,10 @@ const Ctx = (() => {
     clearTimeout(timer); fired = false;
     if (e.touches.length !== 1 || Draw.tool() !== 'cursor' || e.target.closest('#drawBar, #drawSel, .legend, #resetView, .psplit')) return;
     const t = e.touches[0]; start = { x: t.clientX, y: t.clientY };
-    timer = setTimeout(() => { fired = true; Draw.cancel(); Manual.cancelDrag(); open(start.x, start.y); }, 550);
+    timer = setTimeout(() => { fired = true; Draw.cancel(); Manual.cancelDrag(); Alerts.cancelDrag(); open(start.x, start.y); }, 550);
   }, { capture: true, passive: true });
-  charts.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
+  // en window: los arrastres de líneas cortan el evento antes de que llegue al gráfico
+  window.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
   charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
   return { hide, show };
