@@ -21,6 +21,18 @@ Cada dispositivo usa la misma clave. Si dos dispositivos cambian lo mismo, las b
 
 La clave da acceso a todo lo guardado, incluidos los webhooks de las alertas. No la pongas en el repositorio.
 
+## Alertas en el celular con la app cerrada
+
+1. **Conectar la nube** en el celular (arriba, paso 6).
+2. **Instalar la app.** En Chrome de Android: Alertas → Instalar la app, o menú ⋮ → Agregar a la pantalla principal → Instalar.
+3. **Activar.** Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
+
+El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y manda la notificación. Si el precio tocó un nivel y volvió entre una revisión y otra, también avisa. Las alertas que usan código propio y las de futuros, acciones y commodities (`.P`) avisan sólo con la app abierta: Cloudflare no puede ejecutar código guardado y Binance no le da esos precios.
+
+**El reloj.** Cloudflare Pages no tiene tareas programadas, así que un Worker aparte llama a la revisión cada minuto. Se instala una sola vez: Workers & Pages → Create Worker, nombre `trading-lab-reloj`, pegar `reloj/worker.js`, y en Settings → Trigger Events agregar el cron `* * * * *`. Si cambia la dirección de la app, hay que cambiarla también ahí. Entra en el plan gratuito: usa unos 4.300 pedidos por día con un par y una temporalidad, y 1.440 más por cada combinación extra, de los 100.000 diarios. Revisa hasta 45 combinaciones.
+
+**Si cambian las fórmulas** marcadas con `motor:inicio` en `index.html`, hay que correr `node scripts/motor.mjs` para que el servidor use las mismas. `node --test tests/*.test.mjs` avisa si faltó.
+
 ## Probar en la computadora
 
 ```

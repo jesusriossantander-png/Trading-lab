@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laboratorio de estrategias cripto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#131722">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{
@@ -677,6 +681,8 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 
 <script>
 /* ===== Núcleo: indicadores (fórmulas idénticas a Pine Script v5) y motor de backtest ===== */
+/* motor:inicio — lo que está entre "motor:inicio" y "motor:fin" lo usa también el vigilante de alertas del servidor.
+   Si lo cambiás, corré: node scripts/motor.mjs */
 const TA = (() => {
   const N = (n) => new Array(n).fill(null);
   const isNum = (v) => v !== null && v !== undefined && !Number.isNaN(v);
@@ -1039,6 +1045,7 @@ function computeBTF(d, prm) {
     ema1: TA.ema(c, p.ema1), ema2: TA.ema(c, p.ema2), ema3: TA.ema(c, p.ema3) };
 }
 
+/* motor:fin */
 /* ===== Motor de backtest al estilo del emulador de TradingView =====
    - La señal se evalúa al cierre de la vela i y la orden se llena en la apertura de i+1.
    - Stop/Take profit dentro de la vela: si la apertura está más cerca del máximo, el precio
@@ -1301,6 +1308,7 @@ function runLeveraged(bars, sig, o) {
 }
 
 /* ===== Estrategia del constructor visual ===== */
+/* motor:inicio */
 function buildStrategy(bars, s) {
   const c = bars.map(b => b.c), h = bars.map(b => b.h), l = bars.map(b => b.l);
   if (s.entry === 'btfBuy') {
@@ -1359,6 +1367,7 @@ function buildStrategy(bars, s) {
   };
 }
 
+/* motor:fin */
 /* ===== Exportar el constructor a Pine Script v5 ===== */
 function toPine(s, cfg, symbol) {
   if (s.entry === 'btfBuy') return pineBTF(s, cfg, symbol);
@@ -1483,13 +1492,15 @@ window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
   const LOCAL = new Set(['symCache', 'symbol', 'tf', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'secOpen', 'indCat', 'libOpen',
-    'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp'].map(k => PRE + k));
+    'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
   let cfg = read('cfg', null), base = read('base', {}), cursor = read('cursor', 0);
   let st = { state: cfg ? 'wait' : 'off', msg: '', last: read('last', null) };
   let timer = null, busy = false, again = false, lastPush = 0, lastPull = 0, fails = 0, frozen = false;
   const held = new Set(), subs = [];
+  const vivas = {};   // claves que la app sabe tomar sin recargar la página
+  const tomar = (docs) => { if (frozen || !docs.length) return; apply(docs); docs.forEach(d => { try { vivas[d.k](); } catch {} }); };
   const set = (state, msg = '') => { st = { ...st, state, msg }; subs.forEach(f => { try { f(status()); } catch {} }); };
   const status = () => ({ ...st, on: !!cfg, held: held.size });
   const hash = (s) => { if (s === null || s === undefined) return ''; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -1500,7 +1511,7 @@ window.LabSync = (() => {
   async function call(q, opt = {}, key = cfg && cfg.key) {
     const ac = new AbortController(), h = setTimeout(() => ac.abort(), opt.ms || 15000);
     let r;
-    try { r = await fetch(API + q, { method: opt.body ? 'POST' : 'GET', body: opt.body, keepalive: !!opt.keepalive, cache: 'no-store', signal: ac.signal, headers: { authorization: 'Bearer ' + encodeURIComponent(key), ...(opt.body ? { 'content-type': 'application/json' } : {}) } }); 
+    try { r = await fetch((opt.url || API) + q, { method: opt.body ? 'POST' : 'GET', body: opt.body, keepalive: !!opt.keepalive, cache: 'no-store', signal: ac.signal, headers: { authorization: 'Bearer ' + encodeURIComponent(key), ...(opt.body ? { 'content-type': 'application/json' } : {}) } }); 
       const j = await r.json().catch(() => null);
       if (!j || (r.status === 404 && !j.error)) { const e = new Error('Esta dirección no tiene guardado en la nube. Funciona cuando la app está publicada en Cloudflare Pages.'); e.code = 'none'; throw e; }
       if (!r.ok) { const e = new Error(j.error || 'HTTP ' + r.status); e.code = r.status; throw e; }
@@ -1569,7 +1580,7 @@ window.LabSync = (() => {
         }
         if (!ch.length) break;
         const r = await call('', { body: JSON.stringify({ changes: ch }), ...opt });
-        r.results.forEach((x, i) => { if (x.ok) base[x.k] = { rev: x.rev, h: hash(ch[i].v) }; else held.add(x.k); });
+        r.results.forEach((x, i) => { if (x.ok) base[x.k] = { rev: x.rev, h: hash(ch[i].v) }; else if (vivas[x.k]) { tomar([x]); again = true; } else held.add(x.k); });
         write('base', base);
       }
       fails = 0; lastPush = Date.now(); done();
@@ -1590,7 +1601,7 @@ window.LabSync = (() => {
   // ¿otro dispositivo guardó algo desde que se abrió la página?
   async function peek() {
     if (!cfg || busy || st.state === 'stop' || Date.now() - lastPull < 20000) return; lastPull = Date.now();
-    try { const j = await call('?since=' + cursor); j.docs.forEach(d => { if (!LOCAL.has(d.k) && (!base[d.k] || d.rev > base[d.k].rev)) { if (localStorage.getItem(d.k) === d.v) base[d.k] = { rev: d.rev, h: hash(d.v) }; else held.add(d.k); } }); set(st.state === 'wait' ? 'ok' : st.state, ''); touch(); }
+    try { const j = await call('?since=' + cursor); j.docs.forEach(d => { if (!LOCAL.has(d.k) && (!base[d.k] || d.rev > base[d.k].rev)) { if (localStorage.getItem(d.k) === d.v) base[d.k] = { rev: d.rev, h: hash(d.v) }; else if (vivas[d.k]) tomar([d]); else held.add(d.k); } }); set(st.state === 'wait' ? 'ok' : st.state, ''); touch(); }
     catch (e) { bad(e); }
   }
   async function pull(link, ms) { const j = await call('?since=' + (link ? 0 : cursor), { ms }); lastPull = Date.now(); apply(j.docs, link); held.clear(); return j; }
@@ -1604,6 +1615,8 @@ window.LabSync = (() => {
     check: (key) => call('?since=0', {}, key),
     async connect(key) { frozen = true; cfg = { key }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
     disconnect() { cfg = null; clearTimeout(timer); ['cfg', 'base', 'cursor', 'last'].forEach(k => write(k, null)); base = {}; cursor = 0; held.clear(); st.last = null; set('off'); },
+    live: (k, f) => { vivas[k] = f; },
+    api: (url, body) => call('', { url, ...(body ? { body: JSON.stringify(body) } : {}) }),
     history: () => call('?history=1'), version: (id) => call('?version=' + id),
     // guardar lo pendiente y volver a abrir con lo que llegó de otro dispositivo
     async refresh() { await push(); location.reload(); },
@@ -1685,6 +1698,7 @@ const IND = {
           calc: (d, p, c) => { const s = TA.stoch(d.h, d.l, d.c, p.k, p.ks, p.d); return [
             { title: '%K', data: s.k, color: c, width: 2, dp: 2 }, { title: '%D', data: s.d, color: '#ff6d00', width: 1, dp: 2 }]; } },
 };
+/* motor:inicio */
 const NEWINFO = {};   // grupo y descripción de los indicadores de abajo
 /* ---------- Indicadores incluidos en TradingView (y los más usados de la comunidad) ----------
    calc(d, p, color) devuelve las líneas: { title, data, color, width, hist, colorAt, dots, gaps, vol, dp, fill:{to, up, dn}, tail }
@@ -2135,6 +2149,7 @@ const Ext = (() => {
   reg('fvg', 'Huecos de valor (FVG)', 'FVG', 'Fair Value Gap Imbalance Smart Money', 'Zonas de desequilibrio de tres velas sin rellenar.', { min: F('Tamaño mínimo (%)', 0.05, 0.05, 0), n: ['Máximo a mostrar', 20] }, draw((d, p) => { const sh = [], n = d.c.length; for (let i = 2; i < n; i++) { const up = d.l[i] > d.h[i - 2] && d.c[i - 1] > d.h[i - 2], dn = d.h[i] < d.l[i - 2] && d.c[i - 1] < d.l[i - 2]; if (!up && !dn) continue; const a = up ? d.h[i - 2] : d.h[i], b = up ? d.l[i] : d.l[i - 2]; if ((b - a) / a * 100 < p.min) continue; let open = true; for (let j = i + 1; j < n && open; j++) if (up ? d.l[j] <= a : d.h[j] >= b) open = false; if (open) sh.push({ k: 'box', x1: i - 1, x2: n - 1, p1: a, p2: b, fill: up ? 'rgba(8,153,129,.2)' : 'rgba(242,54,69,.2)', ext: true }); } return { shapes: sh.slice(-p.n) }; }));
   reg('struct', 'Estructura de mercado', 'BOS / CHoCH', 'Market Structure BOS CHoCH Smart Money Concepts', 'Marca rupturas de estructura y cambios de carácter.', { n: ['Velas a cada lado del giro', 5] }, draw((d, p) => { const H = TA.pivothigh(d.h, p.n, p.n), Lw = TA.pivotlow(d.l, p.n, p.n), sh = []; let a = null, b = null, dir = 0; for (let i = 0; i < d.c.length; i++) { if (H[i] !== null) a = { i: i - p.n, p: H[i] }; if (Lw[i] !== null) b = { i: i - p.n, p: Lw[i] }; const hit = a && d.c[i] > a.p ? 1 : b && d.c[i] < b.p ? -1 : 0; if (!hit) continue; const q = hit > 0 ? a : b; sh.push({ k: 'seg', x1: q.i, x2: i, p1: q.p, p2: q.p, color: hit > 0 ? UP : DN, dash: dir !== 0 && dir !== hit, label: dir !== 0 && dir !== hit ? 'CHoCH' : 'BOS', mid: true, below: hit < 0 }); dir = hit; if (hit > 0) a = null; else b = null; } return { shapes: sh.slice(-60) }; }));
 })();
+/* motor:fin */
 
 const PALETTE = ['#f7a600', '#2962ff', '#e040fb', '#00bcd4', '#ff6d00', '#8bc34a', '#ffeb3b', '#7e57c2'];
 
@@ -2328,7 +2343,9 @@ const lineData = (out, T) => out.data.map((_, i) => point(out, T, i));
 const lineOpts = (out, inst) => ({ color: out.color || inst.color, lineWidth: out.width || 1, ...(out.dots ? { lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 1.5 } : {}) });
 const valFormat = (out) => out.vol ? { type: 'volume' } : { type: 'price', precision: out.dp ?? PDP, minMove: 1 / 10 ** (out.dp ?? PDP) };
 const outVal = (out, i) => { const v = out.data[i]; return out.vol && TA.isNum(v) ? (v < 0 ? '−' : '') + fvol(Math.abs(v)) : fp(v, out.dp ?? PDP); };
+/* motor:inicio */
 const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'boolean').join(sep);
+/* motor:fin */
 const toMarker = (m) => ({ time: D.T[m.i], position: m.above ? 'aboveBar' : 'belowBar', color: m.color, shape: m.shape || 'circle', text: m.text || '', size: m.size ?? 1 });
 
 function priceFormat(p) {
@@ -3427,6 +3444,7 @@ $('#runBt').onclick = () => {
 
 /* ---------- Alertas (como TradingView) ---------- */
 const Alerts = (() => {
+  /* motor:inicio */
   // fuentes que se pueden comparar (mismas fórmulas que Pine)
   const SER = {
     price: { l: 'Precio', p: {}, f: (d) => d.c },
@@ -3473,18 +3491,98 @@ const Alerts = (() => {
   const TRIG = [['once', 'Solo una vez'], ['bar', 'Una vez por barra'], ['close', 'Una vez al cierre de la barra'], ['minute', 'Una vez por minuto']];
   const SOUNDS = [['campana', 'Campana'], ['alarma', 'Alarma'], ['suave', 'Suave'], ['', 'Sin sonido']];
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
+  // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
+  const conocida = (k) => k.startsWith('sig:') || !!SER[k];
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
+  const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
+  // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
+  const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
+  /* motor:fin */
 
-  let L = store.get('alertList', []), log = store.get('alertLog', []), unread = 0, reg = null, wakeLock = null, audio = null;
+  // lo que cambia vela a vela queda en este dispositivo: si viajara a la nube, dos dispositivos abiertos se pisarían todo el tiempo
+  const VISTO = ['lastBar', 'lastChecked', 'lastVal'];
+  let visto = store.get('alertSeen', {});
+  const leer = () => store.get('alertList', []).map(a => { const v = visto[a.id]; return v && v.armed === armada(a) ? { ...a, ...v.x } : { ...a, lastBar: a.lastBar ?? null, lastChecked: a.lastChecked || Date.now() }; });
+  let L = leer(), log = store.get('alertLog', []), unread = 0, reg = null, wakeLock = null, audio = null;
   const G = { wake: false, ...store.get('alertsG', {}) };
   const fired = new Set();
   let view = 'list', F = null, tab = 'alerts';
-  const persist = () => { store.set('alertList', L); store.set('alertLog', log.slice(0, 100)); store.set('alertsG', G); };
+  const persist = () => {
+    visto = Object.fromEntries(L.map(a => [a.id, { armed: armada(a), x: Object.fromEntries(VISTO.map(k => [k, a[k]])) }])); store.set('alertSeen', visto);
+    store.set('alertList', L.map(a => { const b = { ...a }; VISTO.forEach(k => delete b[k]); return b; })); store.set('alertLog', log.slice(0, 100)); store.set('alertsG', G); };
   const supported = 'Notification' in window;
   const keyOf = (x) => x.sym + '|' + x.tf;
   const tfLbl = (tf) => TFS.find(x => x[0] === tf)?.[1] || tf;
   const n2 = (v, d = 2) => v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { reg = r; }).catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').then(r => { reg = r; Push.iniciar(); }).catch(() => {});
+
+  /* ---- avisos con la app cerrada: el servidor revisa las alertas y le manda la notificación a cada dispositivo ---- */
+  const Push = (() => {
+    let sub = null, prompt = null, e = { listo: false, reloj: null, fallas: '', err: '' };
+    const puede = 'PushManager' in window && 'serviceWorker' in navigator;
+    const pintar = () => { if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); };
+    const nube = () => LabSync.status().on;
+    const nombre = () => (/Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'Otro');
+    const bytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    async function registrar() {
+      const { clave } = await LabSync.api('api/push'), k = bytes(clave);
+      sub = await reg.pushManager.getSubscription();
+      const vieja = sub && sub.options && sub.options.applicationServerKey && new Uint8Array(sub.options.applicationServerKey);
+      if (vieja && (vieja.length !== k.length || vieja.some((x, i) => x !== k[i]))) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+      await LabSync.api('api/push', { alta: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, nombre: nombre() });
+    }
+    // auto: sin mostrar errores de algo que el usuario no pidió
+    async function activar(auto) {
+      e.err = '';
+      try {
+        if (supported && Notification.permission === 'default') await Notification.requestPermission();
+        if (supported && Notification.permission === 'granted' && nube() && puede && reg) { store.set('pushOff', false); await registrar(); toast('Notificaciones activadas', 'Este dispositivo va a recibir las alertas aunque la app esté cerrada.', 'buy'); await traer(); }
+      } catch (x) { sub = null; if (!auto) e.err = 'No se pudieron activar: ' + (x.message || x); }
+      pintar();
+    }
+    async function desactivar() {
+      store.set('pushOff', true);
+      try { if (sub) { await LabSync.api('api/push', { baja: sub.endpoint }); await sub.unsubscribe(); } sub = null; } catch (x) { e.err = x.message || String(x); }
+      pintar();
+    }
+    async function probar() {
+      try { const r = await LabSync.api('api/push', { probar: sub.endpoint }); if (!r.ok) throw new Error('el servicio de notificaciones respondió ' + r.estado); toast('Prueba enviada', 'En unos segundos tiene que llegar la notificación. Podés cerrar la app para comprobarlo.', ''); }
+      catch (x) { toast('No se pudo enviar la prueba', x.message || String(x), 'sell'); }
+    }
+    // al abrir: volver a anotar este dispositivo, porque Android puede renovar la dirección de envío
+    async function iniciar() {
+      if (!puede || !nube() || !supported || Notification.permission !== 'granted' || store.get('pushOff', false)) return;
+      try { await registrar(); } catch {}
+      pintar();
+    }
+    // qué avisó el servidor mientras la app estaba cerrada
+    async function traer() {
+      if (!nube()) return;
+      try {
+        const desde = store.get('alertSrv', 0), r = await LabSync.api('api/push?desde=' + desde);
+        e = { ...e, listo: true, reloj: r.reloj, fallas: r.fallas.map(f => f.g.replace('|', ' ') + ' (' + f.err + ')').join(', ') };
+        for (const st of r.estados) {
+          const a = L.find(x => x.id === st.id); if (!a || armada(a) !== st.armed) continue;
+          a.lastChecked = Math.max(a.lastChecked || 0, st.seen); if (st.bar) a.lastBar = Math.max(a.lastBar || 0, st.bar);
+          if (st.fires > (a.fires || 0)) a.fires = st.fires;
+          if (st.done && a.active) { a.active = false; a.status = 'disparada'; a.updated = Date.now(); }
+        }
+        const ya = new Set(log.map(x => x.tag)), nuevos = r.avisos.filter(x => !ya.has(x.tag));
+        if (nuevos.length) {
+          log = [...nuevos.map(x => ({ t: x.t, title: x.title, body: x.body, tag: x.tag })), ...log].sort((x, y) => y.t - x.t).slice(0, 100);
+          if (!$('#alertDrawer').classList.contains('open')) { unread += nuevos.length; $('#alertBadge').hidden = false; $('#alertBadge').textContent = unread; }
+        }
+        store.set('alertSrv', r.hasta); persist(); pintar();
+      } catch {}
+    }
+    const instalada = () => matchMedia('(display-mode: standalone)').matches;
+    window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); prompt = ev; pintar(); });
+    window.addEventListener('appinstalled', () => { prompt = null; pintar(); });
+    async function instalar() { const p = prompt; prompt = null; if (p) { p.prompt(); await p.userChoice; } pintar(); }
+    return { activar, desactivar, probar, iniciar, traer, instalar, instalada, puedeInstalar: () => !!prompt, on: () => !!sub, estado: () => e };
+  })();
 
   /* ---- avisos ---- */
   function beep(kind, snd = 'campana') {
@@ -3506,20 +3604,21 @@ const Alerts = (() => {
   async function notify(title, body, kind = '', key = null, opts = {}) {
     const o = { popup: true, sound: 'campana', push: true, vib: true, ...opts };
     if (key) { if (fired.has(key)) return; fired.add(key); }
-    log.unshift({ t: Date.now(), title, body }); log = log.slice(0, 100); persist();
+    log.unshift({ t: Date.now(), title, body, tag: o.tag }); log = log.slice(0, 100); persist();
     if (!$('#alertDrawer').classList.contains('open')) { unread++; $('#alertBadge').hidden = false; $('#alertBadge').textContent = unread; }
     if (view === 'list' && tab === 'log' && $('#alertDrawer').classList.contains('open')) render();
     if (o.popup) toast(title, body, kind);
     beep(kind, o.sound);
     if (o.vib) try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch {}
     if (o.push && supported && Notification.permission === 'granted') {
-      const op = { body, tag: key || String(Date.now()), renotify: true };
+      const op = { body, tag: o.tag || key || String(Date.now()), renotify: true, icon: 'iconos/icono-192.png', badge: 'iconos/insignia-96.png' };
       try { const r = reg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()); if (r) { await r.showNotification(title, op); return; } } catch {}
       try { new Notification(title, op); } catch {}
     }
   }
 
   /* ---- evaluación ---- */
+  /* motor:inicio */
   function drawVal(a, t) {
     const dr = store.get('draw:' + a.sym, []).find(x => x.id === a.draw); if (!dr) return null;
     if (dr.type === 'hline') return dr.pts[0].p;
@@ -3547,7 +3646,9 @@ const Alerts = (() => {
       const R = r.p.lbR;
       return ({ btfBuy: r.buyStudy[i], btfSell: r.sellStudy[i], divBull: r.div.bull[i], divBear: r.div.bear[i], hdivBull: r.div.hbull[i], hdivBear: r.div.hbear[i], movUp: r.movUp[i], movDn: r.movDn[i] })[s] ? { v: d.c[i], note: s.includes('div') ? ` (pivot de hace ${R} velas)` : '' } : false;
     }
-    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i], a0 = Ls[i - 1];
+    const Ls = series(ctx, a.src, a.sp), a1 = Ls[i];
+    // en la vela en que se creó o se movió la alerta, el cruce se mide desde el precio de ese momento y no desde la vela anterior
+    const a0 = a.src === 'price' && a.rtype !== 'series' && TA.isNum(a.p0) && armada(a) > d.t[i] ? a.p0 : Ls[i - 1];
     if (!TA.isNum(a1) || !TA.isNum(a0)) return null;
     const res = (ok) => ok ? { v: a1 } : false;
     if (isMov(a.op)) {
@@ -3585,12 +3686,16 @@ const Alerts = (() => {
     return msg.replace(/{{\s*(\w+)\s*}}/g, (m, k) => ({ ticker: a.sym, exchange: 'Binance', interval: tfLbl(a.tf), close: f(bar?.c), open: f(bar?.o), high: f(bar?.h), low: f(bar?.l),
       volume: bar ? (+bar.v).toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '', time: bar ? fdate(bar.t) : '', timenow: fdate(Date.now()), plot: v !== undefined ? f(v) : '', name: a.name || summary(a), condicion: summary(a) })[k.toLowerCase()] ?? m);
   }
+  const defMsg = (a) => `${summary(a)}. Precio {{close}}`;
+  /* motor:fin */
   function fire(a, bar, info, late) {
     const body = fill(a, a.msg || defMsg(a), bar, info && info.v) + (info && info.note ? info.note : '') + (late ? ` · ${late}` : '');
     const title = `🔔 ${a.name || summary(a)}`;
     const kind = /Down|Bear|Sell|Dn|lt|Short|exit/.test(a.op + a.src) ? 'sell' : 'buy';
     a.fires = (a.fires || 0) + 1; a.lastFire = Date.now(); a.lastVal = info && info.v;
-    notify(title, `${a.sym} ${tfLbl(a.tf)} · ${body}`, kind, null, a.n);
+    const texto = `${a.sym} ${tfLbl(a.tf)} · ${body}`, tag = etiqueta(a, bar.t, a.lastFire);
+    a.last = { t: a.lastFire, title, body: texto }; a.updated = a.lastFire;
+    notify(title, texto, kind, null, { ...a.n, tag });
     if (a.n.hook) hook(a.n.hook, `${a.sym} ${tfLbl(a.tf)}: ${body}`, a);
     if (a.trig === 'once') { a.active = false; a.status = 'disparada'; }
   }
@@ -3600,7 +3705,6 @@ const Alerts = (() => {
       else fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ alerta: a.name || summary(a), par: a.sym, temporalidad: a.tf, mensaje: text, hora: new Date().toISOString() }) });
     } catch {}
   }
-  const defMsg = (a) => `${summary(a)}. Precio {{close}}`;
 
   // cada tick de cualquier par o temporalidad que tenga alertas
   let saveT = null; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { persist(); chartLines(); if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); }, 400); };
@@ -3628,6 +3732,7 @@ const Alerts = (() => {
   }
   // ponerse al día: velas cerradas mientras la página estuvo cerrada o en pausa
   async function refresh() {
+    await Push.traer();   // primero lo que ya avisó el servidor, para no repetirlo
     const keys = [...new Set(L.filter(a => a.active).map(keyOf))];
     for (const k of keys) {
       const fd = await Feed.ensure(k, 700); if (!fd || !fd.bars.length) continue;
@@ -3649,14 +3754,76 @@ const Alerts = (() => {
   }
 
   /* ---- líneas de alerta en el gráfico ---- */
-  let lines = [];
+  let lines = [], arr = null;      // arr: línea que se está tocando { l, y0, x0, mueve, tactil }
   function chartLines() {
-    lines.forEach(l => { try { candle.removePriceLine(l); } catch {} }); lines = [];
+    if (arr) { arr.rehacer = true; return; }
+    lines.forEach(l => { try { candle.removePriceLine(l.pl); } catch {} }); lines = [];
     for (const a of L) {
       if (!a.active || a.sym !== S.symbol || a.src !== 'price') continue;
-      const vals = isCh(a.op) ? [a.lo, a.hi] : (a.rtype === 'value' && !isMov(a.op) ? [a.rv] : []);
-      vals.forEach(v => { if (TA.isNum(v)) lines.push(candle.createPriceLine({ price: v, color: '#f7a600', lineWidth: 1, lineStyle: LW.LineStyle.LargeDashed, axisLabelVisible: true, title: '🔔' })); });
+      const ks = isCh(a.op) ? ['lo', 'hi'] : (a.rtype === 'value' && !isMov(a.op) ? ['rv'] : []);
+      ks.forEach(k => { if (TA.isNum(a[k])) lines.push({ id: a.id, k, v: a[k], pl: candle.createPriceLine({ price: a[k], color: '#f7a600', lineWidth: 1, lineStyle: LW.LineStyle.LargeDashed, axisLabelVisible: true, title: '🔔' }) }); });
     }
+  }
+  // empezar una vuelta nueva: olvida lo que ya avisó y recuerda de qué lado del nivel estaba el precio
+  function rearmar(a, px) { a.lastChecked = a.armed = a.updated = Date.now(); a.lastBar = null; a.last = null; a.p0 = TA.isNum(px) ? px : null; }
+  const precio = (a) => { const fd = Feed.get(keyOf(a)), b = fd && fd.bars[fd.bars.length - 1]; return a.sym === S.symbol && D && D.c.length ? D.c[D.c.length - 1] : b ? b.c : null; };
+
+  /* arrastrar la línea cambia el precio; tocarla abre el menú */
+  const caja = $('#mainChart');
+  const punto = (e) => { const r = caja.getBoundingClientRect(), t = e.touches ? e.touches[0] || e.changedTouches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top, cx: t.clientX, cy: t.clientY, eje: t.clientX - r.left > r.width - main.priceScale('right').width() }; };
+  function lineaEn(y, tol = 8) { let m = null; for (const l of lines) { const yy = candle.priceToCoordinate(l.v), d = yy === null ? Infinity : Math.abs(yy - y); if (d < tol) { tol = d; m = l; } } return m; }
+  const quieto = (si) => main.applyOptions({ handleScroll: si ? false : SCROLL_ON, handleScale: si ? false : SCALE_ON });
+  function tomar(e) {
+    if (e.touches ? e.touches.length > 1 : e.button !== 0) { soltar(false); return; }
+    const q = punto(e); if (q.eje || arr) return;
+    const l = lineaEn(q.y, e.touches ? 14 : 8); if (!l) return;
+    arr = { l, x0: q.x, y0: q.y, cx: q.cx, cy: q.cy, mueve: false, tactil: !!e.touches };
+    // con el dedo se espera a ver si el gesto es vertical: si es horizontal, es para desplazar el gráfico
+    if (!arr.tactil) { quieto(true); e.stopImmediatePropagation(); e.preventDefault(); }
+  }
+  function mover(e) {
+    if (!arr) return;
+    if (e.touches && e.touches.length > 1) { soltar(false); return; }
+    const q = punto(e), dy = Math.abs(q.y - arr.y0), dx = Math.abs(q.x - arr.x0);
+    if (!arr.mueve) {
+      if (arr.tactil && dx > 8 && dx >= dy) { soltar(false); return; }
+      if (dy < (arr.tactil ? 8 : 4)) return;
+      arr.mueve = true; quieto(true);
+    }
+    e.stopPropagation(); if (e.cancelable) e.preventDefault();
+    const v = candle.coordinateToPrice(q.y); if (v === null || !(v > 0)) return;
+    arr.l.v = +v.toFixed(PDP); arr.l.pl.applyOptions({ price: arr.l.v });
+  }
+  function soltar(ok) {
+    if (!arr) return; const x = arr; arr = null; if (x.mueve || !x.tactil) quieto(false);
+    const a = L.find(o => o.id === x.l.id);
+    if (ok && a && x.mueve && x.l.v !== a[x.l.k]) {
+      const antes = a[x.l.k]; a[x.l.k] = x.l.v; rearmar(a, precio(a)); persist();
+      toast('Alerta movida', `${a.sym} · de ${fp(antes)} a ${fp(x.l.v)}`, '');
+      if ($('#alertDrawer').classList.contains('open') && view === 'list') render();
+    }
+    chartLines();
+    if (ok && a && !x.mueve) menuDe(a.id, x.cx, x.cy);
+  }
+  caja.addEventListener('mousedown', tomar, { capture: true });
+  caja.addEventListener('touchstart', tomar, { capture: true, passive: true });
+  window.addEventListener('mousemove', mover, { capture: true });
+  window.addEventListener('touchmove', mover, { capture: true, passive: false });
+  window.addEventListener('mouseup', (e) => { if (arr) { e.stopPropagation(); soltar(true); } }, { capture: true });
+  window.addEventListener('touchend', (e) => { if (arr) { if (arr.mueve || e.cancelable) e.preventDefault(); soltar(true); } }, { capture: true, passive: false });
+  window.addEventListener('touchcancel', () => soltar(false), { capture: true });
+  window.addEventListener('mousemove', (e) => { if (!arr && caja.contains(e.target) && Draw.tool() === 'cursor') { const q = punto(e); if (!q.eje && lineaEn(q.y)) caja.style.cursor = 'ns-resize'; } });
+  function editar(id) { const a = L.find(x => x.id === id); if (!a) return; F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), noExp: !a.exp }; view = 'form'; render(); }
+  function pausar(id) { const a = L.find(x => x.id === id); if (!a) return; a.active = false; a.status = 'pausada'; a.updated = Date.now(); }
+  const guardar = () => { persist(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open')) render(); };
+  function menuDe(id, x, y) {
+    const a = L.find(o => o.id === id); if (!a) return;
+    Ctx.show(x, y, `🔔 ${esc(a.name || summary(a))} · ${tfLbl(a.tf)}`, [
+      { icon: '✎', label: 'Editar la alerta', run: () => { editar(id); openDrawer('#alertDrawer'); } },
+      { icon: '⏸', label: 'Pausar', run: () => { pausar(id); guardar(); } },
+      { sep: true },
+      { icon: '🗑', label: 'Borrar', danger: true, run: () => { L = L.filter(o => o.id !== id); guardar(); } },
+    ]);
   }
 
   /* ---- formulario ---- */
@@ -3754,20 +3921,29 @@ const Alerts = (() => {
     $('#afSave').disabled = true; $('#afSave').textContent = 'Comprobando…';
     const fd = await Feed.ensure(keyOf(f), 700);
     if (!fd || !fd.bars.length) { $('#afSave').disabled = false; $('#afSave').textContent = f.id ? 'Guardar' : 'Crear alerta'; return err(/Invalid symbol/i.test(fd?.err || '') ? `${f.sym} no existe en Binance.` : 'No se pudieron cargar las velas.'); }
-    const a = { ...JSON.parse(JSON.stringify(f)), exp: f.noExp ? null : f.exp, active: true, status: 'activa', lastBar: null, lastChecked: Date.now() };
-    if (f.id) { const k = L.findIndex(x => x.id === f.id); a.created = L[k].created; a.fires = L[k].fires || 0; L[k] = a; }
-    else { a.id = uid(); a.created = Date.now(); a.fires = 0; L.unshift(a); }
+    const a = { ...JSON.parse(JSON.stringify(f)), exp: f.noExp ? null : f.exp, active: true, status: 'activa', lastBar: null, lastChecked: null }; rearmar(a, fd.bars[fd.bars.length - 1].c);
+    if (f.id && L.some(x => x.id === f.id)) { const k = L.findIndex(x => x.id === f.id); a.created = L[k].created; a.fires = L[k].fires || 0; L[k] = a; }
+    else { a.id = f.id || uid(); a.created = Date.now(); a.fires = 0; L.unshift(a); }
     persist(); Feed.connect(); chartLines(); view = 'list'; render();
     toast(f.id ? 'Alerta guardada' : 'Alerta creada', `${a.sym} ${tfLbl(a.tf)} · ${a.name || summary(a)}`, '');
-    if (supported && Notification.permission === 'default') try { Notification.requestPermission().then(render); } catch {}
+    if (supported && Notification.permission === 'default') try { Notification.requestPermission().then(() => Push.activar(true)); } catch {}
   }
 
   /* ---- lista ---- */
   function renderPermBox() {
-    if (!supported) return `<div class="perm"><p class="bad">Este navegador no permite notificaciones. Igual vas a ver el aviso en pantalla y escuchar el sonido.</p></div>`;
-    if (Notification.permission === 'granted') return `<div class="perm"><p><span class="ok">Notificaciones activadas.</span> Las alertas avisan mientras la página esté abierta o en modo segundo plano; al volver se revisan las velas que cerraron mientras tanto.</p></div>`;
-    if (Notification.permission === 'denied') return `<div class="perm"><p class="bad">Las notificaciones están bloqueadas para este sitio. Activalas desde el candado de la barra de direcciones → Notificaciones.</p></div>`;
-    return `<div class="perm"><p>Activá las notificaciones para recibir las alertas aunque estés en otra app.</p><button class="btn" id="permBt">Activar notificaciones</button></div>`;
+    const inst = Push.puedeInstalar() ? `<div class="perm"><p>Instalá Trading Lab como una app, con su ícono y a pantalla completa.</p><button class="btn" id="appInst">Instalar la app</button></div>`
+      : /Android/i.test(navigator.userAgent) && !Push.instalada() ? `<div class="perm"><p>Para instalarla como app: menú ⋮ de Chrome → <b>Agregar a la pantalla principal</b> → <b>Instalar</b>.</p></div>` : '';
+    const caja = (h) => inst + `<div class="perm">${h}</div>`;
+    if (!supported) return caja('<p class="bad">Este navegador no permite notificaciones. Igual vas a ver el aviso en pantalla y escuchar el sonido.</p>');
+    if (Notification.permission === 'denied') return caja('<p class="bad">Las notificaciones están bloqueadas para este sitio. Activalas desde el candado de la barra de direcciones → Notificaciones, o en Android desde Ajustes → Aplicaciones → Trading Lab → Notificaciones.</p>');
+    const e = Push.estado(), err = e.err ? `<p class="bad">${esc(e.err)}</p>` : '';
+    if (!LabSync.status().on) return caja(`${Notification.permission === 'granted' ? '<p>Por ahora las alertas avisan sólo mientras la app está abierta o en segundo plano.</p>' : ''}<p>Para recibirlas con la app cerrada, conectá el guardado en la nube en este dispositivo.</p><button class="btn" id="permNube">Conectar la nube</button>${Notification.permission === 'granted' ? '' : ' <button class="btn ghost" id="permBt">Activar sólo con la app abierta</button>'}`);
+    if (Push.on()) {
+      const hace = e.reloj ? Math.round((Date.now() - e.reloj) / 6e4) : null;
+      const vivo = hace !== null && hace < 5;
+      return caja(`<p><span class="ok">Este dispositivo recibe las alertas aunque la app esté cerrada.</span></p>${e.listo ? `<p${vivo ? '' : ' class="bad"'}>${vivo ? `El servidor las revisa cada minuto. Última revisión: ${hace < 1 ? 'recién' : `hace ${hace} min`}.` : hace === null ? 'El servidor todavía no empezó a revisar las alertas: falta activar el reloj en Cloudflare.' : `El servidor no revisa las alertas desde hace ${hace} min. Mientras tanto avisan sólo con la app abierta.`}</p>` : ''}${e.fallas ? `<p class="bad">No se pudo revisar: ${esc(e.fallas)}</p>` : ''}${err}<button class="mini" id="permOff">Dejar de recibirlas acá</button>`);
+    }
+    return caja(`<p>Activá las notificaciones para recibir las alertas en este dispositivo aunque la app esté cerrada.</p>${err}<button class="btn" id="permBt">Activar notificaciones</button>`);
   }
   function render() {
     if (view === 'form') { renderForm(); return; }
@@ -3777,7 +3953,7 @@ const Alerts = (() => {
       <button class="btn" id="alNew" style="width:100%;margin:12px 0 4px">+ Crear alerta</button>
       <div class="seg" role="tablist"><button data-atab="alerts" aria-pressed="${tab === 'alerts'}">Alertas (${act}/${L.length})</button><button data-atab="log" aria-pressed="${tab === 'log'}">Registro</button></div>
       ${tab === 'alerts' ? (L.length ? L.map(a => `<div class="card"><div class="top"><b style="font-size:13px">${esc(a.name || summary(a))}</b>${st(a)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}${Push.on() && a.active && a.n.push && !enServidor(a) ? '<br>Avisa sólo con la app abierta: ' + (/\.P$/.test(a.sym) ? 'los precios de futuros, acciones y commodities no se pueden revisar desde el servidor.' : 'usa código propio, que no se puede ejecutar en el servidor.') : ''}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">${a.active ? `<button class="mini" data-pause="${a.id}">Pausar</button>` : `<button class="mini" data-resume="${a.id}">${a.status === 'pausada' ? 'Reanudar' : 'Reactivar'}</button>`}<button class="mini" data-edit-a="${a.id}">Editar</button><button class="mini" data-dup="${a.id}">Duplicar</button>${a.sym !== S.symbol || a.tf !== S.tf ? `<button class="mini" data-goal="${a.id}">Ver gráfico</button>` : ''}<button class="mini danger" data-rm-a="${a.id}">Borrar</button></div></div>`).join('')
         : `<p class="hint">Todavía no hay alertas. Podés avisarte cuando el precio cruce un valor o una línea, cuando un indicador cruce otro (por ejemplo RSI mayor que 70 o EMA 21 cruza EMA 89), cuando el precio entre o salga de un rango, o con las señales Buy/Sell y divergencias del indicador.</p>`)
         : (log.length ? log.slice(0, 60).map(e => `<div class="logi"><b>${esc(e.title)}</b><br>${esc(e.body)}<br><span class="t">${fdate(e.t)}</span></div>`).join('') + `<button class="mini" id="logClear" style="margin-top:8px">Borrar registro</button>` : `<p class="hint">Todavía no hubo avisos.</p>`)}
@@ -3786,7 +3962,6 @@ const Alerts = (() => {
       <p class="hint">Reproduce un sonido inaudible, como hace YouTube, para que el celu no pause la página.</p>
       ${'wakeLock' in navigator ? `<div class="f"><label for="al-wake">Mantener la pantalla encendida</label><input type="checkbox" id="al-wake" ${G.wake ? 'checked' : ''}></div>` : ''}
       <button class="btn ghost" id="alertTest" style="width:100%;margin-top:8px">Probar aviso</button>`;
-    const pb = $('#permBt'); if (pb) pb.onclick = async () => { try { await Notification.requestPermission(); } catch {} render(); };
   }
   $('#alertBody').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -3795,13 +3970,17 @@ const Alerts = (() => {
     if (b.id === 'afCancel') { view = 'list'; render(); return; }
     if (b.id === 'afSave') { save(); return; }
     if (b.id === 'afSndTest') { readForm(); beep('buy', F.n.sound); return; }
-    if (b.id === 'alertTest') { notify('🔔 Prueba de alerta', `${S.symbol} · así se ven los avisos.`, 'buy'); return; }
+    if (b.id === 'alertTest') { if (Push.on()) { Push.probar(); return; } notify('🔔 Prueba de alerta', `${S.symbol} · así se ven los avisos.`, 'buy'); return; }
+    if (b.id === 'permBt') { Push.activar(); return; }
+    if (b.id === 'permOff') { Push.desactivar(); return; }
+    if (b.id === 'permNube') { closeDrawers(); $('#openData').click(); return; }
+    if (b.id === 'appInst') { Push.instalar(); return; }
     if (b.id === 'logClear') { log = []; persist(); render(); return; }
     if (b.dataset.atab) { tab = b.dataset.atab; render(); return; }
-    if (b.dataset.pause) { const a = find(b.dataset.pause); a.active = false; a.status = 'pausada'; }
-    if (b.dataset.resume) { const a = find(b.dataset.resume); a.active = true; a.status = 'activa'; a.lastChecked = Date.now(); if (a.exp && a.exp < Date.now()) a.exp = Date.now() + 30 * 864e5; }
+    if (b.dataset.pause) { pausar(b.dataset.pause); }
+    if (b.dataset.resume) { const a = find(b.dataset.resume); a.active = true; a.status = 'activa'; rearmar(a, precio(a)); if (a.exp && a.exp < Date.now()) a.exp = Date.now() + 30 * 864e5; }
     if (b.dataset.rmA && confirm('¿Borrar esta alerta?')) L = L.filter(x => x.id !== b.dataset.rmA);
-    if (b.dataset.editA) { const a = find(b.dataset.editA); F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), noExp: !a.exp }; view = 'form'; render(); return; }
+    if (b.dataset.editA) { editar(b.dataset.editA); return; }
     if (b.dataset.dup) { const a = find(b.dataset.dup); F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), id: null, noExp: !a.exp, exp: a.exp && a.exp > Date.now() ? a.exp : Date.now() + 30 * 864e5 }; view = 'form'; render(); return; }
     if (b.dataset.goal) { const a = find(b.dataset.goal); S.symbol = a.sym; S.tf = a.tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === a.tf)); ['symbol', 'tf'].forEach(k => store.set(k, S[k])); load(); closeDrawers(); return; }
     persist(); Feed.connect(); chartLines(); render();
@@ -3878,8 +4057,9 @@ const Alerts = (() => {
 
 
   function reset() { log = []; L = []; fired.clear(); persist(); chartLines(); Feed.connect(); if (view === 'list') render(); }
+  LabSync.live('lab:alertList', () => { L = leer(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); });
   setTimeout(refresh, 600);
-  return { notify, toast, mediaInfo, reset, onFeed, refresh, chartLines, openForm, srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
+  return { notify, toast, mediaInfo, reset, onFeed, refresh, chartLines, openForm, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
     onBarClose() {}, onPrice() {} };
 })();
 
@@ -5323,6 +5503,7 @@ const Ctx = (() => {
       it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => Draw.act(did, 'rm') });
       return show(x, y, name, it);
     }
+    const al = Alerts.enLinea(py, coarse() ? 16 : 8); if (al) return Alerts.menuDe(al, x, y);
     // 2) una línea de operación manual (SL, TP, entrada u orden límite)
     const m = Manual.lineAt(py);
     if (m) {
@@ -5395,9 +5576,10 @@ const Ctx = (() => {
     clearTimeout(timer); fired = false;
     if (e.touches.length !== 1 || Draw.tool() !== 'cursor' || e.target.closest('#drawBar, #drawSel, .legend, #resetView, .psplit')) return;
     const t = e.touches[0]; start = { x: t.clientX, y: t.clientY };
-    timer = setTimeout(() => { fired = true; Draw.cancel(); Manual.cancelDrag(); open(start.x, start.y); }, 550);
+    timer = setTimeout(() => { fired = true; Draw.cancel(); Manual.cancelDrag(); Alerts.cancelDrag(); open(start.x, start.y); }, 550);
   }, { capture: true, passive: true });
-  charts.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
+  // en window: los arrastres de líneas cortan el evento antes de que llegue al gráfico
+  window.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
   charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
   return { hide, show };
