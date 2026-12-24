@@ -2,7 +2,7 @@
 //   GET /api/vigilar       -> { n }  cuántos grupos (par + temporalidad) hay que revisar
 //   GET /api/vigilar?g=I   -> revisa un grupo. Uno por pedido, por el límite de CPU del plan gratuito.
 // No pide clave porque no devuelve datos ni hace nada que el reloj no fuera a hacer igual: cada grupo se revisa como mucho una vez cada 40 segundos.
-import { json } from './sync.js';
+import { json, pre, sinPre, tablasUsuarios } from '../_lib/usuarios.js';
 import { crearMotor } from '../_lib/motor.js';
 import { tablas, mandar } from '../_lib/avisos.js';
 
@@ -21,6 +21,13 @@ const clave = (a) => a.sym + '|' + a.tf;
 // la app la disparó hace poco en otro dispositivo: falta avisarle a los que la tienen cerrada
 const recien = (a, now) => !a.active && a.status === 'disparada' && a.last && a.last.t > now - 6e5;
 export const grupos = (alertas, now) => [...new Set(alertas.filter(a => a && a.src && M.TFMS[a.tf] && M.enServidor(a) && (a.active ? !(a.exp && a.exp < now) : recien(a, now))).map(clave))].sort().slice(0, MAX_GRUPOS);
+
+// Los grupos de todos, [{ u, g }]: uno de cada usuario por vuelta, para que nadie deje afuera a los demás si se llega al máximo.
+export function repartir(porUsuario, now) {
+  const colas = [...porUsuario].map(([u, alertas]) => grupos(alertas, now).map(g => ({ u, g }))), out = [];
+  for (let i = 0; out.length < MAX_GRUPOS && colas.some(c => i < c.length); i++) for (const c of colas) if (c[i] && out.length < MAX_GRUPOS) out.push(c[i]);
+  return out;
+}
 
 // Decide qué avisar. estados: id -> fila de alert_state. Devuelve los avisos y los estados que cambiaron.
 export async function revisar({ alertas, estados, dibujos, tz, g, now, ok, traer = velas }) {
@@ -99,43 +106,47 @@ export async function onRequest({ request, env }) {
   const db = env.DB, url = new URL(request.url), now = Date.now();
   try {
     await tablas(db);
-    const doc = await db.prepare("SELECT v FROM docs WHERE k = 'lab:alertList'").first().catch(() => null);
+    await tablasUsuarios(db);
+    const us = ['', ...(await db.prepare("SELECT id FROM usuarios WHERE id <> '' ORDER BY t, id").all()).results.map(x => x.id)];
+    const docs = (await db.prepare('SELECT k, v FROM docs WHERE k IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(us.map(u => pre(u) + 'lab:alertList'))).all().catch(() => ({ results: [] }))).results;
     const subs = (await db.prepare('SELECT * FROM push_subs').all()).results;
-    let alertas = []; try { alertas = JSON.parse((doc && doc.v) || '[]') || []; } catch {}
-    const gs = subs.length ? grupos(alertas, now) : [];
+    const de = (u) => { const d = docs.find(x => x.k === pre(u) + 'lab:alertList'); try { return (JSON.parse((d && d.v) || '[]') || []).filter(Boolean); } catch { return []; } };
+    const listas = new Map(us.map(u => [u, de(u)])), ids = [...listas].flatMap(([u, l]) => l.map(a => pre(u) + a.id));
+    const gs = repartir([...listas].filter(([u]) => subs.some(s => s.u === u)), now);
     if (!url.searchParams.has('g')) {
       await db.batch([
         db.prepare("INSERT INTO push_cfg (k, v) VALUES ('reloj', ?1) ON CONFLICT (k) DO UPDATE SET v = ?1").bind(String(now)),
-        ...(alertas.length && Math.floor(now / 6e4) % 60 === 0 ? [
+        ...(ids.length && Math.floor(now / 6e4) % 60 === 0 ? [
           db.prepare('DELETE FROM alert_log WHERE t < ?1').bind(now - 30 * 864e5),
           db.prepare('DELETE FROM watch WHERE t < ?1').bind(now - 864e5),
-          db.prepare('DELETE FROM alert_state WHERE id NOT IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(alertas.map(a => a.id))),
+          db.prepare('DELETE FROM alert_state WHERE id NOT IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)),
         ] : []),
       ]);
       return json({ n: gs.length });
     }
-    const g = gs[Number(url.searchParams.get('g'))]; if (!g) return json({ ok: false });
+    const cual = gs[Number(url.searchParams.get('g'))]; if (!cual) return json({ ok: false });
+    const { u, g } = cual, gu = pre(u) + g, suyos = subs.filter(s => s.u === u);
     // reservar el grupo: si dos pedidos llegan juntos, sólo uno sigue
     const [antes, tomo] = await db.batch([
-      db.prepare('SELECT ok FROM watch WHERE g = ?1').bind(g),
-      db.prepare('INSERT INTO watch (g, t) VALUES (?1, ?2) ON CONFLICT (g) DO UPDATE SET t = ?2 WHERE watch.t <= ?3').bind(g, now, now - CADA),
+      db.prepare('SELECT ok FROM watch WHERE g = ?1').bind(gu),
+      db.prepare('INSERT INTO watch (g, t) VALUES (?1, ?2) ON CONFLICT (g) DO UPDATE SET t = ?2 WHERE watch.t <= ?3').bind(gu, now, now - CADA),
     ]);
     if (!tomo.meta.changes) return json({ ok: false });
     const ok = antes.results.length ? antes.results[0].ok : 0;
-    const mias = alertas.filter(a => a && clave(a) === g);
-    const st = (await db.prepare('SELECT * FROM alert_state WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(mias.map(a => a.id))).all()).results;
+    const mias = listas.get(u).filter(a => clave(a) === g);
+    const st = (await db.prepare('SELECT * FROM alert_state WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(mias.map(a => pre(u) + a.id))).all()).results.map(s => ({ ...s, id: sinPre(u, s.id) }));
     let lineas = [];
-    if (mias.some(a => a.rtype === 'draw')) { const d = await db.prepare('SELECT v FROM docs WHERE k = ?1').bind('lab:draw:' + g.split('|')[0]).first(); try { lineas = JSON.parse((d && d.v) || '[]'); } catch {} }
+    if (mias.some(a => a.rtype === 'draw')) { const d = await db.prepare('SELECT v FROM docs WHERE k = ?1').bind(pre(u) + 'lab:draw:' + g.split('|')[0]).first(); try { lineas = JSON.parse((d && d.v) || '[]'); } catch {} }
     let r;
-    try { r = await revisar({ alertas: mias, estados: new Map(st.map(s => [s.id, s])), dibujos: () => lineas, tz: subs[0].tz || undefined, g, now, ok, traer: (s, tf, n) => velas(s, tf, n, env.BINANCE_API || API) }); }
-    catch (e) { await db.prepare('UPDATE watch SET err = ?2 WHERE g = ?1').bind(g, String(e.message || e).slice(0, 200)).run(); return json({ ok: false }); }
+    try { r = await revisar({ alertas: mias, estados: new Map(st.map(s => [s.id, s])), dibujos: () => lineas, tz: suyos[0].tz || undefined, g, now, ok, traer: (s, tf, n) => velas(s, tf, n, env.BINANCE_API || API) }); }
+    catch (e) { await db.prepare('UPDATE watch SET err = ?2 WHERE g = ?1').bind(gu, String(e.message || e).slice(0, 200)).run(); return json({ ok: false }); }
     // primero se anota y después se manda: si algo falla en el medio, no se repite el aviso
     const res = await db.batch([
-      ...r.avisos.map(a => db.prepare('INSERT OR IGNORE INTO alert_log (t, tag, title, body) VALUES (?1, ?2, ?3, ?4)').bind(a.t, a.tag, a.title, a.body)),
-      ...[...r.cambios.values()].map(s => db.prepare('INSERT OR REPLACE INTO alert_state (id, armed, seen, bar, fire, fires, done) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(s.id, s.armed, s.seen, s.bar, s.fire, s.fires, s.done)),
-      db.prepare('UPDATE watch SET ok = ?2, err = NULL WHERE g = ?1').bind(g, now),
+      ...r.avisos.map(a => db.prepare('INSERT OR IGNORE INTO alert_log (t, tag, title, body) VALUES (?1, ?2, ?3, ?4)').bind(a.t, pre(u) + a.tag, a.title, a.body)),
+      ...[...r.cambios.values()].map(s => db.prepare('INSERT OR REPLACE INTO alert_state (id, armed, seen, bar, fire, fires, done) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(pre(u) + s.id, s.armed, s.seen, s.bar, s.fire, s.fires, s.done)),
+      db.prepare('UPDATE watch SET ok = ?2, err = NULL WHERE g = ?1').bind(gu, now),
     ]);
-    await mandar(db, subs, r.avisos.filter((_, i) => res[i].meta.changes > 0), url.origin);
+    await mandar(db, suyos, r.avisos.filter((_, i) => res[i].meta.changes > 0), url.origin);
     return json({ ok: true });
   } catch (e) { console.error(e); return json({ error: 'No se pudo revisar.' }, 500); }
 }

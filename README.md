@@ -4,9 +4,21 @@ Gráficos, indicadores, estrategias, backtest y operación simulada en una sola 
 
 ## Dónde se guardan los datos
 
-Siempre en el navegador. Si además se conecta la nube, indicadores, estrategias, plantillas, dibujos, alertas y operaciones se copian a una base de datos en tu propia cuenta de Cloudflare, y aparecen iguales en la PC y el celular.
+Siempre en el navegador. Si además se entra con un usuario, indicadores, estrategias, plantillas, dibujos, alertas y operaciones se copian a una base de datos en tu propia cuenta de Cloudflare, y aparecen iguales en la PC y el celular.
 
-Cada dispositivo usa la misma clave. El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la lista de seguimiento y las alertas pasan de un dispositivo abierto a otro en unos segundos, sin recargar; lo demás se ve al abrir la app o al tocar Actualizar. La cantidad de gráficos y los tamaños de los paneles son de cada pantalla. Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
+El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la lista de seguimiento y las alertas pasan de un dispositivo abierto a otro en unos segundos, sin recargar; lo demás se ve al abrir la app o al tocar Actualizar. La cantidad de gráficos y los tamaños de los paneles son de cada pantalla. Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
+
+## Usuarios
+
+Cada persona entra con su usuario y contraseña y tiene todo separado: configuración, indicadores, estrategias, dibujos, operaciones, alertas y notificaciones. No hay registro abierto: sólo se entra con una invitación del administrador.
+
+- **Invitar:** botón de datos → Personas con acceso → Invitar a alguien. Da un link que sirve una sola vez y vence a los 7 días.
+- **Contraseña olvidada:** Nueva contraseña, al lado de la persona, da otro link.
+- **Quitar acceso** cierra su sesión en todos lados y conserva sus datos. Después se puede volver a dar acceso o borrar todo.
+- **El administrador** es quien tiene la `LAB_CLAVE`. Con "Crear mi usuario" puede entrar también con usuario y contraseña. Sus datos de antes de que hubiera usuarios siguen siendo suyos.
+- **Cerrar sesión** borra los datos de ese navegador, después de copiarlos a la nube.
+
+La contraseña no sale del navegador: se manda una derivada (PBKDF2) y el servidor guarda sólo su huella. Quien administra la cuenta de Cloudflare puede ver los datos guardados en la base.
 
 ## Publicar en Cloudflare Pages con guardado en la nube
 
@@ -15,21 +27,21 @@ Cada dispositivo usa la misma clave. El símbolo, la temporalidad, los indicador
 3. **Vincularla.** En el proyecto: Settings → Bindings → Add → D1 database. Nombre de la variable: `DB`.
 4. **Poner la clave.** En el proyecto: Settings → Variables and Secrets → Add. Nombre: `LAB_CLAVE`, con una clave larga y difícil de adivinar (mínimo 12 caracteres), marcada como secreto (Encrypt).
 5. **Volver a publicar.** Deployments → Retry deployment, para que tome la base y la clave.
-6. **Conectar.** Abrir la app, botón de datos → Guardado en la nube → Conectar, y escribir la clave. Se hace una vez en cada dispositivo.
+6. **Conectar.** Abrir la app, botón de datos → Entrar con la clave de administrador. Después conviene tocar Crear mi usuario.
 
-**Si ya usabas la app en otra dirección:** los datos del navegador no pasan solos de una dirección a otra. En la dirección vieja, Datos → Descargar copia. En la nueva, Datos → Restaurar copia, y recién después Conectar.
+**Si ya usabas la app en otra dirección:** los datos del navegador no pasan solos de una dirección a otra. En la dirección vieja, Datos → Descargar copia. En la nueva, Datos → Restaurar copia, y recién después entrar.
 
-La clave da acceso a todo lo guardado, incluidos los webhooks de las alertas. No la pongas en el repositorio.
+La clave da acceso a todo lo del administrador y a manejar los usuarios, incluidos los webhooks de las alertas. No la pongas en el repositorio.
 
 ## Alertas en el celular con la app cerrada
 
-1. **Conectar la nube** en el celular (arriba, paso 6).
+1. **Entrar con tu usuario** en el celular.
 2. **Instalar la app.** En Chrome de Android: Alertas → Instalar la app, o menú ⋮ → Agregar a la pantalla principal → Instalar.
 3. **Activar.** Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
 
 El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y manda la notificación. Si el precio tocó un nivel y volvió entre una revisión y otra, también avisa. Las alertas que usan código propio y las de futuros, acciones y commodities (`.P`) avisan sólo con la app abierta: Cloudflare no puede ejecutar código guardado y Binance no le da esos precios.
 
-**El reloj.** Cloudflare Pages no tiene tareas programadas, así que un Worker aparte llama a la revisión cada minuto. Se instala una sola vez: Workers & Pages → Create Worker, nombre `trading-lab-reloj`, pegar `reloj/worker.js`, y en Settings → Trigger Events agregar el cron `* * * * *`. Si cambia la dirección de la app, hay que cambiarla también ahí. Entra en el plan gratuito: usa unos 4.300 pedidos por día con un par y una temporalidad, y 1.440 más por cada combinación extra, de los 100.000 diarios. Revisa hasta 45 combinaciones.
+**El reloj.** Cloudflare Pages no tiene tareas programadas, así que un Worker aparte llama a la revisión cada minuto. Se instala una sola vez: Workers & Pages → Create Worker, nombre `trading-lab-reloj`, pegar `reloj/worker.js`, y en Settings → Trigger Events agregar el cron `* * * * *`. Si cambia la dirección de la app, hay que cambiarla también ahí. Entra en el plan gratuito: usa unos 4.300 pedidos por día con un par y una temporalidad, y 1.440 más por cada combinación extra, de los 100.000 diarios. Revisa hasta 45 combinaciones entre todos los usuarios, repartidas parejo.
 
 **Si cambian las fórmulas** marcadas con `motor:inicio` en `index.html`, hay que correr `node scripts/motor.mjs` para que el servidor use las mismas. `node --test tests/*.test.mjs` avisa si faltó.
 

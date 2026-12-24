@@ -158,6 +158,8 @@ textarea.code{width:100%;min-height:340px;background:var(--bg);border:1px solid 
 
 .badge{min-width:16px;height:16px;border-radius:8px;background:var(--blue);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px}
 .badge[hidden]{display:none}
+.cuenta label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px} .cuenta .txt{width:100%}
+.lnk{background:none;border:0;padding:6px 0;color:var(--blue);font-size:12px;text-align:left}
 .perm{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-top:12px}
 .perm p{margin:0 0 8px;color:var(--muted);font-size:12px}
 .perm .ok{color:var(--up)} .perm .bad{color:var(--down)}
@@ -537,7 +539,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v8m0 0l-3-3m3 3l3-3M3 13v2h12v-2" stroke="currentColor" stroke-width="1.5"/></svg>
     <input type="file" id="csv" accept=".csv,text/csv" hidden>
   </label>
-  <button class="tb" id="openData" title="Ajustes y copia de seguridad" aria-label="Ajustes, nube y copia de seguridad"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="6" ry="2.2"/><path d="M3 4.5v9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-9M3 9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2"/></svg><span class="sdot" id="cloudDot" hidden></span></button>
+  <button class="tb" id="openData" title="Tu usuario, ajustes y copia de seguridad" aria-label="Tu usuario, ajustes y copia de seguridad"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="6" ry="2.2"/><path d="M3 4.5v9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-9M3 9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2"/></svg><span class="sdot" id="cloudDot" hidden></span></button>
   <button class="tb" id="toggleWatch" aria-pressed="false" title="Lista de seguimiento" aria-label="Lista de seguimiento"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h12M3 9h12M3 13.5h7"/></svg></button>
   <div class="status" id="status" role="status"><span class="dot"></span><span id="statusTxt">—</span></div>
 </header>
@@ -1512,7 +1514,7 @@ window.LabSync = (() => {
   async function call(q, opt = {}, key = cfg && cfg.key) {
     const ac = new AbortController(), h = setTimeout(() => ac.abort(), opt.ms || 15000);
     let r;
-    try { r = await fetch((opt.url || API) + q, { method: opt.body ? 'POST' : 'GET', body: opt.body, keepalive: !!opt.keepalive, cache: 'no-store', signal: ac.signal, headers: { authorization: 'Bearer ' + encodeURIComponent(key), ...(opt.body ? { 'content-type': 'application/json' } : {}) } }); 
+    try { r = await fetch((opt.url || API) + q, { method: opt.body ? 'POST' : 'GET', body: opt.body, keepalive: !!opt.keepalive, cache: 'no-store', signal: ac.signal, headers: { ...(key ? { authorization: 'Bearer ' + encodeURIComponent(key) } : {}), ...(opt.body ? { 'content-type': 'application/json' } : {}) } }); 
       const j = await r.json().catch(() => null);
       if (!j || (r.status === 404 && !j.error)) { const e = new Error('Esta dirección no tiene guardado en la nube. Funciona cuando la app está publicada en Cloudflare Pages.'); e.code = 'none'; throw e; }
       if (!r.ok) { const e = new Error(j.error || 'HTTP ' + r.status); e.code = r.status; throw e; }
@@ -1618,6 +1620,8 @@ window.LabSync = (() => {
   }
   async function pull(link, ms) { const j = await call('?since=' + (link ? 0 : cursor), { ms }); lastPull = Date.now(); apply(j.docs, link); held.clear(); return j; }
 
+  // si en otra pestaña se entra o se sale, esta deja de guardar: los datos pueden ser de otro usuario
+  window.addEventListener('storage', (e) => { if ((e.key === 'labsync:cfg' || e.key === null) && !frozen) { frozen = true; clearTimeout(timer); location.reload(); } });
   const ready = !cfg ? Promise.resolve() : pull(false, 4000).then(() => { set('ok'); touch(); }, bad);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') peek(); else if (cfg && !frozen) { const n = dirtyKeys().reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0); clearTimeout(timer); push(n < 50000 ? { keepalive: true } : {}); } });
   setInterval(() => { if (document.visibilityState === 'visible') peek(); }, 12000);
@@ -1626,7 +1630,16 @@ window.LabSync = (() => {
     ready, touch, status, frozen: () => frozen, on: (f) => subs.push(f), now: () => push(),
     check: (key) => call('?since=0', {}, key),
     async connect(key) { frozen = true; cfg = { key }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
-    disconnect() { cfg = null; clearTimeout(timer); ['cfg', 'base', 'cursor', 'last'].forEach(k => write(k, null)); base = {}; cursor = 0; held.clear(); st.last = null; set('off'); },
+    // sube lo que falte y dice cuántas cosas quedaron sin copiar
+    async flush() { for (let i = 0; i < 40 && cfg; i++) { if (!busy) { await push(); if (!busy && !again) break; } await new Promise(r => setTimeout(r, 250)); } return cfg ? dirtyKeys().length : 0; },
+    // cerrar sesión: los datos quedan en la nube y se borran de este navegador, para que no se mezclen con los de otro usuario
+    salir() {
+      frozen = true; clearTimeout(timer); cfg = null;
+      write('cfg', null); Object.keys(localStorage).filter(k => k.startsWith(PRE) || k.startsWith('labsync:')).forEach(k => localStorage.removeItem(k));
+      location.reload();
+    },
+    // pedidos a api/cuenta. Sin sesión, para entrar o usar una invitación
+    cuenta: (body, suelto) => call('', { url: 'api/cuenta', ...(body ? { body: JSON.stringify(body) } : {}) }, suelto ? null : cfg && cfg.key),
     live: (k, f, puede = () => true) => { vivas[k] = { f, puede }; },
     api: (url, body) => call('', { url, ...(body ? { body: JSON.stringify(body) } : {}) }),
     history: () => call('?history=1'), version: (id) => call('?version=' + id),
@@ -3562,6 +3575,8 @@ const Alerts = (() => {
       try { if (sub) { await LabSync.api('api/push', { baja: sub.endpoint }); await sub.unsubscribe(); } sub = null; } catch (x) { e.err = x.message || String(x); }
       pintar();
     }
+    // al cerrar sesión: que a este dispositivo no le sigan llegando las alertas de ese usuario
+    async function soltar() { try { const s = sub || (puede && reg && await reg.pushManager.getSubscription()); if (s) { await LabSync.api('api/push', { baja: s.endpoint }).catch(() => {}); await s.unsubscribe(); } sub = null; } catch {} }
     async function probar() {
       try { const r = await LabSync.api('api/push', { probar: sub.endpoint }); if (!r.ok) throw new Error('el servicio de notificaciones respondió ' + r.estado); toast('Prueba enviada', 'En unos segundos tiene que llegar la notificación. Podés cerrar la app para comprobarlo.', ''); }
       catch (x) { toast('No se pudo enviar la prueba', x.message || String(x), 'sell'); }
@@ -3596,7 +3611,7 @@ const Alerts = (() => {
     window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); prompt = ev; pintar(); });
     window.addEventListener('appinstalled', () => { prompt = null; pintar(); });
     async function instalar() { const p = prompt; prompt = null; if (p) { p.prompt(); await p.userChoice; } pintar(); }
-    return { activar, desactivar, probar, iniciar, traer, instalar, instalada, puedeInstalar: () => !!prompt, on: () => !!sub, estado: () => e };
+    return { activar, desactivar, soltar, probar, iniciar, traer, instalar, instalada, puedeInstalar: () => !!prompt, on: () => !!sub, estado: () => e };
   })();
 
   /* ---- avisos ---- */
@@ -3952,7 +3967,7 @@ const Alerts = (() => {
     if (!supported) return caja('<p class="bad">Este navegador no permite notificaciones. Igual vas a ver el aviso en pantalla y escuchar el sonido.</p>');
     if (Notification.permission === 'denied') return caja('<p class="bad">Las notificaciones están bloqueadas para este sitio. Activalas desde el candado de la barra de direcciones → Notificaciones, o en Android desde Ajustes → Aplicaciones → Trading Lab → Notificaciones.</p>');
     const e = Push.estado(), err = e.err ? `<p class="bad">${esc(e.err)}</p>` : '';
-    if (!LabSync.status().on) return caja(`${Notification.permission === 'granted' ? '<p>Por ahora las alertas avisan sólo mientras la app está abierta o en segundo plano.</p>' : ''}<p>Para recibirlas con la app cerrada, conectá el guardado en la nube en este dispositivo.</p><button class="btn" id="permNube">Conectar la nube</button>${Notification.permission === 'granted' ? '' : ' <button class="btn ghost" id="permBt">Activar sólo con la app abierta</button>'}`);
+    if (!LabSync.status().on) return caja(`${Notification.permission === 'granted' ? '<p>Por ahora las alertas avisan sólo mientras la app está abierta o en segundo plano.</p>' : ''}<p>Para recibirlas con la app cerrada, entrá con tu usuario en este dispositivo.</p><button class="btn" id="permNube">Entrar</button>${Notification.permission === 'granted' ? '' : ' <button class="btn ghost" id="permBt">Activar sólo con la app abierta</button>'}`);
     if (Push.on()) {
       const hace = e.reloj ? Math.round((Date.now() - e.reloj) / 6e4) : null;
       const vivo = hace !== null && hace < 5;
@@ -4074,7 +4089,7 @@ const Alerts = (() => {
   function reset() { log = []; L = []; fired.clear(); persist(); chartLines(); Feed.connect(); if (view === 'list') render(); }
   LabSync.live('lab:alertList', () => { L = leer(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); });
   setTimeout(refresh, 600);
-  return { notify, toast, mediaInfo, reset, onFeed, refresh, chartLines, openForm, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
+  return { notify, toast, soltarPush: Push.soltar, mediaInfo, reset, onFeed, refresh, chartLines, openForm, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
     onBarClose() {}, onPrice() {} };
 })();
 
@@ -5139,7 +5154,7 @@ const Draw = (() => {
     $('#dataBody').innerHTML = `
       ${Cloud.html()}
       <div class="sec">En este navegador</div>
-      <p class="hint">${LabSync.status().on ? 'Todo se guarda también acá, así la app funciona sin conexión.' : `Todo se guarda solo en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). Sin la nube, la PC y el celular tienen datos separados.`}</p>
+      <p class="hint">${LabSync.status().on ? 'Todo se guarda también acá, así la app funciona sin conexión.' : `Todo se guarda solo en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). Si no entrás con tu usuario, la PC y el celular tienen datos separados.`}</p>
       <div class="kv"><span>Protección contra borrado</span><b class="${persisted ? 'pos' : ''}">${persisted === null ? 'no disponible' : persisted ? 'activada' : 'pedida al navegador'}</b></div>
       <div class="kv"><span>Espacio usado</span><b>${kb.toLocaleString('es-AR', { maximumFractionDigits: 0 })} KB de ~5.000 KB</b></div>
       <div class="kv"><span>Sesiones automáticas</span><b>${sess.length}</b></div>
@@ -5151,7 +5166,7 @@ const Draw = (() => {
       <div class="sec">Liberar espacio</div>
       <button class="btn ghost" id="cleanBt" style="width:100%">Borrar sesiones automáticas terminadas</button>
       <p class="hint" style="margin-top:12px">Si en Brave borrás "cookies y datos de sitios", o si Shields está configurado para borrarlos al cerrar, se pierde lo guardado. Hacé una copia antes.</p>`;
-    $$('#dataBody [data-cl]').forEach(b => { b.onclick = () => Cloud.act(b.dataset.cl, b.dataset.id, render, exportAll); });
+    Cloud.bind(render, exportAll);
     $('#expBt').onclick = exportAll; $('#impBt').onclick = () => $('#importFile').click();
     $('#cleanBt').onclick = () => {
       const s = store.get('autoSessions', []), keep = s.filter(x => x.running);
@@ -5179,7 +5194,8 @@ const Draw = (() => {
       location.reload();
     } catch (err) { Alerts.toast('No se pudo restaurar', err.message, 'sell'); }
   });
-  $('#openData').onclick = () => { render(); openDrawer('#dataDrawer'); };
+  $('#openData').onclick = () => { render(); openDrawer('#dataDrawer'); Cloud.cargar(render); };
+  setTimeout(() => Cloud.invitado(() => { render(); openDrawer('#dataDrawer'); }), 0);   // Cloud se define más abajo
   // recordatorio semanal si hay datos importantes y nunca se hizo copia o pasó una semana
   setTimeout(() => {
     const last = store.get('lastBackup', 0), has = store.get('autoSessions', []).length || (store.get('manual', {}).history || []).length;
@@ -6099,39 +6115,137 @@ const Cloud = (() => {
   const TXT = { ok: 'Al día', sync: 'Guardando…', wait: 'Pendiente, se reintenta solo', stop: 'Detenido' };
   let hist = null;
   function paint(s) {
-    const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Ajustes, nube y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
+    const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Tu usuario, ajustes y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
     $('#stale').hidden = !s.held; const b = $('#cloudSt'); if (b) b.textContent = TXT[s.state] || ''; const m = $('#cloudMsg'); if (m) m.textContent = s.msg;
   }
   const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', trash: 'Borrados' };
   const nameOf = (k) => { k = k.slice(4); return k.startsWith('draw:') ? 'Dibujos de ' + k.slice(5) : NAMES[k] || k; };
-  const html = () => {
+  /* ---- usuarios ----
+     vista: null = lo normal; 'nuevo' = crear la cuenta con una invitación; 'propio' = el dueño se pone usuario; 'cambiar' = contraseña nueva */
+  let yo = null, vista = null, inv = null, msg = '';
+  // la contraseña no sale del navegador: al servidor va esta derivada
+  async function derivar(usuario, clave) {
+    const te = new TextEncoder(), k = await crypto.subtle.importKey('raw', te.encode(clave.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+    const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: te.encode('trading-lab:' + usuario.trim().normalize('NFC').toLowerCase()) }, k, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function cargar(refresh) {
+    if (!LabSync.status().on) return;
+    try { yo = await LabSync.cuenta(); refresh(); } catch {}
+  }
+  const campo = (id, lbl, attrs) => `<label for="${id}">${lbl}</label><input class="txt" id="${id}" ${attrs}>`;
+  const U = (v = '', fijo) => campo('cuU', 'Usuario', `autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20" value="${esc(v)}"${fijo ? ' readonly' : ''}`);
+  const P = (id, lbl, nueva) => campo(id, lbl, `type="password" required ${nueva ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'}`);
+  const form = (campos, ok, no) => `<form class="cuenta" id="cuForm">${campos}<p class="err" id="cuErr" role="alert">${esc(msg)}</p><div class="datarow">${no ? `<button type="button" class="btn ghost" data-cl="no">${no}</button>` : ''}<button class="btn" id="cuOk">${ok}</button></div></form>`;
+  const dia = (t) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+
+  function html() {
     const s = LabSync.status();
-    return `<div class="sec">Guardado en la nube</div>` + (s.on
-      ? `<div class="kv"><span>Estado</span><b id="cloudSt">${TXT[s.state] || ''}</b></div><div class="kv"><span>Última vez</span><b>${s.last ? fdate(s.last) : '—'}</b></div><p class="err" id="cloudMsg">${esc(s.msg || '')}</p>
-        <div class="datarow"><button class="btn" data-cl="now">Guardar ahora</button><button class="btn ghost" data-cl="hist">Versiones anteriores</button></div>
-        ${hist ? (hist.map(h => `<div class="libitem"><div class="n"><b>${esc(nameOf(h.k))}</b><span>${fdate(h.t)} · ${Math.max(1, Math.round(h.size / 1024))} KB</span></div><button class="mini" data-cl="back" data-id="${h.id}">Volver a esta</button></div>`).join('') || '<p class="hint">Todavía no hay versiones anteriores.</p>') : ''}
-        <button class="btn ghost" data-cl="off" style="width:100%">Desconectar este dispositivo</button>`
-      : `<p class="hint">Tus indicadores, estrategias, dibujos, alertas y operaciones, y el símbolo y la temporalidad que estás viendo, se copian a tu cuenta de Cloudflare. No se pierden si se borra el navegador, y los ves en la PC y el celular.</p>
-        <div class="datarow"><button class="btn" data-cl="on">Conectar</button></div>`);
-  };
-  async function act(k, id, refresh, backup) {
+    if (!s.on && vista === 'nuevo') return `<div class="sec">${inv.usuario ? 'Contraseña nueva' : 'Crear tu usuario'}</div><p class="hint">${inv.usuario ? 'Elegí la contraseña nueva para entrar a Trading Lab.' : `Hola, ${esc(inv.nombre)}. Elegí con qué usuario y contraseña vas a entrar. Tus gráficos, indicadores, estrategias y alertas van a ser sólo tuyos.`}</p>`
+      + form(U(inv.usuario || '', !!inv.usuario) + P('cuP', 'Contraseña (8 caracteres o más)', true) + P('cuP2', 'Repetila', true), inv.usuario ? 'Guardar y entrar' : 'Crear y entrar', 'Cancelar');
+    if (!s.on) return `<div class="sec">Tu usuario</div><p class="hint">Entrá para que tu configuración, indicadores, estrategias, dibujos y alertas se guarden en la nube y los veas igual en la PC y el celular. Para tener un usuario hace falta una invitación.</p>`
+      + form(U() + P('cuP', 'Contraseña'), 'Entrar') + `<button class="lnk" data-cl="dueno">Entrar con la clave de administrador</button>`;
+    if (vista === 'propio' || vista === 'cambiar') return `<div class="sec">${vista === 'propio' ? 'Tu usuario y contraseña' : 'Cambiar la contraseña'}</div>`
+      + (vista === 'propio' ? '<p class="hint">Para entrar en cualquier dispositivo sin escribir la clave de administrador, que sigue sirviendo.</p>' : '')
+      + form((vista === 'propio' ? U(yo.usuario || '') : U(yo.usuario, true) + P('cuA', 'Contraseña actual')) + P('cuP', 'Contraseña nueva (8 caracteres o más)', true) + P('cuP2', 'Repetila', true), 'Guardar', 'Cancelar');
+    const n = yo && yo.nombre;
+    return `<div class="sec">Tu usuario</div>
+      <div class="kv"><span>Entraste como</span><b>${yo ? esc(n) + (yo.usuario && yo.usuario !== n.toLowerCase() ? ` (${esc(yo.usuario)})` : '') + (yo.admin && yo.usuario ? ' · administrador' : '') : '…'}</b></div>
+      <div class="kv"><span>Guardado en la nube</span><b id="cloudSt">${TXT[s.state] || ''}</b></div><div class="kv"><span>Última vez</span><b>${s.last ? fdate(s.last) : '—'}</b></div><p class="err" id="cloudMsg">${esc(s.msg || '')}</p>
+      <div class="datarow"><button class="btn" data-cl="now">Guardar ahora</button><button class="btn ghost" data-cl="hist">Versiones anteriores</button></div>
+      ${hist ? (hist.map(h => `<div class="libitem"><div class="n"><b>${esc(nameOf(h.k))}</b><span>${fdate(h.t)} · ${Math.max(1, Math.round(h.size / 1024))} KB</span></div><button class="mini" data-cl="back" data-id="${h.id}">Volver a esta</button></div>`).join('') || '<p class="hint">Todavía no hay versiones anteriores.</p>') : ''}
+      <div class="datarow">${yo ? `<button class="btn ghost" data-cl="${yo.usuario ? 'cambiar' : 'propio'}">${yo.usuario ? 'Cambiar contraseña' : 'Crear mi usuario'}</button>` : ''}<button class="btn ghost" data-cl="off">Cerrar sesión</button></div>
+      ${yo && yo.admin ? personas() : ''}`;
+  }
+  const personas = () => `<div class="sec">Personas con acceso</div>
+      <p class="hint">Cada persona entra con su usuario y tiene todo separado: gráficos, indicadores, estrategias, operaciones y alertas.</p>
+      ${yo.personas.map(p => { const link = yo.invitaciones.find(i => i.u === p.id); return `<div class="libitem"><div class="n"><b>${esc(p.nombre)}</b><span>${esc(p.usuario)}${p.activo ? '' : ' · sin acceso'}${link ? ' · link pendiente hasta el ' + dia(link.vence) : ''}</span></div><button class="mini" data-cl="renovar" data-id="${p.id}">${p.activo ? 'Nueva contraseña' : 'Volver a dar acceso'}</button><button class="mini danger" data-cl="${p.activo ? 'quitar' : 'borrar'}" data-id="${p.id}">${p.activo ? 'Quitar acceso' : 'Borrar'}</button></div>`; }).join('')}
+      ${yo.invitaciones.filter(i => !i.u).map(i => `<div class="libitem"><div class="n"><b>${esc(i.nombre)}</b><span>Invitación pendiente hasta el ${dia(i.vence)}</span></div><button class="mini danger" data-cl="anular" data-id="${i.id}">Anular</button></div>`).join('')}
+      <button class="btn" data-cl="invitar" style="width:100%;margin-top:10px">Invitar a alguien</button>`;
+
+  // ¿hay algo hecho por la persona en este navegador, o sólo los valores de fábrica?
+  const deEjemplo = (l) => l.every(x => x.updated === l[0].updated && /^(Buy BTF \+ TP 3% |Cruce EMA 21\/89 )/.test(x.name));   // las que trae la app, sin tocar
+  const hayLocal = () => !deEjemplo(store.get('stratLib', [])) || ['indLib', 'indTpl', 'alertList', 'autoSessions'].some(k => store.get(k, []).length) || (store.get('manual', {}).history || []).length > 0
+    || Object.keys(localStorage).some(k => k.startsWith('lab:draw:') && localStorage.getItem(k).length > 2);
+  // la clave es la de administrador o la sesión que devolvió api/cuenta
+  async function conectar(key, backup) {
+    const j = await LabSync.check(key);
+    if (hayLocal()) {
+      if (!confirm(j.docs.length ? 'En este navegador ya hay cosas guardadas. Las bibliotecas se juntan con las de tu usuario. En lo demás (indicadores puestos en el gráfico, operaciones manuales) queda lo de tu usuario. Antes se descarga una copia de lo que hay acá. ¿Continuar?'
+        : 'Lo que ya hay guardado en este navegador va a pasar a tu usuario. Si es de otra persona, tocá Cancelar. ¿Continuar?')) return false;
+      if (j.docs.length) backup();
+    }
+    await LabSync.connect(key); return true;
+  }
+  async function enviar(refresh, backup) {
+    const v = (id) => ($(id) || {}).value || '', u = v('#cuU').trim(), p = v('#cuP'), error = (t) => { msg = t; const e = $('#cuErr'); if (e) e.textContent = t; };
+    if ($('#cuP2') && p !== v('#cuP2')) return error('Las contraseñas no son iguales.');
+    const ok = $('#cuOk'), antes = ok.textContent; ok.disabled = true; ok.textContent = 'Un momento…'; error('');
     try {
-      if (k === 'on') {
-        const key = await ask('Conectar la nube', { type: 'password', ok: 'Conectar', text: 'Escribí la clave que pusiste como LAB_CLAVE en Cloudflare. Se pide una sola vez por dispositivo.' }); if (!key) return;
-        const j = await LabSync.check(key);
-        if (j.docs.length) { if (!confirm('La nube ya tiene datos. Las bibliotecas de este navegador se juntan con los de la nube. En lo demás (indicadores puestos en el gráfico, operaciones manuales) queda lo de la nube. Antes se descarga una copia de lo que hay acá. ¿Continuar?')) return; backup(); }
-        await LabSync.connect(key); return;
+      const clave = await derivar(u, p);
+      if (LabSync.status().on) {
+        await LabSync.cuenta(vista === 'propio' ? { propio: { usuario: u, clave } } : { cambiar: { actual: await derivar(u, v('#cuA')), nueva: clave } });
+        Alerts.toast('Contraseña guardada', vista === 'propio' ? 'Ya podés entrar con tu usuario en cualquier dispositivo.' : 'En tus otros dispositivos vas a tener que volver a entrar.', 'buy');
+        vista = null; await cargar(refresh); return;
       }
+      const r = await LabSync.cuenta(vista === 'nuevo' ? { crear: { codigo: inv.codigo, usuario: u, clave } } : { entrar: { usuario: u, clave } }, true);
+      vista = null; inv = null;
+      if (await conectar(r.token, backup)) return;
+      refresh(); return;
+    } catch (e) { error(e.message); }
+    ok.disabled = false; ok.textContent = antes;
+  }
+  // el código va después del #, que el navegador no le manda a ningún servidor
+  async function pasarLink(nombre, r, nuevo) {
+    const link = location.origin + location.pathname + '#invitacion=' + r.codigo;
+    const texto = `Mandale este link a ${nombre}. Sirve una sola vez y vence el ${dia(r.vence)}. Quien lo tenga puede usarlo, así que mandáselo por privado.`;
+    const v = await ask(nuevo ? 'Invitación lista' : 'Link para poner una contraseña', { value: link, text: texto, ok: 'Copiar link' }); if (!v) return;
+    try { await navigator.clipboard.writeText(link); Alerts.toast('Link copiado', `Pegalo en un mensaje para ${nombre}.`, 'buy'); }
+    catch { Alerts.toast('No se pudo copiar', 'Tocá de nuevo el botón y copialo a mano.', 'sell'); }
+  }
+  async function invitado(abrir) {
+    const m = /^#invitacion=([\w-]{20,})$/.exec(location.hash); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (LabSync.status().on) { Alerts.toast('Ya hay un usuario en este navegador', 'Para usar la invitación, cerrá sesión en Tu usuario y volvé a abrir el link. Todavía sirve.', 'sell'); return; }
+    try { inv = { codigo: m[1], ...await LabSync.cuenta({ ver: m[1] }, true) }; vista = 'nuevo'; msg = ''; abrir(); }
+    catch (e) { Alerts.toast('Invitación', e.message, 'sell'); }
+  }
+  function bind(refresh, backup) {
+    $$('#dataBody [data-cl]').forEach(b => { b.onclick = () => act(b.dataset.cl, b.dataset.id, refresh, backup); });
+    const f = $('#cuForm'); if (f) f.onsubmit = (e) => { e.preventDefault(); enviar(refresh, backup); };
+  }
+  async function act(k, id, refresh, backup) {
+    const quien = (x) => yo.personas.find(p => p.id === x) || {};
+    msg = '';
+    try {
+      if (k === 'no') { vista = null; inv = null; }
+      if (k === 'propio' || k === 'cambiar') vista = k;
+      if (k === 'dueno') {
+        const key = await ask('Entrar como administrador', { type: 'password', ok: 'Entrar', text: 'Escribí la clave que pusiste como LAB_CLAVE en Cloudflare.' }); if (!key) return;
+        await conectar(key, backup); return;
+      }
+      if (k === 'invitar') {
+        const nombre = await ask('Invitar a alguien', { ok: 'Crear invitación', placeholder: 'Nombre', text: '¿Cómo se llama? Es para que lo reconozcas en la lista.' }); if (!nombre) return;
+        const r = await LabSync.cuenta({ invitar: nombre }); await cargar(refresh); await pasarLink(nombre, r, true); return;
+      }
+      if (k === 'renovar') { const p = quien(id), r = await LabSync.cuenta({ renovar: id }); await cargar(refresh); await pasarLink(p.nombre, r); return; }
+      if (k === 'quitar' && !confirm(`¿Quitarle el acceso a ${quien(id).nombre}? Se cierra su sesión en todos sus dispositivos y deja de recibir alertas. Sus datos quedan guardados por si se lo volvés a dar.`)) return;
+      if (k === 'borrar' && !confirm(`¿Borrar a ${quien(id).nombre} y todo lo que guardó? No se puede deshacer.`)) return;
+      if (k === 'quitar' || k === 'borrar' || k === 'anular') { await LabSync.cuenta({ [k]: id }); await cargar(refresh); return; }
       if (k === 'now') await LabSync.now();
       if (k === 'hist') hist = hist ? null : (await LabSync.history()).items;
       if (k === 'back') { const v = await LabSync.version(id); if (!confirm(`¿Volver "${nameOf(v.k)}" a como estaba el ${fdate(v.t)}? Lo actual queda en Versiones anteriores.`)) return; await LabSync.restore(v.k, v.v); return; }
-      if (k === 'off') { if (!confirm('¿Desconectar? Los datos quedan acá y en la nube, pero dejan de copiarse.')) return; LabSync.disconnect(); hist = null; }
+      if (k === 'off') {
+        if (!confirm('¿Cerrar sesión en este dispositivo? Tus datos quedan guardados en tu usuario y se borran de este navegador.')) return;
+        if (await LabSync.flush()) { backup(); if (!confirm('Algunos cambios de este navegador no se pudieron copiar a la nube. Se descargó una copia de seguridad con todo. ¿Cerrar sesión igual?')) return; }
+        await Alerts.soltarPush(); await LabSync.cuenta({ salir: true }).catch(() => {}); LabSync.salir(); return;
+      }
     } catch (e) { Alerts.toast('Nube', e.message, 'sell'); }
     refresh();
   }
   LabSync.on(paint); paint(LabSync.status());
   $('#staleGo').onclick = () => LabSync.refresh();
-  return { html, act };
+  return { html, bind, cargar, invitado };
 })();
 
 /* ---------- Paneles laterales ---------- */
