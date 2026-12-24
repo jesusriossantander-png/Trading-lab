@@ -4,7 +4,7 @@
 // No pide clave porque no devuelve datos ni hace nada que el reloj no fuera a hacer igual: cada grupo se revisa como mucho una vez cada 40 segundos.
 import { json, pre, sinPre, tablasUsuarios } from '../_lib/usuarios.js';
 import { crearMotor } from '../_lib/motor.js';
-import { tablas, mandar } from '../_lib/avisos.js';
+import { tablas, repartirAvisos } from '../_lib/avisos.js';
 
 // api-gcp es una de las direcciones oficiales de Binance; las demás rechazan los pedidos que salen de Cloudflare
 // (si algún día deja de andar, se cambia con la variable BINANCE_API en Cloudflare)
@@ -146,7 +146,7 @@ export async function onRequest({ request, env }) {
       ...[...r.cambios.values()].map(s => db.prepare('INSERT OR REPLACE INTO alert_state (id, armed, seen, bar, fire, fires, done) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(pre(u) + s.id, s.armed, s.seen, s.bar, s.fire, s.fires, s.done)),
       db.prepare('UPDATE watch SET ok = ?2, err = NULL WHERE g = ?1').bind(gu, now),
     ]);
-    await mandar(db, suyos, r.avisos.filter((_, i) => res[i].meta.changes > 0), url.origin);
+    await repartirAvisos(db, suyos, r.avisos.filter((_, i) => res[i].meta.changes > 0), url.origin);
     return json({ ok: true });
   } catch (e) { console.error(e); return json({ error: 'No se pudo revisar.' }, 500); }
 }

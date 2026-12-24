@@ -83,6 +83,25 @@ test('las alertas de cada uno llegan sólo a sus dispositivos', async (t) => {
   for (const [k, n] of [[M, 'de jesus'], [A, 'de ana']]) { const r = await f('push?desde=0', { k }); assert.equal(r.avisos.length, 1); assert.match(r.avisos[0].title, new RegExp(n)); assert.match(r.avisos[0].tag, /^a:a1:/); assert.deepEqual(r.estados.map(s => [s.id, s.done]), [['a1', 1]]); }
   const r = await f('push?desde=0', { k: B }); assert.deepEqual([r.avisos, r.estados], [[], []]);
 });
+test('con la app instalada en Android, el otro navegador del celular no repite el aviso', async (t) => {
+  const { repartirAvisos } = await import('../functions/_lib/avisos.js');
+  const alta = (e, nombre, app) => f('push', { k: B, b: { alta: { endpoint: 'https://push/' + e, keys }, tz: 'UTC', nombre, app } });
+  const enviados = [], muertos = new Set(), real = globalThis.fetch; t.after(() => { globalThis.fetch = real; });
+  globalThis.fetch = async (u) => { const p = new URL(u).pathname; if (muertos.has(p)) return new Response(null, { status: 410 }); enviados.push(p); return new Response(null, { status: 201 }); };
+  const u = (await f('cuenta', { k: M })).personas.find(p => p.usuario === 'beto').id;
+  const llegan = async () => { enviados.length = 0; await repartirAvisos(DB, sq.prepare('SELECT * FROM push_subs WHERE u = ?').all(u), [{ title: 'T', body: 'B', tag: 'x', t: 1 }], 'https://lab.test'); return enviados.sort(); };
+  assert.equal((await alta('brave', 'Android', 0)).callado, false); await alta('pc', 'Windows', 0);
+  assert.deepEqual(await llegan(), ['/brave', '/pc']);   // sin la app, avisa el navegador
+  assert.equal((await alta('app', 'Android', 1)).callado, false); assert.equal((await alta('brave', 'Android', 0)).callado, true);
+  assert.deepEqual(await llegan(), ['/app', '/pc']);
+  await alta('app', 'Android', 0); assert.deepEqual(await llegan(), ['/app', '/pc']);   // abrirla en una pestaña no cambia nada
+  await alta('app2', 'Android', 1); assert.deepEqual(await llegan(), ['/app', '/app2', '/pc']);   // dos celulares con la app
+  assert.equal((await alta('brave', 'Android', 2)).callado, false); assert.deepEqual(await llegan(), ['/app', '/app2', '/brave', '/pc']);
+  await f('push', { k: B, b: { baja: 'https://push/brave' } }); await f('push', { k: B, b: { baja: 'https://push/app2' } }); await alta('brave', 'Android', 0);
+  muertos.add('/app'); assert.deepEqual(await llegan(), ['/brave', '/pc']);   // se desinstaló: vuelve a avisar el navegador en el momento
+  assert.equal((await alta('brave', 'Android', 0)).callado, false);
+  for (const e of ['brave', 'pc']) await f('push', { k: B, b: { baja: 'https://push/' + e } });
+});
 test('si hay más alertas que lugar, se reparte parejo', () => {
   const muchas = (n) => Array.from({ length: n }, (_, i) => ({ id: 'a' + i, sym: 'S' + i, tf: '1h', src: 'price', op: 'gt', rtype: 'value', rv: 1, trig: 'once', active: true, n: { push: true } }));
   const gs = vigilar.repartir(new Map([['', muchas(3)], ['u1', muchas(100)]]), Date.now());
