@@ -18,6 +18,16 @@ En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del b
 
 La barra de dibujo agrupa 25 herramientas: líneas y canales, Fibonacci, formas, texto, posiciones y medición. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
 
+## Opciones de los indicadores
+
+⚙ al lado del nombre de un indicador (en el celular, tocar el nombre → Configuración) abre tres pestañas:
+
+- **Entradas:** sus valores, la fuente, el desplazamiento, la media de suavizado y la temporalidad del cálculo. Aparecen sólo las que ese indicador puede usar.
+- **Estilo:** cada línea por separado (mostrarla, color, opacidad, grosor, trazo y tipo), fondos, niveles, dibujos y señales, decimales y etiquetas.
+- **Visibilidad:** en qué temporalidades se ve.
+
+**Predeterminar** usa esos ajustes la próxima vez que se agregue ese indicador. En el código, cada indicador guarda sólo lo que se cambió (`p`, `x`, `st`, `tfs`; está explicado en el bloque "Opciones de los indicadores" de `index.html`).
+
 ## Usuarios
 
 Cada persona entra con su usuario y contraseña y tiene todo separado: configuración, indicadores, estrategias, dibujos, operaciones, alertas y notificaciones. No hay registro abierto: sólo se entra con una invitación del administrador.
