@@ -8,6 +8,12 @@ Siempre en el navegador. Si además se entra con un usuario, indicadores, estrat
 
 El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la lista de seguimiento y las alertas pasan de un dispositivo abierto a otro en unos segundos, sin recargar; lo demás se ve al abrir la app o al tocar Actualizar. La cantidad de gráficos y los tamaños de los paneles son de cada pantalla. Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
 
+## En el celular
+
+Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, la barra del gráfico: símbolo, temporalidad, indicadores, dibujo, alertas y ••• con el resto. Operar y Estrategia suben sobre el gráfico y se estiran o se cierran con la manija. El botón Atrás cierra lo que esté abierto. Con el celular acostado las pestañas pasan al costado.
+
+En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del bloque `Cel` de `index.html`.
+
 ## Dibujos
 
 La barra de dibujo agrupa 25 herramientas: líneas y canales, Fibonacci, formas, texto, posiciones y medición. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.

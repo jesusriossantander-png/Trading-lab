@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Laboratorio de estrategias cripto</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131722">
@@ -532,6 +532,150 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 .libcur{flex-wrap:wrap}.libcur .n{flex:1 1 100%}
 .legend .ind{width:max-content;max-width:calc(100% + 6px)}
 @media (max-width:700px){.edname{order:-3}#edAdd{order:-2}#edSave{order:-1}.edst{order:9;flex:none}.edkind{display:none}}
+/* ---- celular: disposición de app, con pestañas abajo. Todo cuelga de body.cel (ver esCel) ---- */
+.celtools,.celtabs,.celpag,.hoja,.hojafondo,.celaj{display:none}
+body.cel{--bg:#0f0f0f;--panel:#1a1a1a;--panel2:#2e2e2e;--line:#2e2e2e;--text:#dbdbdb;--muted:#8c8c8c;--tabs:54px;--pie:calc(var(--tabs) + env(safe-area-inset-bottom,0px))}
+body.cel>.top{display:none}
+body.cel #mid{min-height:0;flex:1 1 0}
+body.cel button{-webkit-tap-highlight-color:transparent}
+body.cel .txt,body.cel #pq,body.cel #indQ{font-size:16px}
+/* pestañas */
+body.cel .celtabs{flex:none;display:flex;height:var(--tabs);border-top:1px solid var(--line);background:var(--bg)}
+.celtabs button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:0;color:var(--muted);font-size:11px}
+.celtabs button[aria-current="page"]{color:var(--text);font-weight:600}
+.celtabs svg{width:24px;height:24px}
+.celtabs .badge{position:absolute;top:4px;left:calc(50% + 6px)}
+/* barra del gráfico */
+body.cel .celtools{flex:none;display:block;border-top:1px solid var(--line);background:var(--bg)}
+body.cel:has(>#tester:not(.collapsed)) .celtools{display:none}
+.celbar{display:flex;align-items:center;height:46px;padding:0 6px}
+.celbar button{position:relative;flex:1;height:46px;min-width:0;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:15px;font-weight:600}
+.celbar button[aria-pressed="true"]{color:var(--blue)}
+.celbar .celsim{flex:0 1 auto;gap:7px;padding:0 10px;font-size:16px}
+.celsim span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.celsim i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.celsim i.live{background:var(--up)} .celsim i.err{background:var(--down)}
+.celbar .badge{position:absolute;top:6px;left:calc(50% + 4px)}
+/* herramientas de dibujo: una tira que se desliza, sin tapar el gráfico */
+body.cel .celtools .drawbar{position:static;display:flex;flex-wrap:nowrap;width:100%;max-width:none;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);padding:4px 6px;gap:4px;overflow:auto hidden}
+body.cel .celtools .drawbar[hidden]{display:none}
+body.cel .celtools .drawbar button{width:42px;height:40px}
+body.cel .celtools .drawbar button[aria-pressed="true"]{background:var(--panel2);color:var(--blue)}
+body.cel .celtools .drawbar .dsep{display:block;width:1px;height:auto;margin:8px 2px}
+body.cel .drawsel{top:auto;bottom:34px}
+body.cel .resetview{left:auto;right:84px;bottom:36px;transform:none;opacity:1;background:var(--panel)}
+body.cel .drawsel:not([hidden])~.resetview{display:none}
+/* leyenda: símbolo y precio; al tocar una vela aparecen apertura, máximo y mínimo */
+body.cel .legend .ttl{font-size:14px;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cel .legend .ohlc{flex:1 0 100%;font-size:12px}
+body.cel:not(.cruz) .legend .ohlc span:nth-child(-n+3),body.cel:not(.cruz) .legend .ohlc b{display:none}
+/* paneles de operar y estrategia: suben desde abajo y se estiran con la manija */
+body.cel #tester{flex:none;height:60%;min-height:0;border-top:0;background:var(--panel)}
+body.cel #tester.collapsed,body.cel>.splitter:has(+#tester.collapsed){display:none}
+body.cel>.splitter{height:18px;margin:0;background:var(--panel);border-radius:14px 14px 0 0;border-top:1px solid var(--line)}
+body.cel>.splitter::after{left:calc(50% - 18px);right:auto;width:36px;top:7px;height:4px;border-radius:2px;background:#5a5a5a}
+body.cel #tester .thead{padding:0 4px}
+body.cel #tester .tab{padding:10px 12px;font-size:14px}
+body.cel #tester .x{position:sticky;right:0;background:var(--panel);padding:8px 12px}
+body.cel #tester .sum{display:none}
+body.cel #tester th{background:var(--panel)}
+body.cel #tester[data-grupo=operar] .tab:not([data-tab=manual],[data-tab=auto]),body.cel #tester[data-grupo=estrategia] :is([data-tab=manual],[data-tab=auto]){display:none}
+body.cel #tester .x{margin-left:auto}
+body.cel #tester[data-grupo=estrategia] .celaj{display:block;flex:none;order:-1;margin:0 4px}
+body.cel.escribe #mid,body.cel.escribe>.splitter,body.cel.escribe .celtabs{display:none}
+body.cel.escribe #tester{flex:1;height:auto!important}
+body.cel #tester .pair input{height:36px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+body.cel:has(>#tester:not(.collapsed)) :is(#mainLegend .ind,.drawsel,.resetview){display:none}
+body.cel .drawhint{top:44px;max-width:calc(100% - 90px);width:max-content;white-space:normal;text-align:center}
+/* configurar un indicador: media pantalla, con el gráfico a la vista para ir viendo el cambio */
+body.cel{--paneH:140px}
+body.cel .legend .ind{min-height:28px;padding:0 6px;margin-left:-6px} body.cel .legend .ind .acts{display:none}
+.celnum{display:flex;border-radius:8px;overflow:hidden;background:var(--panel2)}
+.celnum button{width:44px;height:42px;background:none;border:0;font-size:22px;line-height:1}
+.celnum button:active{background:#444}
+body.cel .f .celnum input[type=number]{width:68px;height:42px;text-align:center;background:none;border:0;border-radius:0;padding:0;font-size:16px;appearance:textfield;-moz-appearance:textfield}
+.celnum input::-webkit-inner-spin-button{display:none}
+.celcol{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:4px 0 10px}
+.celcol button{height:38px;width:100%;border:0;border-radius:8px;background:var(--c)}
+.celcol button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--text)}
+body.cel #instList .f{min-height:50px;font-size:15px}
+body.cel #instList input[type=checkbox]{width:24px;height:24px}
+body.cel #instList :is(select,input:not([type])){height:42px;font-size:16px!important}
+body.cel .tvfoot2 .mini{padding:10px} body.cel .tvtabs button{padding:10px 14px;font-size:15px}
+body.cel .irow .ibtn{width:44px;height:44px} body.cel .irow.just .on-chart{display:none}
+@media (max-width:700px){
+  body.cel #setDlg:not([hidden]){inset:auto 0 0;height:max(300px,46dvh);background:none}
+  body.cel #setDlg .tvbox{background:var(--panel);border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.cel:has(>#setDlg:not([hidden])) #mid{margin-bottom:calc(max(300px,46dvh) - env(safe-area-inset-bottom,0px))}
+  body.cel:has(>#setDlg:not([hidden]))>:is(.celtools,.celtabs,.splitter,#tester){display:none}
+}
+/* pantallas completas: lista y menú */
+body.cel #watch,body.cel .celpag:not([hidden]){position:fixed;inset:0 0 var(--pie);z-index:19;width:auto;border:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+body.cel #watch[hidden]{display:none}
+body.cel .whead,.celcab{flex:none;display:flex;align-items:center;gap:4px;padding:10px 8px 10px 16px;border:0}
+body.cel .whead b,.celcab b{flex:1;font-size:22px;font-weight:700}
+body.cel .whead .x{font-size:26px;width:44px;height:44px;color:var(--text)}
+body.cel #wClose,body.cel .wcols{display:none}
+.celaj.lapiz{padding:0}
+body.cel .celaj.lapiz{display:flex;align-items:center;justify-content:center}
+body.cel .celaj.lapiz[aria-pressed="true"]{color:var(--blue)}
+.wcel{display:flex;align-items:center;gap:12px;padding:0 16px;height:64px;cursor:pointer;font-variant-numeric:tabular-nums}
+.wcel:active,.wcel.on{background:var(--panel)}
+.wcel>i{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px var(--font);color:#fff}
+.wcel>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.wcel>div+div{flex:none;text-align:right}
+.wcel b{font-size:16px;font-weight:600} .wcel span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcel span.pos{color:var(--up)} .wcel span.neg{color:var(--down)}
+.wcel>button{display:none;width:40px;height:44px;margin-right:-12px;background:none;border:0;color:var(--down);font-size:24px}
+#watch.editar .wcel>button{display:block}
+.celpag .cuerpo{flex:1;overflow:auto;padding:0 0 16px}
+.celusu{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:4px 16px 12px;padding:14px;background:var(--panel);border:0;border-radius:12px;text-align:left}
+.celusu>i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font:600 18px var(--font)}
+.celusu>div{flex:1;min-width:0} .celusu b{display:block;font-size:16px} .celusu span{color:var(--muted);font-size:13px}
+.celfila{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:6px 16px;background:none;border:0;text-align:left;font-size:16px}
+.celfila:active{background:var(--panel)}
+.celfila svg{flex:none;width:24px;height:24px;color:var(--muted)}
+.celfila span{flex:1} .celfila em{font-style:normal;color:var(--muted);font-size:13px}
+.celpag hr{border:0;border-top:1px solid var(--line);margin:8px 16px}
+/* hojas que suben */
+body.cel .hojafondo:not([hidden]){display:block;position:fixed;inset:0;z-index:23;background:rgba(0,0,0,.5)}
+body.cel .hoja:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:24;max-height:82%;overflow:auto;background:var(--panel);border-radius:16px 16px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:sube .18s ease}
+.hoja::before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;border-radius:2px;background:#5a5a5a}
+@keyframes sube{from{transform:translateY(40%);opacity:.4}}
+@media (prefers-reduced-motion:reduce){body.cel .hoja:not([hidden]){animation:none}}
+.hoja h2{font-size:18px;margin:4px 0 12px}
+.hoja h3{font-size:13px;font-weight:400;color:var(--muted);margin:16px 0 8px}
+.celgrilla{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.celgrilla button{min-width:0;height:44px;background:var(--panel2);border:0;border-radius:8px;font-size:15px;padding:0 2px}
+.celgrilla button[aria-pressed="true"]{background:var(--text);color:#0f0f0f;font-weight:600}
+.celgrilla.gr button{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.celgrilla.gr svg{width:24px;height:24px}
+/* lo que ya existía, a pantalla completa y con la forma de las hojas */
+body.cel .drawer{width:100%;box-shadow:none;background:var(--bg)}
+body.cel .dhead{border:0;padding:12px 8px 8px 16px} body.cel .dhead h2{font-size:22px} body.cel .dhead .x,body.cel .tvhead .x{font-size:26px;width:44px;height:44px}
+body.cel .tvbox,body.cel .pbox{background:var(--bg)} body.cel #drawDlg .tvbox{background:var(--panel)}
+body.cel .tvhead{padding:8px 8px 8px 16px;border:0} body.cel .tvhead b{font-size:20px}
+body.cel .tvsearch{margin:0 16px 8px;padding:10px 12px;border:0;border-radius:10px;background:var(--panel)}
+body.cel .phead{margin:10px 8px 4px 16px;padding:4px 0 4px 12px;border:0;border-radius:10px;background:var(--panel)} body.cel .phead .x{font-size:24px;width:44px;height:40px}
+body.cel .ptabs{border:0;padding:8px 16px} body.cel .ptabs button{border:0;background:var(--panel);padding:7px 14px;border-radius:16px;font-size:13px}
+body.cel .ptabs button[aria-pressed="true"],body.cel .tvnav button[aria-pressed="true"]{background:var(--text);color:#0f0f0f}
+body.cel .tvnav{border:0} body.cel .tvnav button{border:0;background:var(--panel)}
+body.cel .prow{min-height:56px;border:0;padding:6px 16px} body.cel .prow.on{background:none} body.cel .pmain b,body.cel .irow .nm b{font-size:16px}
+body.cel .addlist button,body.cel .txt,body.cel .f input[type=number],body.cel .f select{background:var(--panel)}
+body.cel #tester :is(.f input[type=number],.f select,.card,.scard,.autohead){background:var(--bg)}
+body.cel :is(.stale,.inst#instBox){bottom:calc(var(--pie) + 10px)}
+body.cel .ctx-ic svg{display:block;width:22px;height:22px}
+/* celular acostado: las pestañas van al costado y el gráfico usa todo el alto */
+@media (min-width:701px){
+  body.cel{padding-left:56px;--pie:0px}
+  body.cel .celtabs{position:fixed;left:env(safe-area-inset-left,0px);top:0;bottom:0;width:56px;height:auto;flex-direction:column;border:0;border-right:1px solid var(--line)}
+  .celtabs button{font-size:9px;gap:1px}
+  .celbar,.celbar button{height:38px}
+  body.cel #watch,body.cel .celpag:not([hidden]){left:56px}
+  body.cel #mid:has(~#tester:not(.collapsed)){display:none}
+  body.cel #tester{flex:1;height:auto!important}
+  body.cel>.splitter{display:none}
+}
 /* ---- vista de PC (≥701px): disposición, colores y medidas de una plataforma de gráficos de escritorio ---- */
 .pc{display:none!important}
 @media (min-width:701px) and (min-height:501px), (min-width:701px) and (pointer:fine){
@@ -663,7 +807,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 </div>
 </div>
 <aside id="watch" aria-label="Lista de seguimiento" hidden>
-  <div class="whead"><b>Lista de seguimiento</b><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
+  <div class="whead"><b>Lista de seguimiento</b><button class="x celaj lapiz" id="wEdit" title="Editar la lista" aria-label="Editar la lista" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
   <div class="wcols"><span>Símbolo</span><span>Último</span><span>Var. 24 h</span><span></span></div>
   <div id="wlist"></div>
   <div id="wdet" class="pc" hidden></div>
@@ -676,6 +820,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 <div id="rail" class="pc" role="toolbar" aria-label="Paneles"><span class="grow"></span></div>
 </div>
 
+<div class="celtools" id="celTools"><div class="celbar" id="celBar" role="toolbar" aria-label="Controles del gráfico"></div></div>
 <div class="splitter" id="testerSplit" role="separator" aria-orientation="horizontal" aria-label="Cambiar el alto del panel inferior" title="Arrastrá para cambiar el tamaño · doble clic para contraer"></div>
 <section id="tester" aria-label="Probador de estrategias">
   <div class="thead" role="tablist">
@@ -687,6 +832,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <button class="tab" role="tab" data-tab="opt" aria-selected="false">Optimizar</button>
     <button class="tab" role="tab" data-tab="auto" aria-selected="false">Automático <span class="autodot" id="autoDot" hidden></span></button>
     <span class="sum" id="sumLine"></span>
+    <button class="mini celaj" id="celAjustes">Ajustes</button>
     <button class="x" id="toggleTester" aria-label="Contraer o expandir probador" aria-expanded="true">▾</button>
   </div>
   <div class="tbody">
@@ -719,6 +865,10 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     </div>
   </div>
 </section>
+<nav class="celtabs" id="celTabs" aria-label="Secciones"></nav>
+<section class="celpag" id="celMenu" aria-label="Menú" hidden></section>
+<div class="hojafondo" id="hojaFondo" hidden></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" hidden></div>
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="tvdlg" id="indDlg" hidden>
@@ -1833,6 +1983,10 @@ LabSync.ready.then(() => {
 const LW = window.LightweightCharts;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// vista de celular: parado por el ancho, acostado por el alto
+const mqCel = matchMedia('(max-width:700px), (max-height:500px) and (pointer:coarse)');
+const esCel = () => mqCel.matches;
+document.body.classList.toggle('cel', esCel());
 const store = {
   get(k, d) { try { const v = localStorage.getItem('lab:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) {
@@ -2417,7 +2571,7 @@ const save = () => { ['symbol', 'tf', 'barsN', 'inds', 'strat', 'cfg', 'mode', '
 /* ---------- Gráficos ---------- */
 const chartOpts = (showTime, logo = false) => ({
   autoSize: true,
-  layout: { background: { type: 'solid', color: '#131722' }, textColor: '#b2b5be', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 11, attributionLogo: logo },
+  layout: { background: { type: 'solid', color: esCel() ? '#0f0f0f' : '#131722' }, textColor: '#b2b5be', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 11, attributionLogo: logo },
   grid: { vertLines: { color: '#1c202b' }, horzLines: { color: '#1c202b' } },
   crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#758696', labelBackgroundColor: '#363a45' }, horzLine: { color: '#758696', labelBackgroundColor: '#363a45' } },
   rightPriceScale: { borderColor: '#2a2e39', minimumWidth: 72 },
@@ -2854,7 +3008,8 @@ document.addEventListener('click', (e) => {
   if (edit) { openSettings(edit.dataset.edit); return; }
   const hd = e.target.closest('[data-lhide]'); if (hd) { const inst = S.inds.find(i => i.id === hd.dataset.lhide); if (inst) { inst.hidden = true; save(); buildIndicators(); } return; }
   // celular: tocar el nombre del indicador en la leyenda muestra sus botones (como TradingView)
-  const lr = e.target.closest('.legend .ind'); if (lr) { const on = lr.classList.contains('tap'); $$('.legend .ind.tap').forEach(x => x.classList.remove('tap')); if (!on) lr.classList.add('tap'); }
+  const lr = e.target.closest('.legend .ind'); if (lr && esCel()) { const k = lr.querySelector('[data-edit],[data-unhide]'), inst = k && S.inds.find(i => i.id === (k.dataset.edit || k.dataset.unhide)); if (inst) Ctx.indMenu(inst, 0, 0); return; }
+  if (lr) { const on = lr.classList.contains('tap'); $$('.legend .ind.tap').forEach(x => x.classList.remove('tap')); if (!on) lr.classList.add('tap'); }
 });
 
 /* ---------- Datos ---------- */
@@ -3436,6 +3591,7 @@ const IndDlg = (() => {
 let setTarget = null, setSnap = null, setTab = 'in';
 function openSettings(id) {
   const inst = S.inds.find(i => i.id === id); if (!inst) return;
+  if (esCel()) IndDlg.close();   // para ver el gráfico mientras se cambia
   setTarget = id; setSnap = JSON.stringify({ p: inst.p, color: inst.color, hidden: !!inst.hidden }); setTab = 'in';
   const def = IND[inst.type], ud = inst.type === 'user' && IndLib.find(x => x.id === inst.def);
   $('#setTitle').textContent = ud ? ud.name : def.label;
@@ -5072,7 +5228,7 @@ const Draw = (() => {
   let undo = [], redo = [];
   const snap = (s) => { undo.push(s || JSON.stringify(list)); if (undo.length > 50) undo.shift(); redo = []; };
   const COLORS = ['#2962ff', '#f23645', '#089981', '#f7a600', '#e040fb', '#ffffff'];
-  let visible = store.get('drawVisible', true), barOpen = store.get('drawBar', innerWidth > 700);
+  let visible = store.get('drawVisible', true), barOpen = store.get('drawBar', !esCel());
   const key = () => 'draw:' + S.symbol;
   const persist = () => store.set(key(), list);
   const uid = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -6037,18 +6193,18 @@ const Ctx = (() => {
     macd: (p) => ['macd', { f: p.f, s: p.s, sig: p.sig }], stoch: (p) => ['stk', { k: p.k, ks: p.ks, d: p.d }], adx: (p) => ['adx', { len: p.len, sm: p.smooth }],
     bb: (p) => ['bbu', { len: p.len, mult: p.mult }], st: (p) => ['st', { factor: p.factor, len: p.len }], vwap: () => ['vwap', {}], vol: () => ['vol', {}] };
   function indMenu(inst, x, y) {
-    const def = IND[inst.type], it = [];
-    it.push({ icon: '⚙', label: 'Configuración', run: () => openSettings(inst.id) });
-    if (inst.type === 'user') it.push({ icon: '{ }', label: 'Editar el código', run: () => Editor.openDoc('ind', inst.def) });
+    const def = IND[inst.type], it = [], ic = (emoji, k) => esCel() ? Cel.IC[k] : emoji;
+    it.push({ icon: ic('⚙', 'ajustes'), label: 'Configuración', run: () => openSettings(inst.id) });
+    if (inst.type === 'user') it.push({ icon: ic('{ }', 'codigo'), label: 'Editar el código', run: () => Editor.openDoc('ind', inst.def) });
     if (inst.type === 'btf') {
-      it.push({ icon: '🔔', label: 'Alerta en cada Buy', run: () => Alerts.openForm({ src: 'sig:btfBuy', trig: 'close' }) });
-      it.push({ icon: '🔔', label: 'Alerta en cada Sell', run: () => Alerts.openForm({ src: 'sig:btfSell', trig: 'close' }) });
+      it.push({ icon: ic('🔔', 'alerta'), label: 'Alerta en cada Buy', run: () => Alerts.openForm({ src: 'sig:btfBuy', trig: 'close' }) });
+      it.push({ icon: ic('🔔', 'alerta'), label: 'Alerta en cada Sell', run: () => Alerts.openForm({ src: 'sig:btfSell', trig: 'close' }) });
     } else if (SERMAP[inst.type] || Alerts.srcOf(inst.type)) {
       const [src, sp] = SERMAP[inst.type] ? SERMAP[inst.type](inst.p) : [Alerts.srcOf(inst.type), { ...inst.p }];
-      it.push({ icon: '🔔', label: `Crear alerta sobre ${def.short}`, run: () => Alerts.openForm({ src, sp, op: inst.type === 'rsi' ? 'gt' : 'crossUp', rtype: 'value', rv: inst.type === 'rsi' ? 70 : def.levels ? def.levels[0] : def.reg && !def.overlay ? 0 : +(D.c[D.c.length - 1]).toFixed(PDP) }) });
+      it.push({ icon: ic('🔔', 'alerta'), label: `Crear alerta sobre ${def.short}`, run: () => Alerts.openForm({ src, sp, op: inst.type === 'rsi' ? 'gt' : 'crossUp', rtype: 'value', rv: inst.type === 'rsi' ? 70 : def.levels ? def.levels[0] : def.reg && !def.overlay ? 0 : +(D.c[D.c.length - 1]).toFixed(PDP) }) });
     }
-    it.push({ icon: '🙈', label: 'Ocultar', run: () => { inst.hidden = true; save(); buildIndicators(); } });
-    it.push({ sep: true }, { icon: '🗑', label: 'Quitar del gráfico', danger: true, run: () => { S.inds = S.inds.filter(i => i !== inst); save(); buildIndicators(); } });
+    it.push({ icon: inst.hidden ? ic('👁', 'ojo') : ic('🙈', 'noojo'), label: inst.hidden ? 'Mostrar' : 'Ocultar', run: () => { inst.hidden = !inst.hidden; save(); buildIndicators(); } });
+    it.push({ sep: true }, { icon: ic('🗑', 'borrar'), label: 'Quitar del gráfico', danger: true, run: () => { S.inds = S.inds.filter(i => i !== inst); save(); buildIndicators(); } });
     show(x, y, def.label, it);
   }
   // ¿dónde se presionó?
@@ -6077,7 +6233,7 @@ const Ctx = (() => {
   window.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
   charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
-  return { hide, show };
+  return { indMenu, hide, show };
 })();
 
 
@@ -6521,13 +6677,177 @@ return {
   return { openDoc, create, openList, follow };
 })();
 
+/* ---------- Vista de celular: pestañas abajo, barra del gráfico, menú y hojas que suben ----------
+   No repite funciones: cada botón usa el de siempre, que en el celular está oculto en la barra de arriba. */
+const Cel = (() => {
+  const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC = {
+    lista: I('<path d="M4 6h16M4 12h16M4 18h10"/>'), grafico: I('<path d="M7 4v3M7 15v4M17 3v4M17 14v5"/><rect x="4.500" y="7" width="5" height="8" rx="1"/><rect x="14.500" y="7" width="5" height="7" rx="1"/>'),
+    estrategia: I('<path d="M4 20V11M10 20V5M16 20v-7M21 20V8"/>'), operar: I('<path d="M7 20V5M3.500 8.500L7 5l3.500 3.500M17 4v15M13.500 15.500L17 19l3.500-3.500"/>'), menu: I('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    ind: I('<path d="M4 18c3-9 5-12 8-8s5 2 8-6"/>'), lapiz: I('<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/>'), alerta: I('<path d="M7 16v-5a5 5 0 0110 0v5l1.500 2h-13L7 16zM10.500 20.500a1.500 1.500 0 003 0"/>'),
+    mas: I('<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/>'), plantilla: I('<rect x="4" y="4" width="6.500" height="6.500" rx="1"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1"/><path d="M16.800 13.500V20M13.500 16.800H20"/>'),
+    regla: I('<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>'), ojo: I('<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.600"/>'),
+    noojo: I('<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><path d="M4 20L20 4"/>'), borrar: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+    zoom: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), codigo: I('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'), ajustes: I('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'),
+    archivo: I('<path d="M12 4v10M8 10l4 4 4-4M4 17v3h16v-3"/>'), auto: I('<path d="M20 12a8 8 0 11-2.500-5.800M20 3v4h-4"/>'), datos: I('<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800V6M4.500 12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800"/>'),
+  };
+  const TABS = [['lista', 'Lista'], ['grafico', 'Gráfico'], ['estrategia', 'Estrategia'], ['operar', 'Operar'], ['menu', 'Menú']];
+  const tester = $('#tester'), menu = $('#celMenu'), hoja = $('#hoja'), fondo = $('#hojaFondo');
+  const tab = () => $('.tab[aria-selected="true"]').dataset.tab;
+  const grupo = () => ['manual', 'auto'].includes(tab()) ? 'operar' : 'estrategia';
+  const donde = () => !menu.hidden ? 'menu' : !$('#watch').hidden ? 'lista' : tester.classList.contains('collapsed') ? 'grafico' : grupo();
+  const ult = { operar: 'manual', estrategia: 'sum' };   // cada pestaña vuelve a donde estaba
+
+  function ir(a) {
+    cerrarHoja(); menu.hidden = a !== 'menu'; if (a === 'menu') pintarMenu();
+    if ((a === 'lista') === $('#watch').hidden) Watch.toggle(a === 'lista');
+    if (a !== 'lista') editar(false);
+    if (a === 'grafico') setTester(false);
+    if (ult[a]) $(`.tab[data-tab="${ult[a]}"]`).click();
+    sync();
+  }
+  function editar(v) { $('#watch').classList.toggle('editar', v); $('#wEdit').setAttribute('aria-pressed', v); }
+
+  /* ---- lista de seguimiento ---- */
+  const TONOS = ['#f7931a', '#627eea', '#089981', '#9c27b0', '#e91e63', '#00838f', '#5d6d7e', '#c62828', '#3949ab'];
+  function fila(s, q) {
+    const base = baseSym(s).replace(/(USDT|USDC|FDUSD)$/, '') || s, tono = TONOS[[...base].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % TONOS.length], up = q && q.chg >= 0;
+    const dec = q ? Math.max(2, (String(q.last).split('.')[1] || '').length) : 2, dif = q ? Math.abs(q.last - q.last / (1 + q.chg / 100)).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: dec }) : '';
+    return `<div class="wcel ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0"><i style="background:${tono}" aria-hidden="true">${esc(base[0])}</i><div><b>${esc(s)}</b><span>${esc(Picker.name(s) || (isFut(s) ? 'Binance Futuros' : 'Binance'))}</span></div>
+      <div><b>${q ? Picker.fmtP(q.last) : '—'}</b><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? `${up ? '+' : '−'}${dif} (${up ? '+' : '−'}${Math.abs(q.chg).toFixed(2)}%)` : ''}</span></div><button data-wrm="${esc(s)}" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`;
+  }
+
+  /* ---- menú ---- */
+  const FILAS = [['alertas', 'alerta', 'Alertas'], ['ind', 'ind', 'Indicadores'], ['tpl', 'plantilla', 'Plantillas de indicadores'], ['edit', 'codigo', 'Editor de indicadores y estrategias'], null,
+    ['ajustes', 'ajustes', 'Ajustes de la estrategia'], ['auto', 'auto', 'Operación automática'], null, ['csv', 'archivo', 'Importar velas (CSV)'], ['datos', 'datos', 'Ajustes, datos e instalación']];
+  function pintarMenu() {
+    const s = LabSync.status(), n = s.on && s.dueno ? (s.dueno === 'admin' ? 'Administrador' : s.dueno) : '';
+    const b = $('#alertBadge');
+    menu.innerHTML = `<div class="celcab"><b>Menú</b></div><div class="cuerpo"><button class="celusu" data-m="datos"><i>${esc((n || '?')[0].toUpperCase())}</i><div><b>${esc(n || (s.on ? 'Tu usuario' : 'Entrar con tu usuario'))}</b><span>${s.fuera ? 'Volvé a entrar para seguir guardando' : s.on ? (s.dueno === 'admin' ? 'Tu cuenta, invitaciones y copia en la nube' : 'Tu cuenta y copia en la nube') : 'Para ver lo mismo en la PC y el celular'}</span></div></button>`
+      + FILAS.map(f => f ? `<button class="celfila" data-m="${f[0]}">${IC[f[1]]}<span>${f[2]}</span>${f[0] === 'alertas' && !b.hidden ? `<span class="badge" style="flex:none">${b.textContent}</span>` : ''}</button>` : '<hr>').join('') + `<hr><p class="hint" style="padding:0 16px">Precios: ${esc($('#statusTxt').textContent)}</p></div>`;
+  }
+  const HACER = {
+    alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
+    edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
+    dibujar: () => { if ($('#drawBar').hidden) $('#toggleDraw').click(); }, regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
+    valores: () => setLegend(!S.legendShow),
+  };
+  menu.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) HACER[b.dataset.m](); });
+
+  /* ---- hojas ---- */
+  function abrirHoja(html) { hoja.innerHTML = html; hoja.hidden = fondo.hidden = false; hoja.scrollTop = 0; }
+  function cerrarHoja() { hoja.hidden = fondo.hidden = true; }
+  const sel = (id, k, ops) => `<div class="celgrilla">${ops.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${$(id).value === v}">${l}</button>`).join('')}</div>`;
+  function hojaTf() {
+    const g = (t, re) => `<h3>${t}</h3><div class="celgrilla">${TFS.filter(x => re.test(x[0])).map(([v, l]) => `<button data-ht="${v}" aria-pressed="${v === S.tf}">${l}</button>`).join('')}</div>`;
+    abrirHoja(`<h2>Temporalidad</h2>${g('Minutos', /m$/)}${g('Horas', /h$/)}${g('Días y semanas', /[dw]$/)}`);
+  }
+  function hojaMas() {
+    const b = (k, ic, l) => `<button data-hm="${k}">${IC[ic]}${l}</button>`;
+    abrirHoja(`<h2>${esc(S.symbol)}</h2><div class="celgrilla gr">${b('ind', 'ind', 'Indicadores')}${b('tpl', 'plantilla', 'Plantillas')}${b('alertas', 'alerta', 'Alertas')}${b('ajustes', 'ajustes', 'Estrategia')}${b('dibujar', 'lapiz', 'Dibujar')}${b('regla', 'regla', 'Medir')}${b('ojo', 'ojo', Draw.visible() ? 'Ocultar dib.' : 'Mostrar dib.')}${b('zoom', 'zoom', 'Ver todo')}</div>
+      <h3>Gráficos en pantalla</h3>${sel('#layout', 'hl', [['l1', '1'], ['l2v', '2']])}<h3>Velas que se descargan</h3>${sel('#barsN', 'hv', [['1000', '1.000'], ['3000', '3.000'], ['5000', '5.000'], ['10000', '10.000']])}
+      <h3>Nombres y valores de indicadores</h3><div class="celgrilla"><button data-hm="valores" aria-pressed="${!!S.legendShow}">${S.legendShow ? 'Visibles' : 'Ocultos'}</button></div>`);
+  }
+  const cambiar = (id, v) => { const x = $(id); if (x.value === v) return; x.value = v; x.dispatchEvent(new Event('change', { bubbles: true })); };
+  hoja.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; cerrarHoja();
+    if (d.ht) $(`#tfs [data-tf="${d.ht}"]`).click();
+    if (d.hl) cambiar('#layout', d.hl);
+    if (d.hv) cambiar('#barsN', d.hv);
+    if (d.hm) HACER[d.hm]();
+  });
+  fondo.onclick = cerrarHoja;
+
+  /* ---- barras ---- */
+  $('#celTabs').innerHTML = TABS.map(([k, l]) => `<button data-ct="${k}">${IC[k]}${l}</button>`).join('');
+  $('#celTabs').onclick = (e) => { const b = e.target.closest('[data-ct]'); if (b) ir(b.dataset.ct); };
+  $('#celBar').innerHTML = `<button class="celsim" data-cb="sim" aria-label="Cambiar de símbolo"><span></span><i></i></button><button data-cb="tf" aria-label="Temporalidad"></button><button data-cb="ind" aria-label="Indicadores">${IC.ind}</button><button data-cb="draw" aria-label="Herramientas de dibujo">${IC.lapiz}</button><button data-cb="alertas" aria-label="Alertas">${IC.alerta}<span class="badge" hidden></span></button><button data-cb="mas" aria-label="Más herramientas">${IC.mas}</button>`;
+  $$('#celBar svg').forEach(x => { x.setAttribute('width', 24); x.setAttribute('height', 24); });
+  const cb = (k) => $(`#celBar [data-cb="${k}"]`);
+  cb('sim').onclick = () => $('#symbol').click(); cb('tf').onclick = hojaTf; cb('ind').onclick = HACER.ind; cb('draw').onclick = () => $('#toggleDraw').click(); cb('alertas').onclick = HACER.alertas; cb('mas').onclick = hojaMas;
+  $('#celAjustes').onclick = HACER.ajustes; $('#wEdit').onclick = () => editar(!$('#watch').classList.contains('editar'));
+  $('#edText').addEventListener('focus', () => document.body.classList.toggle('escribe', esCel()));
+  $('#edText').addEventListener('blur', () => setTimeout(() => document.body.classList.remove('escribe'), 150));   // deja llegar el toque en Guardar antes de mover todo
+
+  /* ---- configuración de un indicador: − y + en los números, y colores a un toque ---- */
+  const COLS = ['#2962ff', '#00bcd4', '#089981', '#4caf50', '#ffeb3b', '#f7a600', '#ff5722', '#f23645', '#e91e63', '#9c27b0', '#7e57c2', '#90caf9', '#a5d6a7', '#ffcc80', '#ffffff', '#787b86'];
+  const lista = $('#instList');
+  function dedos() {
+    if (!esCel()) return;
+    $$('input[type=number]', lista).forEach(x => {
+      if (x.parentElement.className === 'celnum') return;
+      const c = document.createElement('div'); c.className = 'celnum'; x.replaceWith(c);
+      c.innerHTML = '<button type="button" data-paso="-1" aria-label="Menos">−</button><button type="button" data-paso="1" aria-label="Más">+</button>'; c.insertBefore(x, c.lastChild);
+    });
+    const col = $('[data-color]', lista);
+    if (col && !$('.celcol', lista)) col.closest('.f').insertAdjacentHTML('afterend', `<div class="celcol">${COLS.map(c => `<button type="button" data-cc="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c === col.value}"></button>`).join('')}</div>`);
+  }
+  const avisar = (x) => x.dispatchEvent(new Event('input', { bubbles: true }));
+  lista.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.paso) {
+      const x = $('input', b.parentElement), st = parseFloat(x.step) || 1, min = x.min === '' ? -Infinity : +x.min;
+      x.value = +Math.max(min, (parseFloat(x.value) || 0) + st * b.dataset.paso).toFixed(6); avisar(x);
+    }
+    if (b.dataset.cc) { const x = $('[data-color]', lista); x.value = b.dataset.cc; avisar(x); }
+  });
+  lista.addEventListener('input', (e) => { if (e.target.dataset.color) $$('.celcol button', lista).forEach(b => b.setAttribute('aria-pressed', b.dataset.cc === e.target.value)); });
+
+  function sync() {
+    if (!esCel()) return;
+    const d = donde(); $$('#celTabs button').forEach(b => { if (b.dataset.ct === d) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (!tester.classList.contains('collapsed')) ult[grupo()] = tab();
+    tester.dataset.grupo = grupo();
+    cb('sim').firstChild.textContent = S.symbol; cb('sim').lastChild.className = $('#status').className.replace('status', '').trim();
+    cb('tf').textContent = TFS.find(x => x[0] === S.tf)?.[1] || S.tf;
+    cb('draw').setAttribute('aria-pressed', !$('#drawBar').hidden);
+    const b = $('.badge', cb('alertas')), o = $('#alertBadge'); b.hidden = o.hidden; b.textContent = o.textContent;
+    atras();
+  }
+
+  /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
+  const CAPAS = [['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
+    ['#openDlg', () => $('[data-oclose]').click()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja]];
+  const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
+  const algo = () => !!abierta() || donde() !== 'grafico';
+  let marca = false, propio = false;
+  const atras = debounce(() => {
+    if (propio) return;
+    if (esCel() && algo() && !marca) { history.pushState({ cel: 1 }, ''); marca = true; }
+    else if (marca && !algo()) { marca = false; propio = true; history.back(); }
+  }, 80);
+  window.addEventListener('popstate', () => {
+    if (propio) { propio = false; atras(); return; }
+    if (!marca) return;
+    marca = false; const c = abierta(); if (c) c[1](); else ir('grafico');
+    atras();
+  });
+
+  function iniciar() {
+    const o = new MutationObserver(sync), at = (el, ...f) => o.observe(el, { attributes: true, attributeFilter: f });
+    at(tester, 'class'); $$('.tab').forEach(t => at(t, 'aria-selected')); at($('#drawBar'), 'hidden'); at($('#watch'), 'hidden'); at(menu, 'hidden');
+    o.observe($('#status'), { attributes: true, childList: true, subtree: true }); o.observe($('#tfs'), { attributes: true, subtree: true }); o.observe($('#alertBadge'), { attributes: true, childList: true });
+    new MutationObserver(dedos).observe(lista, { childList: true });
+    CAPAS.forEach(([s]) => { const x = $(s); if (x) at(x, 'hidden'); }); $$('.drawer').forEach(x => at(x, 'class'));
+    main.subscribeCrosshairMove(p => document.body.classList.toggle('cruz', p.time !== undefined));
+    const color = () => $('meta[name=theme-color]').setAttribute('content', esCel() ? '#0f0f0f' : '#131722'); color();
+    mqCel.addEventListener('change', () => {
+      const c = esCel(); document.body.classList.toggle('cel', c); color(); cerrarHoja(); menu.hidden = true;
+      [main, ...panes.map(p => p.chart)].forEach(x => x.applyOptions({ layout: { background: chartOpts(true).layout.background } }));
+      Watch.toggle(!c && store.get('watchOpen', innerWidth >= 1100)); sync();
+    });
+    sync();
+  }
+  return { fila, ir, iniciar, IC };
+})();
+
 /* ---------- Lista de seguimiento, a la derecha del gráfico ---------- */
 const Watch = (() => {
-  const box = $('#watch'), px = {}; let open = store.get('watchOpen', innerWidth >= 1100), timer = null;
+  const box = $('#watch'), px = {}; let open = !esCel() && store.get('watchOpen', innerWidth >= 1100), timer = null;
   function render() {
     box.hidden = !open; $('#toggleWatch').setAttribute('aria-pressed', open); if (!open) return;
     detail(); const L = Picker.favs();
-    $('#wlist').innerHTML = L.map(s => { const q = px[s], up = q && q.chg >= 0; return `<div class="wrow ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0" title="${esc(Picker.name(s) || s)}"><b>${esc(s)}</b><span>${q ? Picker.fmtP(q.last) : '—'}</span><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? (up ? '+' : '') + q.chg.toFixed(2) + '%' : ''}</span><button data-wrm="${esc(s)}" title="Quitar de la lista" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`; }).join('')
+    $('#wlist').innerHTML = L.map(s => { const q = px[s], up = q && q.chg >= 0; if (esCel()) return Cel.fila(s, q); return `<div class="wrow ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0" title="${esc(Picker.name(s) || s)}"><b>${esc(s)}</b><span>${q ? Picker.fmtP(q.last) : '—'}</span><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? (up ? '+' : '') + q.chg.toFixed(2) + '%' : ''}</span><button data-wrm="${esc(s)}" title="Quitar de la lista" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`; }).join('')
       || '<p class="hint" style="padding:12px">La lista está vacía. Tocá + para agregar un símbolo.</p>';
   }
   // detalle del símbolo del gráfico, debajo de la lista (sólo en PC)
@@ -6547,18 +6867,18 @@ const Watch = (() => {
     }
     clearTimeout(timer); timer = setTimeout(tick, 5000);
   }
-  function toggle(v) { open = v; store.set('watchOpen', v); render(); tick(); }
+  function toggle(v) { open = v; if (!esCel()) store.set('watchOpen', v); render(); tick(); }
   $('#toggleWatch').onclick = () => toggle(!open); $('#wClose').onclick = () => toggle(false);
   $('#wAdd').onclick = () => Picker.open((s) => { if (!Picker.favs().includes(s)) Picker.toggleFav(s); tick(); });
   $('#wlist').addEventListener('click', (e) => {
     const rm = e.target.closest('[data-wrm]'); if (rm) { Picker.toggleFav(rm.dataset.wrm); return; }
     const r = e.target.closest('[data-w]'); if (!r) return;
-    if (innerWidth <= 700) toggle(false);
+    if (esCel()) Cel.ir('grafico');
     if (r.dataset.w === S.symbol && S.src === 'binance') return; S.symbol = r.dataset.w; save(); load();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   render(); setTimeout(tick, 600);
-  return { render, tick };
+  return { render, tick, toggle };
 })();
 
 /* ---------- Vista de PC: íconos a la derecha, franja de rangos, reloj y cuenta regresiva ----------
@@ -6623,11 +6943,11 @@ const Watch = (() => {
   setInterval(tick, 500); tick();
 })();
 
-/* ---------- Barra de dibujo: columna en PC, flotante en el celular ---------- */
+/* ---------- Barra de dibujo: columna en PC, tira arriba de la barra del gráfico en el celular ---------- */
 (() => {
-  const mq = matchMedia('(max-width:700px)'), bar = $('#drawBar');
-  const place = () => { if (mq.matches) $('#mainPane').appendChild(bar); else $('#mid').prepend(bar); };
-  mq.addEventListener('change', place); place();
+  const bar = $('#drawBar');
+  const place = () => { if (esCel()) $('#celTools').prepend(bar); else $('#mid').prepend(bar); };
+  mqCel.addEventListener('change', place); place();
   // si no entran todas las herramientas a lo alto, se reparten en más columnas
   const fit = () => { let c = 1; do bar.style.setProperty('--cols', c); while (bar.parentElement.id === 'mid' && bar.scrollHeight > bar.clientHeight + 1 && ++c <= 4); };
   new ResizeObserver(fit).observe($('#mid'));
@@ -6828,7 +7148,7 @@ symIn.addEventListener('focus', () => symIn.select());
   let rs = null;
   const tester = $('#tester'), charts = $('#charts');
   const savedH = store.get('testerH', null);
-  if (savedH && innerWidth >= 700) tester.style.height = savedH + 'px';
+  if (savedH && !esCel()) tester.style.height = savedH + 'px';
   function begin(e, kind, el) {
     e.preventDefault(); e.stopPropagation();
     const y = e.clientY;
@@ -6846,7 +7166,7 @@ symIn.addEventListener('focus', () => symIn.select());
     if (!rs) return;
     const dy = e.clientY - rs.y;
     if (rs.kind === 'tester') {
-      const max = innerHeight - 180, nh = Math.max(0, Math.min(max, rs.h - dy));
+      const max = innerHeight - (esCel() ? 130 : 180), nh = Math.max(0, Math.min(max, rs.h - dy));
       if (nh < 70) { if (!tester.classList.contains('collapsed')) setTester(false); tester.style.height = ''; }
       else { if (tester.classList.contains('collapsed')) setTester(true); tester.style.height = nh + 'px'; rs.last = nh; }
     } else {
@@ -6893,7 +7213,8 @@ symIn.addEventListener('focus', () => symIn.select());
   }, (v) => !$('.drawer.open') && $$('.tvdlg').every(d => d.hidden) && JSON.parse(v || '[]').every(i => i.type !== 'user' || IndLib.some(u => u.id === i.def)));
 })();
 
-if (innerWidth < 700 || (!S.stratOn && !S.inds.length)) setTester(false);   // con el gráfico limpio, el panel de la estrategia arranca cerrado
+if (esCel() || (!S.stratOn && !S.inds.length)) setTester(false);   // con el gráfico limpio, el panel de la estrategia arranca cerrado
+Cel.iniciar();
 renderStratForm();
 setTimeout(() => Picker.loadList(), 1500);
 // ofrecer instalarla: enseguida al crear la cuenta; si no, cuando ya se ve el gráfico y no hay un panel abierto
