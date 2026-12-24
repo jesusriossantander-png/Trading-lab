@@ -10,7 +10,11 @@ export const tablas = (db) => listas || (listas = db.batch([
   'CREATE TABLE IF NOT EXISTS alert_log (n INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, tag TEXT NOT NULL UNIQUE, title TEXT NOT NULL, body TEXT NOT NULL)',
   // t: último intento; ok: última revisión que salió bien
   'CREATE TABLE IF NOT EXISTS watch (g TEXT PRIMARY KEY, t INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, err TEXT)',
-].map(q => db.prepare(q))).catch((e) => { listas = null; throw e; }));
+].map(q => db.prepare(q))).then(async () => {
+  // u: de qué usuario es el dispositivo ('' = el dueño, como los que ya estaban anotados)
+  const hay = () => db.prepare("SELECT 1 FROM pragma_table_info('push_subs') WHERE name = 'u'").first();
+  if (!await hay()) try { await db.prepare("ALTER TABLE push_subs ADD COLUMN u TEXT NOT NULL DEFAULT ''").run(); } catch (e) { if (!await hay()) throw e; }
+}).catch((e) => { listas = null; throw e; }));
 
 export async function claves(db) {
   const leer = () => db.prepare("SELECT v FROM push_cfg WHERE k = 'vapid'").first();
