@@ -687,6 +687,18 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   body.cel #tester{flex:1;height:auto!important}
   body.cel>.splitter{display:none}
 }
+/* ---- comparar activos ---- */
+#cmpDlg{z-index:39}
+#cmpDlg .tvbox{height:auto;max-height:min(640px,calc(100vh - 40px))}
+.cmprow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cmprow.off{opacity:.55}
+.cmprow i{flex:none;width:12px;height:12px;border-radius:50%}
+.cmprow div{flex:1;min-width:0} .cmprow b,.cmprow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cmprow span{color:var(--muted);font-size:12px}
+.cmprow select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 4px}
+.cmpsug{display:flex;flex-wrap:wrap;gap:6px}
+.cmpsug [aria-pressed="true"]{background:var(--blue);color:#fff}
+#rbar .tb[aria-pressed="true"]{color:var(--blue)}
+@media (max-width:700px){#cmpDlg .tvbox{height:100%;max-height:none}.cmprow{padding:12px 0}.cmpsug .mini{padding:10px 12px}}
 /* ---- vista de PC (≥701px): disposición, colores y medidas de una plataforma de gráficos de escritorio ---- */
 .pc{display:none!important}
 @media (min-width:701px) and (min-height:501px), (min-width:701px) and (pointer:fine){
@@ -761,7 +773,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   .btn{border-radius:8px}
 }
 @media (min-width:701px) and (max-width:1240px){.top .tb:not(#openTrade) .lbl{display:none}.top .sep{margin:0 2px}.top .tb{padding:0 6px}#statusTxt{display:none}#watch{width:250px}}
-@media (min-width:701px) and (max-width:900px){#rbar .opc{display:none}.top #layout{width:22px}.sym input{width:74px}#hUndo,#hRedo{display:none!important}.top .sep{display:none}}
+@media (min-width:701px) and (max-width:900px){#rbar .opc{display:none}.top #layout{width:22px}.sym input{width:64px}.top .tb,.top .tb.tf{padding:0 4px}#hUndo,#hRedo{display:none!important}.top .sep{display:none}}
 @media (min-width:701px) and (max-height:640px){#wdet{display:none!important}}
 </style>
 </head>
@@ -773,6 +785,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="color:var(--muted)"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
     <datalist id="symbols"></datalist>
   </div>
+  <button class="tb" id="openCmp" title="Comparar con otro activo" aria-label="Comparar con otro activo"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="6.500"/><path d="M9 6v6M6 9h6"/></svg></button>
   <span class="sep"></span>
   <div id="tfs" style="display:flex" role="group" aria-label="Temporalidad"></div>
   <span class="sep"></span>
@@ -826,7 +839,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <div id="rbar" class="pc" role="toolbar" aria-label="Rango de fechas">
   <span class="sep"></span><div id="ranges" style="display:flex"></div><span class="sep"></span>
   <button class="tb gd" id="goDate" title="Ir a una fecha" aria-label="Ir a una fecha"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.500" y="3.500" width="13" height="12" rx="1.500"/><path d="M2.500 7.500h13M6 2v3M12 2v3M6 11.500h6m-2-2l2 2-2 2"/></svg><input type="date" id="goDateIn" tabindex="-1" aria-hidden="true"></button>
-  <span class="grow"></span><span id="rClock"></span>
+  <span class="grow"></span><span id="rClock"></span><button class="tb" data-smode="2" title="Escala en porcentaje" aria-pressed="false">%</button><button class="tb" data-smode="1" title="Escala logarítmica" aria-pressed="false">log</button>
 </div>
 <div id="rail" class="pc" role="toolbar" aria-label="Paneles"><span class="grow"></span></div>
 </div>
@@ -888,6 +901,12 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <div class="tvsearch"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5"/></svg><input id="indQ" placeholder="Buscar" autocomplete="off" spellcheck="false" aria-label="Buscar indicador"></div>
     <div class="tvbody"><nav class="tvnav" id="indNav" aria-label="Categorías"></nav><div class="tvlist" id="indListBox"></div></div>
     <div class="tvfoot"><label class="toggle" style="padding:0"><input type="checkbox" id="legendShow"> Mostrar nombres y valores en el gráfico</label></div>
+  </div>
+</div>
+<div class="tvdlg" id="cmpDlg" hidden>
+  <div class="tvbox small" role="dialog" aria-label="Comparar activos">
+    <div class="tvhead"><b>Comparar</b><button class="x" data-cclose aria-label="Cerrar">×</button></div>
+    <div class="tvsbody" id="cmpBody"></div>
   </div>
 </div>
 <div class="tvdlg" id="setDlg" hidden>
@@ -1826,7 +1845,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -2311,6 +2330,10 @@ const Ext = (() => {
   osc('uo', 'Oscilador definitivo', 'UO', 'Ultimate Oscillator', 'Presión compradora en tres plazos.', { a: ['Rápida', 7], b: ['Media', 14], c: ['Lenta', 28] }, (d, p) => TA.uo(...cols(d), p.a, p.b, p.c), [70, 50, 30]);
   osc('wpr', 'Rango porcentual de Williams', '%R', 'Williams %R Percent Range', 'Cierre respecto del máximo reciente.', { len: ['Longitud', 14] }, (d, p) => TA.wpr(...cols(d), p.len), [-20, -50, -80], { band: [-100, 0] });
   reg('cc', 'Coeficiente de correlación', 'CC', 'Correlation Coefficient', 'Qué tan parecido se mueve a otro par.', { sym: ['Comparar con', 'BTCUSDT', { sym: true }], len: ['Longitud', 20] }, pane((d, p, c) => { const o = p.sym === S.symbol ? d.c : Ext.series('close', p.sym, d); return [L('CC', TA.corr(d.c, o, p.len), c, 1, { dp: 2 })]; }, [1, 0, -1], { band: [-1, 1], ext: true, note: (p) => p.sym === S.symbol ? '' : Ext.note(['close'], p.sym, D.t.length) }));
+
+  // activos superpuestos: se agregan desde Comparar, no desde la lista de indicadores
+  reg('cmp', 'Comparar activo', 'Comparar', 'Compare', 'Superpone el precio de otro activo.', { sym: ['Activo', 'ETHUSDT', { sym: true }], scale: ['Escala', 'Porcentaje', { opts: ['Porcentaje', 'Escala propia', 'Panel aparte'] }] },
+    over((d, p, c) => { const v = p.sym === S.symbol ? d.c : Ext.series('close', p.sym, d), z = v.findLast(isNum); return [L(p.sym, v, c, 2, { pl: true, dp: isNum(z) ? priceFormat(z).precision : 2 })]; }, { ext: true, noOff: true, note: (p) => p.sym === S.symbol ? '' : Ext.note(['close'], p.sym, D.t.length) }));
 
   /* ===== Volatilidad ===== */
   grp = 'Volatilidad';
@@ -2800,6 +2823,16 @@ const SCROLL_ON = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: tru
 const SCALE_ON = { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } };
 const main = LW.createChart($('#mainChart'), chartOpts(true, true));
 const candle = main.addCandlestickSeries({ upColor: '#089981', downColor: '#f23645', borderVisible: false, wickUpColor: '#089981', wickDownColor: '#f23645' });
+/* En porcentaje, la librería mide cada línea desde su propio primer valor visible y los indicadores se despegarían de las velas.
+   Todo lo que comparte la escala del precio usa la base de las velas; sólo los activos comparados (opción cmp) usan la suya.
+   Ct es el nombre interno de "primer valor visible" en la versión fijada de la librería; si cambiara, queda el comportamiento original. */
+{
+  const inner = (s) => Object.values(s).find(v => v && typeof v.Ct === 'function' && typeof v.ha === 'function'), base = inner(candle);
+  for (const k of ['addLineSeries', 'addAreaSeries', 'addHistogramSeries']) {
+    const make = main[k].bind(main);
+    main[k] = ({ cmp, ...o } = {}) => { const s = make(o), x = base && !cmp && !o.priceScaleId && inner(s); if (x) x.Ct = () => base.Ct(); return s; };
+  }
+}
 let overlaySeries = [];   // {inst, out, series}
 let volItems = [];        // {inst, out, series}
 let panes = [];           // {inst, chart, el, legend, items:[{out, series}]}
@@ -2936,6 +2969,7 @@ function clearIndicators() {
   panes.forEach(p => { p.chart.remove(); p.el.remove(); }); panes = [];
 }
 
+const isOver = (inst) => !!IND[inst.type].overlay && !(inst.type === 'cmp' && inst.p.scale === 'Panel aparte');
 function buildIndicators() {
   clearIndicators();
   if (!D) return;
@@ -2966,11 +3000,13 @@ function buildOne(inst, def) {
       if (x.table) userTables.push({ name: def.label, rows: x.table });
       (x.levels || []).forEach(l => userLines.push(candle.createPriceLine({ price: l.price, color: l.color, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: l.title })));
     }
-    if (def.overlay) {
+    if (isOver(inst)) {
+      const own = inst.type === 'cmp' ? { title: inst.p.sym, ...((inst.p.scale || 'Porcentaje') === 'Porcentaje' ? { cmp: true } : { priceScaleId: 'cmp-' + inst.id }) } : null;
       for (const out of outs) {
-        const s = addOut(main, out, inst, out.pl || TA.isNum(inst.st?.dp) ? { priceFormat: valFormat(out) } : {});
+        const s = addOut(main, out, inst, { ...(out.pl || TA.isNum(inst.st?.dp) ? { priceFormat: valFormat(out) } : {}), ...own });
         s.setData(lineData(out, D.T));
         overlaySeries.push({ inst, out, series: s });
+        if (own?.priceScaleId) main.priceScale(own.priceScaleId).applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
       }
     } else {
       const el = document.createElement('div'); el.className = 'pane';
@@ -2995,6 +3031,7 @@ function buildOne(inst, def) {
 }
 function afterBuild() {
   // sólo el último panel muestra el eje de tiempo
+  Compare.scale();
   main.applyOptions({ timeScale: { visible: panes.length === 0 } });
   panes.forEach((p, k) => p.chart.applyOptions({ timeScale: { visible: k === panes.length - 1 } }));
   $('#mid').style.setProperty('--nPanes', panes.length);
@@ -3188,22 +3225,22 @@ function renderLegends(idx) {
   overlaySeries.forEach(o => { if (!byInst.has(o.inst.id)) byInst.set(o.inst.id, { inst: o.inst, outs: [] }); byInst.get(o.inst.id).outs.push(o.out); });
   for (const inst of S.inds) {
     const def = IND[inst.type]; if (!def) continue;
-    if (inst.hidden) { h += `<div class="row ind" style="opacity:.55"><span>${esc(def.short)} (oculto)</span><button class="act" data-unhide="${inst.id}" style="pointer-events:auto" title="Mostrar" aria-label="Mostrar">👁</button></div>`; continue; }
+    if (inst.hidden) { h += `<div class="row ind" style="opacity:.55"><span>${esc(inst.type === 'cmp' ? inst.p.sym : def.short)} (oculto)</span><button class="act" data-unhide="${inst.id}" style="pointer-events:auto" title="Mostrar" aria-label="Mostrar">👁</button></div>`; continue; }
     if (!showsIn(inst, S.tf)) { h += `<div class="row ind" style="opacity:.55"><span>${esc(inst.type === 'user' ? (IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio' : def.short)} (no se ve en ${esc(TFS.find(t => t[0] === S.tf)?.[1] || S.tf)})</span>${indRowActions(inst)}</div>`; continue; }
-    if (!def.overlay) continue;
+    if (!isOver(inst)) continue;
     const st = inst.st || {}; let vals = '';
     if (def.volume) vals = volItems.filter(o => o.inst === inst && !o.out.noLegend).map(o => `<span class="val" ${o.out.hist ? '' : `style="color:${o.out.color}"`}>${TA.isNum(o.out.data[i]) ? fvol(o.out.data[i]) : '—'}</span>`).join(' ');
-    else { const g = byInst.get(inst.id); if (!g && !def.reg) continue; vals = (g ? g.outs : []).filter(o => !o.noLegend && !(o.gaps && o.data[i] === null)).map(o => `<span class="val" style="color:${o.colorAt && o.colorAt(i) || o.color}">${o.vol ? outVal(o, i) : fp(o.data[i], TA.isNum(st.dp) ? st.dp : PDP)}</span>`).join(' '); }
+    else { const g = byInst.get(inst.id); if (!g && !def.reg) continue; vals = (g ? g.outs : []).filter(o => !o.noLegend && !(o.gaps && o.data[i] === null)).map(o => `<span class="val" style="color:${o.colorAt && o.colorAt(i) || o.color}">${o.vol ? outVal(o, i) : fp(o.data[i], TA.isNum(st.dp) ? st.dp : inst.type === 'cmp' ? o.dp : PDP)}</span>`).join(' '); }
     if (st.sv === false) vals = ''; vals += indNote(inst, def);
-    const params = def.custom || inst.type === 'user' || st.si === false ? '' : esc(instText(inst));
-    const nm = inst.type === 'user' ? ((IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio') + (inst.err ? ' ⚠' : '') : def.short;
+    const params = def.custom || inst.type === 'user' || inst.type === 'cmp' || st.si === false ? '' : esc(instText(inst));
+    const nm = inst.type === 'user' ? ((IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio') + (inst.err ? ' ⚠' : '') : inst.type === 'cmp' ? inst.p.sym : def.short;
     h += `<div class="row ind"><span>${esc(nm)} ${params}</span> ${vals}${indRowActions(inst)}</div>`;
   }
   if (S.plots.length) h += `<div class="row"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}</div>`;
   $('#mainLegend').innerHTML = h;
   for (const p of panes) {
     const def = IND[p.inst.type], st = p.inst.st || {};
-    p.legend.innerHTML = `<div class="row ind"><span>${esc(p.label || def.short + (st.si === false ? '' : ' ' + instText(p.inst)))}</span> ${p.items.filter(x => !x.out.noLegend && st.sv !== false).map(x => `<span class="val" style="color:${x.out.colorAt && x.out.colorAt(i) || x.out.color}">${outVal(x.out, i)}</span>`).join(' ')}${indNote(p.inst, def)}${indRowActions(p.inst)}</div>`;
+    p.legend.innerHTML = `<div class="row ind"><span>${esc(p.label || p.inst.type === 'cmp' && p.inst.p.sym || def.short + (st.si === false ? '' : ' ' + instText(p.inst)))}</span> ${p.items.filter(x => !x.out.noLegend && st.sv !== false).map(x => `<span class="val" style="color:${x.out.colorAt && x.out.colorAt(i) || x.out.color}">${outVal(x.out, i)}</span>`).join(' ')}${indNote(p.inst, def)}${indRowActions(p.inst)}</div>`;
   }
 }
 function setLegend(v) { S.legendShow = v; store.set('legendShow', v); const c = $('#legendShow'); if (c) c.checked = v; renderLegends(null); }
@@ -3732,7 +3769,7 @@ const indDef = (key) => JSON.parse(JSON.stringify(store.get('indDef', {})[key] |
 const IndDlg = (() => {
   let cat = store.get('indCat', 'built'), q = '', favs = store.get('indFavs', []), just = null;
   const items = () => [
-    ...Object.entries(IND).filter(([k]) => k !== 'user').map(([k, d]) => ({ key: 'b:' + k, name: d.label + (d.short && !d.label.includes(d.short) ? ` (${d.short})` : ''), desc: (INDINFO[k] || [])[1] || '', grp: (INDINFO[k] || ['Otros'])[0], where: d.overlay ? 'sobre el precio' : 'panel propio', type: k, en: d.en || '' })),
+    ...Object.entries(IND).filter(([k]) => k !== 'user' && k !== 'cmp').map(([k, d]) => ({ key: 'b:' + k, name: d.label + (d.short && !d.label.includes(d.short) ? ` (${d.short})` : ''), desc: (INDINFO[k] || [])[1] || '', grp: (INDINFO[k] || ['Otros'])[0], where: d.overlay ? 'sobre el precio' : 'panel propio', type: k, en: d.en || '' })),
     ...IndLib.map(u => ({ key: 'u:' + u.id, name: u.name, desc: 'Indicador propio', grp: 'Mis indicadores', where: 'propio', def: u.id })),
   ];
   const onChart = (it) => S.inds.filter(i => it.def ? i.def === it.def : i.type === it.type).length;
@@ -5462,7 +5499,7 @@ const Multi = (() => {
     const add = (data, color, w = 1.5, gaps, ls) => { const s = c.chart.addLineSeries({ color, lineWidth: w, lineStyle: LSTY[ls] || 0, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
       s.setData(lineData({ data, gaps }, T)); c.lines.push(s); };
     for (const inst of S.inds) {
-      const def = IND[inst.type]; if (!def || !def.overlay || def.volume || inst.type === 'user' || !showsIn(inst, c.slot.tf)) continue;
+      const def = IND[inst.type]; if (!def || !def.overlay || def.volume || inst.type === 'user' || inst.type === 'cmp' || !showsIn(inst, c.slot.tf)) continue;
       if (def.custom) {
         const q = inst.p, r = computeBTF(d, { pvtLen: q.pvtLen, useMA: q.useMA, maType: q.maEma ? 'EMA' : 'SMA', maLen: q.maLen, confirmClose: !!q.confirmClose, aboveMA: !!q.aboveMA, ema1: q.ema1, ema2: q.ema2, ema3: q.ema3 });
         const em = (on, data, key, color) => { const o = styleOuts(inst, [{ key, data, color }])[0]; if (on && o.on) add(data, o.color, o.width, false, o.ls); };
@@ -6518,7 +6555,10 @@ const Ctx = (() => {
       { icon: '📏', label: 'Medir con la regla', run: () => Draw.setTool('ruler') },
       { icon: Draw.visible() ? '🙈' : '👁', label: Draw.visible() ? 'Ocultar dibujos' : 'Mostrar dibujos', run: () => Draw.toggleVisible() },
       { icon: '⤢', label: 'Restablecer el zoom', run: () => $('#resetView').click() },
+      { sep: true }, { head: 'Escala del precio' },
+      ...Compare.MODES.map(([m, l]) => ({ icon: Compare.mode() === m ? '✓' : '', label: l, run: () => Compare.setMode(m) })),
       { sep: true },
+      { icon: '⊕', label: 'Comparar con otro activo…', run: Compare.open },
       { icon: 'ƒ', label: 'Indicadores…', run: () => $('#openInd').click() },
       { icon: '⚙', label: 'Estrategia…', run: () => $('#openStrat').click() },
       { icon: '⧉', label: 'Copiar precio', run: () => { try { navigator.clipboard.writeText(String(pr)); } catch {} } },
@@ -7012,6 +7052,71 @@ return {
 
 /* ---------- Vista de celular: pestañas abajo, barra del gráfico, menú y hojas que suben ----------
    No repite funciones: cada botón usa el de siempre, que en el celular está oculto en la barra de arriba. */
+/* ---------- Comparar: otros activos superpuestos en el mismo gráfico ----------
+   Cada activo es un indicador de tipo "cmp", así se guarda, se sincroniza, entra en las plantillas y se configura igual que los demás. */
+const Compare = (() => {
+  const dlg = $('#cmpDlg'), PCT = 'Porcentaje', list = () => S.inds.filter(i => i.type === 'cmp');
+  const MODES = [[0, 'Normal'], [1, 'Logarítmica'], [2, 'Porcentaje'], [3, 'Base 100']];
+  let mode = store.get('scaleMode', null), cur = 0;   // null: porcentaje si hay activos comparados en esa escala, normal si no
+  const auto = () => list().some(i => showsIn(i, S.tf) && (i.p.scale || PCT) === PCT) ? 2 : 0;
+  function scale() {
+    const m = mode ?? auto(); if (m !== cur) { cur = m; main.priceScale('right').applyOptions({ mode: m, autoScale: true }); }
+    $$('[data-smode]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.smode === cur));
+  }
+  function setMode(m) { mode = m === auto() ? null : m; store.set('scaleMode', mode); scale(); }
+  const toggleMode = (m) => setMode(cur === m ? 0 : m);
+  const apply = () => { save(); buildIndicators(); if (!dlg.hidden) render(); };
+  function add(sym) {
+    if (sym === S.symbol) { Alerts.toast('Ya es el activo del gráfico', 'Elegí otro para compararlo con ' + S.symbol + '.', ''); return; }
+    if (list().some(i => i.p.sym === sym)) { Alerts.toast('Ya lo estás comparando', sym, ''); return; }
+    const used = new Set(S.inds.map(i => i.color));
+    S.inds.push({ id: 'i' + Date.now().toString(36), type: 'cmp', p: { sym, scale: PCT }, color: ['#2196f3', '#e040fb', '#00bcd4', '#ff7043', '#8bc34a', '#ffeb3b', ...PALETTE].find(c => !used.has(c)) || PALETTE[0] });
+    mode = null; store.set('scaleMode', null); apply();
+  }
+  const SUG = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSDT.P', 'SPYUSDT.P', 'QQQUSDT.P'];
+  function render() {
+    const L = list(), sug = [...new Set([...SUG, ...Picker.favs()])].filter(s => s !== S.symbol && !L.some(i => i.p.sym === s)).slice(0, 8);
+    $('#cmpBody').innerHTML = (L.length ? L.map(i => `<div class="cmprow ${i.hidden ? 'off' : ''}"><i style="background:${mainColor(i)}"></i><div><b>${esc(i.p.sym)}</b><span>${esc(Picker.name(i.p.sym))}</span></div>
+        <select data-cs="${i.id}" aria-label="Escala de ${esc(i.p.sym)}">${optHtml(IND.cmp.params.scale[2].opts, i.p.scale || PCT)}</select>
+        <button class="x" data-edit="${i.id}" title="Color y estilo" aria-label="Color y estilo de ${esc(i.p.sym)}">⚙</button><button class="x" data-crm="${i.id}" title="Quitar" aria-label="Quitar ${esc(i.p.sym)}">×</button></div>`).join('')
+      : `<p class="hint">Superponé otros activos sobre ${esc(S.symbol)} para ver cuál sube o baja más.</p>`)
+      + `<button class="btn" id="cmpAdd" style="width:100%;margin:12px 0">Buscar un activo</button>
+      ${sug.length ? `<div class="cmpsug">${sug.map(s => `<button class="mini" data-cadd="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div>` : ''}
+      <div class="sec">Escala del precio</div><div class="cmpsug">${MODES.map(([m, l]) => `<button class="mini" data-smode="${m}" aria-pressed="${m === cur}">${l}</button>`).join('')}</div>`;
+  }
+  function open() { render(); dlg.hidden = false; }
+  const close = () => { dlg.hidden = true; };
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.closest('[data-cclose]')) { close(); return; }
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'cmpAdd') Picker.open(add);
+    if (b.dataset.cadd) add(b.dataset.cadd);
+    if (b.dataset.crm) { S.inds = S.inds.filter(i => i.id !== b.dataset.crm); apply(); }
+  });
+  dlg.addEventListener('change', (e) => { const i = S.inds.find(x => x.id === e.target.dataset.cs); if (i) { i.p.scale = e.target.value; apply(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-smode]'); if (!b) return; if (b.closest('#rbar')) toggleMode(+b.dataset.smode); else setMode(+b.dataset.smode); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.hidden && $('#pick').hidden && $('#setDlg').hidden) close(); });
+  $('#openCmp').onclick = open;
+
+  // precio de los activos comparados: se piden sólo las últimas velas
+  let n0 = 0;
+  setInterval(async () => {
+    if (document.visibilityState !== 'visible' || !D || S.src === 'csv') return;
+    const tf = S.tf, id = S.loadId, items = () => [...overlaySeries, ...panes.flatMap(p => p.items.map(x => ({ ...x, inst: p.inst })))].filter(o => o.inst.type === 'cmp');
+    for (const sym of new Set(items().map(o => o.inst.p.sym))) {
+      const x = Ext.get('close', sym, D.t.length); if (!x.data) continue;
+      let r; try { r = await fetchKlines(sym, tf, 2); } catch { continue; } if (id !== S.loadId || !r.length) continue;
+      const T = x.data; if (!T.length || r[0].t > T[T.length - 1][0]) continue;   // faltan velas en el medio: se piden todas de nuevo
+      for (const b of r) { const k = T.findIndex((q, j) => j > T.length - 4 && q[0] === b.t); if (k >= 0) T[k] = [b.t, b.c]; else if (b.t > T[T.length - 1][0]) T.push([b.t, b.c]); }
+      x.at = Date.now();
+      const v = Ext.series('close', sym, D), i = D.t.length - 1;
+      items().filter(o => o.inst.p.sym === sym).forEach(o => { o.out.data = v; if (n0 !== D.t.length) o.series.setData(lineData(o.out, D.T)); else o.series.update(point(o.out, D.T, i)); });
+    }
+    n0 = D.t.length; if (items().length) renderLegends(null);
+  }, 10000);
+  return { open, close, add, scale, toggleMode, mode: () => cur, MODES, setMode };
+})();
+
 const Cel = (() => {
   const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = {
@@ -7063,7 +7168,7 @@ const Cel = (() => {
     alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
     edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
     dibujar: () => { if ($('#drawBar').hidden) $('#toggleDraw').click(); }, regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
-    valores: () => setLegend(!S.legendShow),
+    valores: () => setLegend(!S.legendShow), comparar: () => Compare.open(),
   };
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) HACER[b.dataset.m](); });
 
@@ -7077,7 +7182,7 @@ const Cel = (() => {
   }
   function hojaMas() {
     const b = (k, ic, l) => `<button data-hm="${k}">${IC[ic]}${l}</button>`;
-    abrirHoja(`<h2>${esc(S.symbol)}</h2><div class="celgrilla gr">${b('ind', 'ind', 'Indicadores')}${b('tpl', 'plantilla', 'Plantillas')}${b('alertas', 'alerta', 'Alertas')}${b('ajustes', 'ajustes', 'Estrategia')}${b('dibujar', 'lapiz', 'Dibujar')}${b('regla', 'regla', 'Medir')}${b('ojo', 'ojo', Draw.visible() ? 'Ocultar dib.' : 'Mostrar dib.')}${b('zoom', 'zoom', 'Ver todo')}</div>
+    abrirHoja(`<h2>${esc(S.symbol)}</h2><div class="celgrilla gr">${b('ind', 'ind', 'Indicadores')}${b('comparar', 'grafico', 'Comparar')}${b('tpl', 'plantilla', 'Plantillas')}${b('alertas', 'alerta', 'Alertas')}${b('ajustes', 'ajustes', 'Estrategia')}${b('dibujar', 'lapiz', 'Dibujar')}${b('regla', 'regla', 'Medir')}${b('ojo', 'ojo', Draw.visible() ? 'Ocultar dib.' : 'Mostrar dib.')}${b('zoom', 'zoom', 'Ver todo')}</div>
       <h3>Gráficos en pantalla</h3>${sel('#layout', 'hl', [['l1', '1'], ['l2v', '2']])}<h3>Velas que se descargan</h3>${sel('#barsN', 'hv', [['1000', '1.000'], ['3000', '3.000'], ['5000', '5.000'], ['10000', '10.000']])}
       <h3>Nombres y valores de indicadores</h3><div class="celgrilla"><button data-hm="valores" aria-pressed="${!!S.legendShow}">${S.legendShow ? 'Visibles' : 'Ocultos'}</button></div>`);
   }
@@ -7135,7 +7240,7 @@ const Cel = (() => {
 
   /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
   const CAPAS = [['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
-    ['#openDlg', () => $('[data-oclose]').click()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja]];
+    ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja]];
   const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
   const algo = () => !!abierta() || donde() !== 'grafico';
   let marca = false, propio = false;
