@@ -680,6 +680,10 @@ const Ext = (() => {
   osc('wpr', 'Rango porcentual de Williams', '%R', 'Williams %R Percent Range', 'Cierre respecto del máximo reciente.', { len: ['Longitud', 14] }, (d, p) => TA.wpr(...cols(d), p.len), [-20, -50, -80], { band: [-100, 0] });
   reg('cc', 'Coeficiente de correlación', 'CC', 'Correlation Coefficient', 'Qué tan parecido se mueve a otro par.', { sym: ['Comparar con', 'BTCUSDT', { sym: true }], len: ['Longitud', 20] }, pane((d, p, c) => { const o = p.sym === S.symbol ? d.c : Ext.series('close', p.sym, d); return [L('CC', TA.corr(d.c, o, p.len), c, 1, { dp: 2 })]; }, [1, 0, -1], { band: [-1, 1], ext: true, note: (p) => p.sym === S.symbol ? '' : Ext.note(['close'], p.sym, D.t.length) }));
 
+  // activos superpuestos: se agregan desde Comparar, no desde la lista de indicadores
+  reg('cmp', 'Comparar activo', 'Comparar', 'Compare', 'Superpone el precio de otro activo.', { sym: ['Activo', 'ETHUSDT', { sym: true }], scale: ['Escala', 'Porcentaje', { opts: ['Porcentaje', 'Escala propia', 'Panel aparte'] }] },
+    over((d, p, c) => { const v = p.sym === S.symbol ? d.c : Ext.series('close', p.sym, d), z = v.findLast(isNum); return [L(p.sym, v, c, 2, { pl: true, dp: isNum(z) ? priceFormat(z).precision : 2 })]; }, { ext: true, noOff: true, note: (p) => p.sym === S.symbol ? '' : Ext.note(['close'], p.sym, D.t.length) }));
+
   /* ===== Volatilidad ===== */
   grp = 'Volatilidad';
   const FILL = 'rgba(33,150,243,.07)';

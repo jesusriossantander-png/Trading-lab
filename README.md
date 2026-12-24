@@ -27,6 +27,10 @@ Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, 
 
 En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del bloque `Cel` de `index.html`.
 
+## Comparar activos
+
+El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.
+
 ## Dibujos
 
 La barra de dibujo agrupa 25 herramientas: líneas y canales, Fibonacci, formas, texto, posiciones y medición. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
@@ -72,6 +76,8 @@ La clave da acceso a todo lo del administrador y a manejar los usuarios, incluid
 1. **Entrar con tu usuario** en el celular.
 2. **Instalar la app.** En Chrome de Android: Alertas → Instalar la app, o menú ⋮ → Agregar a la pantalla principal → Instalar.
 3. **Activar.** La primera vez que se abre desde su ícono, la app pide permiso para las notificaciones y queda activada. Si no se aceptó: Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
+
+Si en un usuario hay una app instalada en Android, los otros navegadores de Android no repiten el aviso. En Alertas se puede pedir recibirlos también ahí, por ejemplo en un segundo teléfono sin la app. Si a la app no se le puede entregar (se desinstaló), vuelven a avisar los navegadores.
 
 La app ofrece instalarse sola al crear la cuenta y al abrirla en un navegador donde no está. Si se toca Ahora no, no vuelve a aparecer; queda en el botón de datos → Instalar la app. En iPhone se agrega desde Compartir → Agregar a inicio, y hay que entrar de nuevo la primera vez.
 
