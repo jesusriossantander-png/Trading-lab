@@ -12,10 +12,10 @@
 const MAX_VALUE = 1_500_000, MAX_CHANGES = 20, KEEP = 20, HIST_EVERY = 3600e3;
 const NO_HIST = /^lab:(autoSessions|alertList|autoCfg|edDrafts|manualForm)$/;
 
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const sha = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 
-async function allowed(request, clave) {
+export async function allowed(request, clave) {
   const h = request.headers.get('authorization') || '';
   if (!h.startsWith('Bearer ')) return false;
   let given; try { given = decodeURIComponent(h.slice(7)); } catch { return false; }
