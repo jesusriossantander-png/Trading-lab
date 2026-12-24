@@ -1813,6 +1813,7 @@ window.Instalar = (() => {
   return {
     modo, pasos, instalar, instalada, interno, navegador, copiar, on: (f) => subs.push(f),
     abrir() { abierta = true; pintar(); },
+    ya() { anotar('si'); cerrar(); },   // está instalada desde otro navegador
     // sola: una vez rechazada no vuelve a aparecer, salvo al crear la cuenta
     ofrecer(nuevo) { if (nuevo || !leer()) { abierta = true; pintar(); } },
   };
@@ -4206,6 +4207,7 @@ const Alerts = (() => {
       if (vieja && (vieja.length !== k.length || vieja.some((x, i) => x !== k[i]))) { await sub.unsubscribe(); sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
       callado = !!(await LabSync.api('api/push', { alta: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, nombre: nombre(), app: Instalar.instalada() ? 1 : igual ? 2 : 0 })).callado;
+      if (callado) Instalar.ya();
     }
     // auto: sin mostrar errores de algo que el usuario no pidió
     async function activar(auto) {
