@@ -93,7 +93,7 @@ button{cursor:pointer}
 
 /* probador de estrategias */
 #tester{flex:none;height:min(40vh,380px);display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--bg)}
-#tester.collapsed{height:auto}
+#tester.collapsed{height:auto!important}
 #tester.collapsed .tbody{display:none}
 .thead{display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
 .tab{background:none;border:0;padding:9px 10px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
@@ -423,10 +423,17 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   .stats{grid-template-columns:1fr 1fr}
 }
 /* ---- disposición como TradingView: dibujo a la izquierda, lista de seguimiento a la derecha ---- */
-#mid{flex:1;min-height:0;display:flex}
+/* el gráfico siempre conserva lugar para todos sus paneles y la fecha: si falta alto, cede el panel de abajo */
+#mid{--nPanes:0;--need:calc(150px + 48px*var(--nPanes));flex:1 1 0;min-height:min(var(--need),calc(100% - 170px));display:flex}
+#mid:has(>#grid.l2v,>#grid.l4){--need:calc(300px + 96px*var(--nPanes))}
+#tester:not(.collapsed){flex:0 1 auto;min-height:110px}
+#mainPane{min-height:42%}
+.pane{min-height:22px}
+.pane:last-child{min-height:62px}
 #mid>#grid{flex:1;min-width:0}
-#mid>.drawbar{position:static;flex:none;width:44px;flex-direction:column;align-items:center;gap:2px;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:6px 0;overflow:hidden auto}
-#mid>.drawbar .dsep{width:24px;height:1px;margin:4px 0}
+#mid>.drawbar{--cols:1;position:static;flex:none;width:calc(8px + 36px*var(--cols));display:grid;grid-template-columns:repeat(var(--cols),34px);justify-content:center;align-content:start;gap:2px;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:6px 0;overflow:hidden auto}
+#mid>.drawbar[hidden]{display:none}
+#mid>.drawbar .dsep{grid-column:1/-1;justify-self:center;width:24px;height:1px;margin:4px 0}
 #mid>.drawbar button[aria-pressed="true"]{background:none;color:var(--blue)}
 #watch{flex:none;width:270px;border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);min-height:0}
 #watch[hidden]{display:none}
@@ -1747,6 +1754,7 @@ function afterBuild() {
   // sólo el último panel muestra el eje de tiempo
   main.applyOptions({ timeScale: { visible: panes.length === 0 } });
   panes.forEach((p, k) => p.chart.applyOptions({ timeScale: { visible: k === panes.length - 1 } }));
+  $('#mid').style.setProperty('--nPanes', panes.length);
   panes.forEach(p => hookSync(p.chart));
   const r = main.timeScale().getVisibleLogicalRange();
   if (r) panes.forEach(p => p.chart.timeScale().setVisibleLogicalRange(r));
@@ -1756,7 +1764,7 @@ function afterBuild() {
 function sizePane(el, key) {
   el.dataset.key = key;
   const hpx = store.get('paneH', {})[key];
-  if (hpx) el.style.flex = `0 0 ${hpx}px`;
+  if (hpx) el.style.flex = `0 1 ${hpx}px`;
 }
 function addPane(inst, label) {
   const el = document.createElement('div'); el.className = 'pane';
@@ -5284,6 +5292,10 @@ const Watch = (() => {
   const mq = matchMedia('(max-width:700px)'), bar = $('#drawBar');
   const place = () => { if (mq.matches) $('#mainPane').appendChild(bar); else $('#mid').prepend(bar); };
   mq.addEventListener('change', place); place();
+  // si no entran todas las herramientas a lo alto, se reparten en más columnas
+  const fit = () => { let c = 1; do bar.style.setProperty('--cols', c); while (bar.parentElement.id === 'mid' && bar.scrollHeight > bar.clientHeight + 1 && ++c <= 4); };
+  new ResizeObserver(fit).observe($('#mid'));
+  new MutationObserver(fit).observe(bar, { childList: true, attributes: true, attributeFilter: ['hidden'] });
 })();
 
 /* ---------- Teclado: escribir una letra busca un símbolo, "/" abre indicadores ---------- */
@@ -5388,7 +5400,7 @@ symIn.addEventListener('focus', () => symIn.select());
       else { if (tester.classList.contains('collapsed')) setTester(true); tester.style.height = nh + 'px'; rs.last = nh; }
     } else {
       const nh = Math.max(50, Math.min(rs.max, rs.h - dy));
-      rs.el.style.flex = `0 0 ${nh}px`; rs.last = nh;
+      rs.el.style.flex = `0 1 ${nh}px`; rs.last = nh;
     }
   }
   function end() {
