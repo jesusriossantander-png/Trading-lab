@@ -1698,6 +1698,7 @@ const IND = {
           calc: (d, p, c) => { const s = TA.stoch(d.h, d.l, d.c, p.k, p.ks, p.d); return [
             { title: '%K', data: s.k, color: c, width: 2, dp: 2 }, { title: '%D', data: s.d, color: '#ff6d00', width: 1, dp: 2 }]; } },
 };
+/* motor:inicio */
 const NEWINFO = {};   // grupo y descripción de los indicadores de abajo
 /* ---------- Indicadores incluidos en TradingView (y los más usados de la comunidad) ----------
    calc(d, p, color) devuelve las líneas: { title, data, color, width, hist, colorAt, dots, gaps, vol, dp, fill:{to, up, dn}, tail }
@@ -2148,6 +2149,7 @@ const Ext = (() => {
   reg('fvg', 'Huecos de valor (FVG)', 'FVG', 'Fair Value Gap Imbalance Smart Money', 'Zonas de desequilibrio de tres velas sin rellenar.', { min: F('Tamaño mínimo (%)', 0.05, 0.05, 0), n: ['Máximo a mostrar', 20] }, draw((d, p) => { const sh = [], n = d.c.length; for (let i = 2; i < n; i++) { const up = d.l[i] > d.h[i - 2] && d.c[i - 1] > d.h[i - 2], dn = d.h[i] < d.l[i - 2] && d.c[i - 1] < d.l[i - 2]; if (!up && !dn) continue; const a = up ? d.h[i - 2] : d.h[i], b = up ? d.l[i] : d.l[i - 2]; if ((b - a) / a * 100 < p.min) continue; let open = true; for (let j = i + 1; j < n && open; j++) if (up ? d.l[j] <= a : d.h[j] >= b) open = false; if (open) sh.push({ k: 'box', x1: i - 1, x2: n - 1, p1: a, p2: b, fill: up ? 'rgba(8,153,129,.2)' : 'rgba(242,54,69,.2)', ext: true }); } return { shapes: sh.slice(-p.n) }; }));
   reg('struct', 'Estructura de mercado', 'BOS / CHoCH', 'Market Structure BOS CHoCH Smart Money Concepts', 'Marca rupturas de estructura y cambios de carácter.', { n: ['Velas a cada lado del giro', 5] }, draw((d, p) => { const H = TA.pivothigh(d.h, p.n, p.n), Lw = TA.pivotlow(d.l, p.n, p.n), sh = []; let a = null, b = null, dir = 0; for (let i = 0; i < d.c.length; i++) { if (H[i] !== null) a = { i: i - p.n, p: H[i] }; if (Lw[i] !== null) b = { i: i - p.n, p: Lw[i] }; const hit = a && d.c[i] > a.p ? 1 : b && d.c[i] < b.p ? -1 : 0; if (!hit) continue; const q = hit > 0 ? a : b; sh.push({ k: 'seg', x1: q.i, x2: i, p1: q.p, p2: q.p, color: hit > 0 ? UP : DN, dash: dir !== 0 && dir !== hit, label: dir !== 0 && dir !== hit ? 'CHoCH' : 'BOS', mid: true, below: hit < 0 }); dir = hit; if (hit > 0) a = null; else b = null; } return { shapes: sh.slice(-60) }; }));
 })();
+/* motor:fin */
 
 const PALETTE = ['#f7a600', '#2962ff', '#e040fb', '#00bcd4', '#ff6d00', '#8bc34a', '#ffeb3b', '#7e57c2'];
 
@@ -2341,7 +2343,9 @@ const lineData = (out, T) => out.data.map((_, i) => point(out, T, i));
 const lineOpts = (out, inst) => ({ color: out.color || inst.color, lineWidth: out.width || 1, ...(out.dots ? { lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 1.5 } : {}) });
 const valFormat = (out) => out.vol ? { type: 'volume' } : { type: 'price', precision: out.dp ?? PDP, minMove: 1 / 10 ** (out.dp ?? PDP) };
 const outVal = (out, i) => { const v = out.data[i]; return out.vol && TA.isNum(v) ? (v < 0 ? '−' : '') + fvol(Math.abs(v)) : fp(v, out.dp ?? PDP); };
+/* motor:inicio */
 const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'boolean').join(sep);
+/* motor:fin */
 const toMarker = (m) => ({ time: D.T[m.i], position: m.above ? 'aboveBar' : 'belowBar', color: m.color, shape: m.shape || 'circle', text: m.text || '', size: m.size ?? 1 });
 
 function priceFormat(p) {
@@ -3488,8 +3492,8 @@ const Alerts = (() => {
   const SOUNDS = [['campana', 'Campana'], ['alarma', 'Alarma'], ['suave', 'Suave'], ['', 'Sin sonido']];
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
-  // ("i:" son las fuentes tomadas del catálogo de indicadores, que el servidor no tiene)
-  const enServidor = (a) => !!(a.n && a.n.push) && !/^i:/.test(a.src) && !(a.rtype === 'series' && /^i:/.test(a.rser)) && !a.src.startsWith('usig:') && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
+  const conocida = (k) => k.startsWith('sig:') || !!SER[k];
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
@@ -3885,7 +3889,7 @@ const Alerts = (() => {
       <button class="btn" id="alNew" style="width:100%;margin:12px 0 4px">+ Crear alerta</button>
       <div class="seg" role="tablist"><button data-atab="alerts" aria-pressed="${tab === 'alerts'}">Alertas (${act}/${L.length})</button><button data-atab="log" aria-pressed="${tab === 'log'}">Registro</button></div>
       ${tab === 'alerts' ? (L.length ? L.map(a => `<div class="card"><div class="top"><b style="font-size:13px">${esc(a.name || summary(a))}</b>${st(a)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}${Push.on() && a.active && a.n.push && !enServidor(a) ? '<br>Avisa sólo con la app abierta: ' + (/\.P$/.test(a.sym) ? 'los precios de futuros, acciones y commodities no se pueden revisar desde el servidor.' : /^i:/.test(a.src) || /^i:/.test(a.rser) ? 'el servidor todavía no calcula este indicador.' : 'usa código propio, que no se puede ejecutar en el servidor.') : ''}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(a.sym)} · ${tfLbl(a.tf)} · ${TRIG.find(t => t[0] === a.trig)[1].toLowerCase()} · ${a.exp ? 'vence ' + fdate(a.exp) : 'sin vencimiento'}${a.fires ? ` · disparada ${a.fires} ${a.fires > 1 ? 'veces' : 'vez'}` : ''}${a.name ? `<br>${esc(summary(a))}` : ''}${Push.on() && a.active && a.n.push && !enServidor(a) ? '<br>Avisa sólo con la app abierta: ' + (/\.P$/.test(a.sym) ? 'los precios de futuros, acciones y commodities no se pueden revisar desde el servidor.' : 'usa código propio, que no se puede ejecutar en el servidor.') : ''}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">${a.active ? `<button class="mini" data-pause="${a.id}">Pausar</button>` : `<button class="mini" data-resume="${a.id}">${a.status === 'pausada' ? 'Reanudar' : 'Reactivar'}</button>`}<button class="mini" data-edit-a="${a.id}">Editar</button><button class="mini" data-dup="${a.id}">Duplicar</button>${a.sym !== S.symbol || a.tf !== S.tf ? `<button class="mini" data-goal="${a.id}">Ver gráfico</button>` : ''}<button class="mini danger" data-rm-a="${a.id}">Borrar</button></div></div>`).join('')
         : `<p class="hint">Todavía no hay alertas. Podés avisarte cuando el precio cruce un valor o una línea, cuando un indicador cruce otro (por ejemplo RSI mayor que 70 o EMA 21 cruza EMA 89), cuando el precio entre o salga de un rango, o con las señales Buy/Sell y divergencias del indicador.</p>`)
         : (log.length ? log.slice(0, 60).map(e => `<div class="logi"><b>${esc(e.title)}</b><br>${esc(e.body)}<br><span class="t">${fdate(e.t)}</span></div>`).join('') + `<button class="mini" id="logClear" style="margin-top:8px">Borrar registro</button>` : `<p class="hint">Todavía no hubo avisos.</p>`)}

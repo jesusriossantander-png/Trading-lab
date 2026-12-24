@@ -13,46 +13,46 @@ const API = 'https://api-gcp.binance.com', CADA = 40e3, MAX_GRUPOS = 45;
 export async function velas(sym, tf, limit, api = API) {
   const r = await fetch(`${api}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=${limit}`, { headers: { 'user-agent': 'price-alerts/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(10e3) });
   if (!r.ok) throw new Error('Binance respondió ' + r.status);
-  return (await r.json()).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+  return (await r.json()).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], b: +k[9] }));
 }
 
-const M0 = crearMotor();
+const M = crearMotor();
 const clave = (a) => a.sym + '|' + a.tf;
 // la app la disparó hace poco en otro dispositivo: falta avisarle a los que la tienen cerrada
 const recien = (a, now) => !a.active && a.status === 'disparada' && a.last && a.last.t > now - 6e5;
-export const grupos = (alertas, now) => [...new Set(alertas.filter(a => a && a.src && M0.TFMS[a.tf] && M0.enServidor(a) && (a.active ? !(a.exp && a.exp < now) : recien(a, now))).map(clave))].sort().slice(0, MAX_GRUPOS);
+export const grupos = (alertas, now) => [...new Set(alertas.filter(a => a && a.src && M.TFMS[a.tf] && M.enServidor(a) && (a.active ? !(a.exp && a.exp < now) : recien(a, now))).map(clave))].sort().slice(0, MAX_GRUPOS);
 
 // Decide qué avisar. estados: id -> fila de alert_state. Devuelve los avisos y los estados que cambiaron.
 export async function revisar({ alertas, estados, dibujos, tz, g, now, ok, traer = velas }) {
-  const [sym, tf] = g.split('|'), tfms = M0.TFMS[tf], avisos = [], cambios = new Map();
+  const [sym, tf] = g.split('|'), tfms = M.TFMS[tf], avisos = [], cambios = new Map();
   const est = (a) => {
     let s = cambios.get(a.id) || estados.get(a.id);
     // primera vez que se ve esta vuelta de la alerta: no revisar el pasado
-    if (!s || s.armed !== M0.armada(a)) { s = { id: a.id, armed: M0.armada(a), seen: Math.max(M0.armada(a), now - 12e4), bar: null, fire: null, fires: 0, done: 0 }; cambios.set(a.id, s); }
+    if (!s || s.armed !== M.armada(a)) { s = { id: a.id, armed: M.armada(a), seen: Math.max(M.armada(a), now - 12e4), bar: null, fire: null, fires: 0, done: 0 }; cambios.set(a.id, s); }
     return s;
   };
   const marcar = (a, x) => { const s = { ...est(a), ...x }; cambios.set(a.id, s); return s; };
-  const lista = alertas.filter(a => clave(a) === g && M0.enServidor(a));
+  const lista = alertas.filter(a => clave(a) === g && M.enServidor(a));
   for (const a of lista) if (recien(a, now) && !est(a).done) {
     marcar(a, { done: 1, fire: now, fires: est(a).fires + 1 });
-    avisos.push({ tag: M0.etiqueta(a, 0, now), title: a.last.title, body: a.last.body, t: a.last.t });
+    avisos.push({ tag: M.etiqueta(a, 0, now), title: a.last.title, body: a.last.body, t: a.last.t });
   }
   const act = lista.filter(a => a.active && !(a.exp && a.exp < now) && !est(a).done);
   if (!act.length) return { avisos, cambios };
 
   const cierre = Math.floor(now / tfms) * tfms;   // aproximado para la semana, que empieza el lunes: abajo se compara con las velas reales
-  const nivel = (a) => a.src === 'price' && (M0.isCh(a.op) || M0.isMov(a.op) || a.rtype !== 'series');
+  const nivel = (a) => a.src === 'price' && (M.isCh(a.op) || M.isMov(a.op) || a.rtype !== 'series');
   // con el cierre de vela sólo hay trabajo cuando cerró una nueva
   const toca = act.filter(a => a.trig !== 'close' || est(a).seen < cierre || tf === '1w');
   if (!toca.length) return { avisos, cambios };
   const atras = Math.min(40, Math.ceil((now - Math.min(...toca.map(a => est(a).seen))) / tfms) + 1);
-  const largo = toca.every(nivel) ? Math.max(3, atras + 2, ...toca.map(a => M0.isMov(a.op) ? atras + (a.bars || 1) + 2 : 0)) : 700;
+  const largo = toca.every(nivel) ? Math.max(3, atras + 2, ...toca.map(a => M.isMov(a.op) ? atras + (a.bars || 1) + 2 : 0)) : 700;
   const toques = toca.filter(a => nivel(a) && a.trig !== 'close');
   const desde = Math.max(ok || 0, now - 3600e3);
   const [B, m1] = await Promise.all([traer(sym, tf, Math.min(1000, largo)),
     toques.length && tf !== '1m' ? traer(sym, '1m', Math.min(60, Math.ceil((now - desde) / 6e4) + 2)) : null]);
   if (B.length < 3) throw new Error('Binance no devolvió velas');
-  const M = crearMotor({ dibujos, tz, decimales: M0.priceFormat(B[B.length - 1].c).precision });
+  M.configurar({ dibujos, tz, decimales: M.priceFormat(B[B.length - 1].c).precision });   // de acá en adelante no hay esperas: otro pedido no puede cambiarlo en el medio
   const ctx = M.ctxFor(B), n = ctx.B.length;
 
   const disparar = (a, bar, r) => {

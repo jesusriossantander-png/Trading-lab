@@ -61,8 +61,13 @@ test('indicadores, señales, estrategia y líneas dibujadas', async () => {
   const r = await correr(as, { h1, dibujos: () => [{ id: 'd1', type: 'hline', pts: [{ p: 50 }] }] });
   assert.deepEqual(r.avisos.map(x => x.tag.split(':')[1]).filter(x => !/b[34]/.test(x)), ['b1', 'b5', 'b6']);
 });
+test('el catálogo de indicadores también se revisa en el servidor', async () => {
+  const h1 = Array.from({ length: 300 }, (_, i) => ({ ...vela(hora(i - 280), 100 + Math.sin(i / 7) * 10), h: 112, l: 88, b: 0.4 })), sr = { k: 3, d: 3, rl: 14, sl: 14, src: 'close' };
+  const as = [{ ...base, id: 'c1', src: 'i:stochrsi:0', sp: sr, op: 'gt', rv: -1 }, { ...base, id: 'c2', op: 'gt', rtype: 'series', rser: 'i:hma:0', rsp: { len: 9, src: 'low' } }, { ...base, id: 'c3', src: 'i:vdelta:0', op: 'lt', rv: 0 }];
+  assert.deepEqual((await correr(as, { h1 })).avisos.map(x => x.tag.split(':')[1]), ['c1', 'c2', 'c3']);
+});
 test('no toma código propio, futuros, vencidas ni pausadas', () => {
-  const no = [{ ...base, src: 'usig:x:y' }, { ...base, src: 'i:stochrsi:0' }, { ...base, rtype: 'series', rser: 'i:hma:0' }, { ...base, src: 'sig:stratLong', strat: { mode: 'code' } }, { ...base, sym: 'TSLAUSDT.P' }, { ...base, exp: now - 1 }, { ...base, active: false, status: 'pausada' }, { ...base, n: { push: false } }];
+  const no = [{ ...base, src: 'usig:x:y' }, { ...base, src: 'i:noexiste:0' }, { ...base, src: 'i:fund:0' }, { ...base, rtype: 'series', rser: 'i:noexiste:0' }, { ...base, src: 'sig:stratLong', strat: { mode: 'code' } }, { ...base, sym: 'TSLAUSDT.P' }, { ...base, exp: now - 1 }, { ...base, active: false, status: 'pausada' }, { ...base, n: { push: false } }];
   assert.deepEqual(grupos(no, now), []);
 });
 test('el cifrado push se puede leer del otro lado (RFC 8291)', async () => {
