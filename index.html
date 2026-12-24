@@ -1561,6 +1561,7 @@ window.LabSync = (() => {
   // fuera: la clave cambió o la sesión se cerró, y hay que volver a entrar
   const status = () => ({ ...st, on: !!cfg, fuera: !!cfg && st.state === 'stop' && st.code === 401, dueno: dueno(), held: held.size });
   const hash = (s) => { if (s === null || s === undefined) return ''; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const mias = () => Object.keys(localStorage).filter(k => k.startsWith(PRE));
   const mine = () => Object.keys(localStorage).filter(k => k.startsWith(PRE) && !LOCAL.has(k));
   const dirty = (k) => hash(localStorage.getItem(k)) !== (base[k] ? base[k].h : '');
   const dirtyKeys = () => [...new Set([...mine(), ...Object.keys(base)])].filter(k => !LOCAL.has(k) && dirty(k));
@@ -1691,7 +1692,8 @@ window.LabSync = (() => {
     // cambia la forma de entrar sin recargar
     conSesion(key) { cfg = { key, u: 'admin' }; write('cfg', cfg); },
     soy(u) { if (cfg && cfg.u !== u) { cfg.u = u; write('cfg', cfg); } },
-    async connect(key, u) { frozen = true; cfg = { key, u }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
+    // limpio: cuenta nueva que no se queda con lo que otro dejó en este navegador
+    async connect(key, u, limpio) { frozen = true; cfg = { key, u }; base = {}; cursor = 0; try { if (limpio) mias().forEach(k => localStorage.removeItem(k)); await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
     // sube lo que falte y dice cuántas cosas quedaron sin copiar
     async flush() { for (let i = 0; i < 40 && cfg; i++) { if (!busy) { await push(); if (!busy && !again) break; } await new Promise(r => setTimeout(r, 250)); } return cfg ? dirtyKeys().length : 0; },
     // cerrar sesión: los datos quedan en la nube y se borran de este navegador, para que no se mezclen con los de otro usuario
@@ -2280,6 +2282,12 @@ const S = {
   mode: store.get('mode', 'builder'), code: store.get('code', DEF_CODE), stratOn: store.get('stratOn', true),
   bars: [], src: null, ws: null, loadId: 0, result: null, plots: [],
 };
+// primera vez: el gráfico arranca limpio, sólo con velas. La estrategia de ejemplo queda elegida pero sin mostrarse
+if (!store.get('v2', false) && store.get('inds', null) === null) {
+  S.inds = []; S.stratOn = false; S.strat.entry = 'btfBuy';
+  store.set('v2', true);
+  ['inds', 'strat', 'mode', 'tf', 'stratOn'].forEach(k => store.set(k, S[k]));
+}
 // v2: carga el indicador Breakout + OBOS + Divergencias y la estrategia "Buy en 1H, salida +3 %"
 if (!store.get('v2', false)) {
   const btfP = Object.fromEntries(Object.entries(IND.btf.params).map(([k, v]) => [k, v[1]]));
@@ -5290,7 +5298,7 @@ const Lib = (() => {
   const dirty = () => { const c = current(); return !c || !same(c); };
   function use(id, quiet) {
     const x = list.find(e => e.id === id); if (!x) return;
-    S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE;
+    S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE; if (!quiet) S.stratOn = true;
     $('#code').value = S.code; cur = id; save(); persist(); renderStratForm(); runStrategy();
     if (!quiet) Alerts.toast('Estrategia cargada', x.name, '');
   }
@@ -6233,9 +6241,14 @@ const Cloud = (() => {
   const hayLocal = () => !deEjemplo(store.get('stratLib', [])) || ['indLib', 'indTpl', 'alertList', 'autoSessions'].some(k => store.get(k, []).length) || (store.get('manual', {}).history || []).length > 0
     || Object.keys(localStorage).some(k => k.startsWith('lab:draw:') && localStorage.getItem(k).length > 2);
   // la clave es la de administrador o la sesión que devolvió api/cuenta
-  async function conectar(key, u, backup) {
+  async function conectar(key, u, backup, nuevo) {
     const j = await LabSync.check(key);
     if (LabSync.status().on) { LabSync.reentrar(key, u); return true; }
+    if (nuevo) {
+      const suyo = hayLocal() && confirm('En este navegador ya hay cosas guardadas de antes. ¿Son tuyas? Aceptar: pasan a tu usuario. Cancelar: empezás con todo limpio y se descarga una copia de lo que había.');
+      if (!suyo && hayLocal()) backup();
+      await LabSync.connect(key, u, !suyo); return true;
+    }
     if (hayLocal()) {
       if (!confirm(j.docs.length ? 'En este navegador ya hay cosas guardadas. Las bibliotecas se juntan con las de tu usuario. En lo demás (indicadores puestos en el gráfico, operaciones manuales) queda lo de tu usuario. Antes se descarga una copia de lo que hay acá. ¿Continuar?'
         : 'Lo que ya hay guardado en este navegador va a pasar a tu usuario. Si es de otra persona, tocá Cancelar. ¿Continuar?')) return false;
@@ -6258,8 +6271,9 @@ const Cloud = (() => {
       const r = await LabSync.cuenta(vista === 'nuevo' ? { crear: { codigo: inv.codigo, usuario: u, clave } } : { entrar: { usuario: u, clave } }, true);
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // la invitación ya se usó
       if (vista === 'nuevo') try { sessionStorage.setItem('labnuevo', '1'); } catch {}
+      const nuevo = vista === 'nuevo' && !inv.usuario;
       vista = null; inv = null;
-      if (await conectar(r.token, r.admin ? 'admin' : r.usuario, backup)) return;
+      if (await conectar(r.token, r.admin ? 'admin' : r.usuario, backup, nuevo)) return;
       refresh(); return;
     } catch (e) { error(e.message); }
     ok.disabled = false; ok.textContent = antes;
@@ -6415,7 +6429,7 @@ symIn.addEventListener('focus', () => symIn.select());
   }, (v) => !$('.drawer.open') && $$('.tvdlg').every(d => d.hidden) && JSON.parse(v || '[]').every(i => i.type !== 'user' || IndLib.some(u => u.id === i.def)));
 })();
 
-if (innerWidth < 700) setTester(false);
+if (innerWidth < 700 || (!S.stratOn && !S.inds.length)) setTester(false);   // con el gráfico limpio, el panel de la estrategia arranca cerrado
 renderStratForm();
 setTimeout(() => Picker.loadList(), 1500);
 // ofrecer instalarla: enseguida al crear la cuenta; si no, cuando ya se ve el gráfico y no hay un panel abierto
