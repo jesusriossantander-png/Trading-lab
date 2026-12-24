@@ -62,7 +62,7 @@ test('indicadores, señales, estrategia y líneas dibujadas', async () => {
   assert.deepEqual(r.avisos.map(x => x.tag.split(':')[1]).filter(x => !/b[34]/.test(x)), ['b1', 'b5', 'b6']);
 });
 test('no toma código propio, futuros, vencidas ni pausadas', () => {
-  const no = [{ ...base, src: 'usig:x:y' }, { ...base, src: 'sig:stratLong', strat: { mode: 'code' } }, { ...base, sym: 'TSLAUSDT.P' }, { ...base, exp: now - 1 }, { ...base, active: false, status: 'pausada' }, { ...base, n: { push: false } }];
+  const no = [{ ...base, src: 'usig:x:y' }, { ...base, src: 'i:stochrsi:0' }, { ...base, rtype: 'series', rser: 'i:hma:0' }, { ...base, src: 'sig:stratLong', strat: { mode: 'code' } }, { ...base, sym: 'TSLAUSDT.P' }, { ...base, exp: now - 1 }, { ...base, active: false, status: 'pausada' }, { ...base, n: { push: false } }];
   assert.deepEqual(grupos(no, now), []);
 });
 test('el cifrado push se puede leer del otro lado (RFC 8291)', async () => {

@@ -330,7 +330,8 @@ function buildStrategy(bars, s) {
   const SOUNDS = [['campana', 'Campana'], ['alarma', 'Alarma'], ['suave', 'Suave'], ['', 'Sin sonido']];
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
-  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
+  // ("i:" son las fuentes tomadas del catálogo de indicadores, que el servidor no tiene)
+  const enServidor = (a) => !!(a.n && a.n.push) && !/^i:/.test(a.src) && !(a.rtype === 'series' && /^i:/.test(a.rser)) && !a.src.startsWith('usig:') && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
