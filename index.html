@@ -6148,7 +6148,8 @@ const Cloud = (() => {
       <button class="btn" data-cl="invitar" style="width:100%;margin-top:10px">Invitar a alguien</button>`;
 
   // ¿hay algo hecho por la persona en este navegador, o sólo los valores de fábrica?
-  const hayLocal = () => ['indLib', 'stratLib', 'indTpl', 'alertList', 'autoSessions'].some(k => store.get(k, []).length) || (store.get('manual', {}).history || []).length > 0
+  const deEjemplo = (l) => l.every(x => x.updated === l[0].updated && /^(Buy BTF \+ TP 3% |Cruce EMA 21\/89 )/.test(x.name));   // las que trae la app, sin tocar
+  const hayLocal = () => !deEjemplo(store.get('stratLib', [])) || ['indLib', 'indTpl', 'alertList', 'autoSessions'].some(k => store.get(k, []).length) || (store.get('manual', {}).history || []).length > 0
     || Object.keys(localStorage).some(k => k.startsWith('lab:draw:') && localStorage.getItem(k).length > 2);
   // la clave es la de administrador o la sesión que devolvió api/cuenta
   async function conectar(key, backup) {
