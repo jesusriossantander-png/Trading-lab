@@ -418,6 +418,82 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   #tester{height:min(46vh,420px)}
   .stats{grid-template-columns:1fr 1fr}
 }
+/* ---- disposición como TradingView: dibujo a la izquierda, lista de seguimiento a la derecha ---- */
+#mid{flex:1;min-height:0;display:flex}
+#mid>#grid{flex:1;min-width:0}
+#mid>.drawbar{position:static;flex:none;width:44px;flex-direction:column;align-items:center;gap:2px;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:6px 0;overflow:hidden auto}
+#mid>.drawbar .dsep{width:24px;height:1px;margin:4px 0}
+#mid>.drawbar button[aria-pressed="true"]{background:none;color:var(--blue)}
+#watch{flex:none;width:270px;border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);min-height:0}
+#watch[hidden]{display:none}
+.whead{display:flex;align-items:center;padding:8px 6px 8px 12px;border-bottom:1px solid var(--line);flex:none}
+.whead b{flex:1;font-size:13px}
+.wcols,.wrow{display:grid;grid-template-columns:minmax(0,1fr) 76px 56px 18px;align-items:center;gap:4px;padding:0 4px 0 12px;font-variant-numeric:tabular-nums}
+.wcols{color:var(--muted);font-size:11px;height:24px;flex:none}
+.wcols span:not(:first-child),.wrow span{text-align:right}
+.wrow{height:32px;cursor:pointer}
+.wrow:hover{background:var(--panel)}
+.wrow.on{background:var(--panel2)}
+.wrow b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow button{background:none;border:0;color:var(--muted);padding:0;opacity:0;font-size:15px}
+.wrow:hover button,.wrow button:focus-visible{opacity:1}
+@media (hover:none){.wrow button{opacity:.7}}
+#wlist{flex:1;overflow:auto}
+@media (max-width:700px){#watch{position:fixed;inset:0;z-index:22;width:auto;border:0;padding-top:env(safe-area-inset-top,0px)}.wrow{height:44px}.wcols,.wrow{grid-template-columns:minmax(0,1fr) 110px 76px 36px}}
+.diag li.warn{background:none;border:0;border-radius:0;padding:0;margin:0}
+
+/* ---- editor de indicadores y estrategias ---- */
+.tpanel[data-panel=edit]{height:100%;padding:0}
+.tpanel[data-panel=edit]:not([hidden]){display:flex;flex-direction:column}
+.edbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.edbar button{flex:none;white-space:nowrap}
+.edname{display:flex;align-items:center;gap:6px;background:none;border:0;border-radius:4px;padding:5px 8px;font-weight:600}
+.edname:hover{background:var(--panel)}
+.edname span{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.edkind{flex:none;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+.edst{flex:1;min-width:max-content;color:var(--muted);font-size:12px;padding:0 6px}
+.edbar .mini{padding:6px 12px}
+.edbar .mini.pri{background:var(--blue);color:#fff}
+.mini:disabled{opacity:.45;cursor:default}
+.edmain{flex:1;min-height:0;display:flex}
+.edwrap{flex:1;min-width:0;display:flex;overflow:hidden;background:var(--bg)}
+.edwrap *{font:13px/20px ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+#edNums{flex:none;width:48px;margin:0;padding:8px 10px 60px 0;text-align:right;color:#50535e;overflow:hidden;white-space:pre;user-select:none}
+#edNums .bad{color:#fff;background:var(--down);display:inline-block;width:100%}
+.edcode{flex:1;position:relative;min-width:0}
+#edHl,#edText{position:absolute;inset:0;margin:0;border:0;padding:8px 12px 60px 4px;white-space:pre;overflow:auto;letter-spacing:0;overflow-wrap:normal}
+#edHl{pointer-events:none;overflow:hidden;color:#d1d4dc}
+#edText{background:none;color:transparent;caret-color:#fff;resize:none;outline:none}
+#edText::selection{background:rgba(41,98,255,.45)}
+#edHl i{font-style:normal}
+.hc{color:#787b86} .hs{color:#f7a600} .hn{color:#ff8a65} .hk{color:#c792ea} .hf{color:#4fc3f7}
+#edMsg{flex:none;border-top:1px solid var(--line);padding:6px 12px;font-size:12px;color:var(--muted);max-height:80px;overflow:auto;white-space:pre-wrap}
+#edMsg.bad{color:var(--down)} #edMsg.good{color:var(--up)}
+#edHelp{flex:none;width:280px;border-left:1px solid var(--line);overflow:auto;padding:0 0 12px}
+#edHelp[hidden]{display:none}
+#edHelp button{display:block;width:100%;background:none;border:0;text-align:left;padding:5px 12px;font-size:12px;color:var(--muted)}
+#edHelp button:hover{background:var(--panel)}
+#edHelp code{display:block;color:var(--text);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#edHelp .tvgrp{padding:10px 12px 2px}
+@media (max-width:700px){#edHelp{position:absolute;right:0;top:0;bottom:0;background:var(--panel);z-index:3;width:min(300px,88%)}.edmain{position:relative}#edNums{width:36px;padding-right:6px}.edname span{max-width:140px}}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.sdot.ok{background:var(--up)} .sdot.wait{background:var(--amber)} .sdot.stop{background:var(--down)}
+.sdot[hidden]{display:none}
+.askbox{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.askbox b{display:block;font-size:15px;margin-bottom:12px}
+.askbox p{margin:0 0 12px;color:var(--muted)}
+.txt{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;outline:none}
+.txt:focus{border-color:var(--blue)}
+.stale{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:46;display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:6px;padding:8px 10px 8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 24px)}
+.stale[hidden]{display:none}
+@media (min-width:701px){.resetview{right:auto;left:50%;transform:translateX(-50%)}}
+@media (max-width:700px){.resetview{right:110px}}
+@media (min-width:701px) and (hover:hover){.resetview{opacity:0;transition:opacity .15s}#mainPane:hover .resetview,.resetview:focus-visible{opacity:1}}
+#statusTxt{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:701px){#layout{width:92px}}
+.libcur{flex-wrap:wrap}.libcur .n{flex:1 1 100%}
+.legend .ind{width:max-content;max-width:calc(100% + 6px)}
+@media (max-width:700px){.edname{order:-3}#edAdd{order:-2}#edSave{order:-1}.edst{order:9;flex:none}.edkind{display:none}}
 </style>
 </head>
 <body>
@@ -437,23 +513,25 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   </label>
   <span class="sep"></span>
   <label class="tb" title="Cantidad de velas a descargar">
-    <span class="lbl">Velas</span>
-    <select id="barsN"><option value="1000">1.000</option><option value="3000">3.000</option><option value="5000">5.000</option><option value="10000">10.000</option></select>
+    <select id="barsN" aria-label="Cantidad de velas"><option value="1000">1.000</option><option value="3000">3.000</option><option value="5000">5.000</option><option value="10000">10.000</option></select>
   </label>
   <span class="sep"></span>
   <button class="tb" id="openInd"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 14c2-6 4-9 6-6s4 1 6-5" stroke="currentColor" stroke-width="1.5"/></svg><span class="lbl">Indicadores</span></button>
+  <button class="tb" id="openTpl" title="Plantillas de indicadores" aria-label="Plantillas de indicadores"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><path d="M13 10.5v5M10.5 13h5"/></svg></button>
   <button class="tb" id="openStrat"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 15V9m4 6V5m4 10v-4m4 4V3" stroke="currentColor" stroke-width="1.5"/></svg><span class="lbl">Estrategia</span></button>
-  <button class="tb" id="toggleDraw" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 15l2.5-.5L14 6l-2-2-8.5 8.5L3 15z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lbl">Dibujar</span></button>
+  <button class="tb" id="toggleDraw" aria-pressed="false" title="Barra de dibujo" aria-label="Barra de dibujo"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 15l2.5-.5L14 6l-2-2-8.5 8.5L3 15z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   <button class="tb" id="openTrade"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 12l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.5"/><path d="M11 5h4v4" stroke="currentColor" stroke-width="1.5"/></svg><span class="lbl">Operar</span></button>
   <button class="tb" id="openAlerts"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 12V8a4 4 0 018 0v4l1.5 2h-11L5 12zM7.5 15.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lbl">Alertas</span><span class="badge" id="alertBadge" hidden></span></button>
-  <label class="tb" title="Importar velas exportadas desde TradingView (CSV)">
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v8m0 0l-3-3m3 3l3-3M3 13v2h12v-2" stroke="currentColor" stroke-width="1.5"/></svg><span class="lbl">CSV</span>
+  <label class="tb" tabindex="0" title="Importar velas exportadas desde TradingView (CSV)">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v8m0 0l-3-3m3 3l3-3M3 13v2h12v-2" stroke="currentColor" stroke-width="1.5"/></svg>
     <input type="file" id="csv" accept=".csv,text/csv" hidden>
   </label>
-  <button class="tb" id="openData" title="Ajustes y copia de seguridad"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="6" ry="2.2"/><path d="M3 4.5v9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-9M3 9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2"/></svg><span class="lbl">Datos</span></button>
+  <button class="tb" id="openData" title="Ajustes y copia de seguridad" aria-label="Ajustes, nube y copia de seguridad"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="6" ry="2.2"/><path d="M3 4.5v9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-9M3 9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2"/></svg><span class="sdot" id="cloudDot" hidden></span></button>
+  <button class="tb" id="toggleWatch" aria-pressed="false" title="Lista de seguimiento" aria-label="Lista de seguimiento"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h12M3 9h12M3 13.5h7"/></svg></button>
   <div class="status" id="status" role="status"><span class="dot"></span><span id="statusTxt">—</span></div>
 </header>
 
+<div id="mid">
 <div id="grid" class="grid l1">
 <div id="charts">
   <div id="mainPane">
@@ -467,13 +545,20 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   </div>
 </div>
 </div>
+<aside id="watch" aria-label="Lista de seguimiento" hidden>
+  <div class="whead"><b>Lista de seguimiento</b><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
+  <div class="wcols"><span>Símbolo</span><span>Último</span><span>Var. 24 h</span><span></span></div>
+  <div id="wlist"></div>
+</aside>
+</div>
 
 <div class="splitter" id="testerSplit" role="separator" aria-orientation="horizontal" aria-label="Cambiar el alto del panel inferior" title="Arrastrá para cambiar el tamaño · doble clic para contraer"></div>
 <section id="tester" aria-label="Probador de estrategias">
   <div class="thead" role="tablist">
     <button class="tab" role="tab" data-tab="sum" aria-selected="true">Resumen</button>
     <button class="tab" role="tab" data-tab="trades" aria-selected="false">Operaciones</button>
-    <button class="tab" role="tab" data-tab="pine" aria-selected="false">Pine Script</button>
+    <button class="tab" role="tab" data-tab="edit" aria-selected="false">Editor</button>
+    <button class="tab" role="tab" data-tab="pine" aria-selected="false">Exportar a Pine</button>
     <button class="tab" role="tab" data-tab="manual" aria-selected="false">Operar</button>
     <button class="tab" role="tab" data-tab="opt" aria-selected="false">Optimizar</button>
     <button class="tab" role="tab" data-tab="auto" aria-selected="false">Automático <span class="autodot" id="autoDot" hidden></span></button>
@@ -486,6 +571,23 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <div class="tpanel" data-panel="manual" hidden><div id="manual"></div></div>
     <div class="tpanel" data-panel="opt" hidden><div id="opt"></div></div>
     <div class="tpanel" data-panel="auto" hidden><div id="auto"></div></div>
+    <div class="tpanel" data-panel="edit" hidden>
+      <div class="edbar">
+        <button class="edname" id="edName" title="Abrir otro indicador o estrategia"><span></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+        <span class="edkind" id="edKind"></span>
+        <span class="edst" id="edSt" role="status"></span>
+        <button class="mini" id="edNew">Nuevo</button>
+        <button class="mini" id="edMore">Más</button>
+        <button class="mini" id="edHelpBt" aria-pressed="false">Funciones</button>
+        <button class="mini" id="edSave" title="Ctrl+S">Guardar</button>
+        <button class="mini pri" id="edAdd" title="Ctrl+Enter">Agregar al gráfico</button>
+      </div>
+      <div class="edmain">
+        <div class="edwrap"><pre id="edNums" aria-hidden="true"></pre><div class="edcode"><pre id="edHl" aria-hidden="true"></pre><textarea id="edText" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código"></textarea></div></div>
+        <div id="edHelp" hidden></div>
+      </div>
+      <div id="edMsg" role="status"></div>
+    </div>
     <div class="tpanel" data-panel="pine" hidden>
       <p class="note" id="pineNote">Pegá este código en el Editor Pine de TradingView para comparar resultados.</p>
       <div style="margin-bottom:8px"><button class="btn ghost" id="copyPine">Copiar código</button></div>
@@ -508,7 +610,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <div class="tvhead"><b id="setTitle">Configuración</b><button class="x" data-scancel aria-label="Cerrar">×</button></div>
     <div class="tvtabs" role="tablist"><button data-stab="in" aria-pressed="true">Entradas</button><button data-stab="st" aria-pressed="false">Estilo</button></div>
     <div class="tvsbody"><div id="instList"></div></div>
-    <div class="tvfoot2"><button class="mini" data-sdef>Predeterminados</button><span style="flex:1"></span><button class="btn ghost" data-scancel>Cancelar</button><button class="btn" data-sok>Aceptar</button></div>
+    <div class="tvfoot2"><button class="mini" data-sdef title="Volver a los valores de fábrica">Restablecer</button><button class="mini" data-ssave title="Usar estos valores cada vez que lo agregue">Predeterminar</button><span style="flex:1"></span><button class="btn ghost" data-scancel>Cancelar</button><button class="btn" data-sok>Aceptar</button></div>
   </div>
 </div>
 <aside class="drawer" id="stratDrawer" aria-label="Estrategia" aria-hidden="true">
@@ -523,10 +625,8 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
     <div id="coder" hidden>
       <div id="coderParams"></div>
       <div class="err" id="codeErr"></div>
-      <details class="ssec" data-sec="Código"><summary>Código (avanzado)</summary>
-      <p class="hint">JavaScript con las mismas fórmulas que Pine: <code>ta.ema, ta.sma, ta.rma, ta.rsi, ta.atr, ta.dmi, ta.macd, ta.bb, ta.stoch, ta.supertrend, ta.crossover, ta.crossunder…</code></p>
-      <textarea class="code" id="code" spellcheck="false" aria-label="Código de la estrategia"></textarea>
-      </details>
+      <button class="btn ghost" id="editCode" style="width:100%;margin:10px 0">Editar el código</button>
+      <textarea id="code" hidden></textarea>
       <div id="coderCfg"></div>
     </div>
     <details class="ssec" data-sec="Empezar de cero"><summary>Empezar de cero</summary>
@@ -548,6 +648,14 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   <div class="dhead"><h2>Ajustes y datos</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="dbody" id="dataBody"></div>
 </aside>
+<div class="tvdlg" id="openDlg" hidden>
+  <div class="tvbox small" role="dialog" aria-label="Abrir script">
+    <div class="tvhead"><b id="openTitle">Abrir</b><button class="x" data-oclose aria-label="Cerrar">×</button></div>
+    <div class="tvlist" id="openList"></div>
+  </div>
+</div>
+<div class="tvdlg" id="askDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="askT"><b id="askT"></b><p id="askP"></p><input class="txt" id="askIn" autocomplete="off" aria-labelledby="askT"><div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button class="btn" id="askOk">Aceptar</button></div></form></div>
+<div class="stale" id="stale" hidden><span>Hay cambios guardados desde otro dispositivo.</span><button class="btn" id="staleGo">Actualizar</button></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="pick" id="pick" hidden>
   <div class="pbox" role="dialog" aria-label="Buscar símbolo">
@@ -1218,14 +1326,153 @@ plotshape(sellStudy, 'Sell', shape.triangledown, location.abovebar, #EE82EE, tex
 
 </script>
 <script>
-(() => {
+/* ===== Guardado en la nube (opcional) =====
+   La app siempre guarda en este navegador. Si se conecta la nube (functions/api/sync.js en Cloudflare Pages),
+   cada dato se copia también ahí. Nunca se pisa a ciegas: cada cambio dice sobre qué revisión se hizo, y si
+   otro dispositivo guardó antes, se juntan. Lo que llega de otro dispositivo se aplica al abrir la página,
+   porque la app tiene sus datos en memoria. */
+window.LabSync = (() => {
+  const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
+  // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
+  const LOCAL = new Set(['symCache', 'symbol', 'tf', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'secOpen', 'indCat', 'libOpen',
+    'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp'].map(k => PRE + k));
+  const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
+  let cfg = read('cfg', null), base = read('base', {}), cursor = read('cursor', 0);
+  let st = { state: cfg ? 'wait' : 'off', msg: '', last: read('last', null) };
+  let timer = null, busy = false, again = false, lastPush = 0, lastPull = 0, fails = 0, frozen = false;
+  const held = new Set(), subs = [];
+  const set = (state, msg = '') => { st = { ...st, state, msg }; subs.forEach(f => { try { f(status()); } catch {} }); };
+  const status = () => ({ ...st, on: !!cfg, held: held.size });
+  const hash = (s) => { if (s === null || s === undefined) return ''; let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const mine = () => Object.keys(localStorage).filter(k => k.startsWith(PRE) && !LOCAL.has(k));
+  const dirty = (k) => hash(localStorage.getItem(k)) !== (base[k] ? base[k].h : '');
+  const dirtyKeys = () => [...new Set([...mine(), ...Object.keys(base)])].filter(k => !LOCAL.has(k) && dirty(k));
+
+  async function call(q, opt = {}, key = cfg && cfg.key) {
+    const ac = new AbortController(), h = setTimeout(() => ac.abort(), opt.ms || 15000);
+    let r;
+    try { r = await fetch(API + q, { method: opt.body ? 'POST' : 'GET', body: opt.body, keepalive: !!opt.keepalive, cache: 'no-store', signal: ac.signal, headers: { authorization: 'Bearer ' + encodeURIComponent(key), ...(opt.body ? { 'content-type': 'application/json' } : {}) } }); 
+      const j = await r.json().catch(() => null);
+      if (!j || (r.status === 404 && !j.error)) { const e = new Error('Esta dirección no tiene guardado en la nube. Funciona cuando la app está publicada en Cloudflare Pages.'); e.code = 'none'; throw e; }
+      if (!r.ok) { const e = new Error(j.error || 'HTTP ' + r.status); e.code = r.status; throw e; }
+      return j;
+    } catch (e) { if (e.code) throw e; const x = new Error('Sin conexión con la nube.'); x.code = 'net'; throw x; }
+    finally { clearTimeout(h); }
+  }
+
+  /* ---- juntar lo de acá con lo de otro dispositivo ---- */
+  const body = (x) => { const { id, updated, vers, inputs, ...r } = x; return JSON.stringify(r); };
+  function mergeItem(l, r) {
+    if (JSON.stringify(l) === JSON.stringify(r)) return l;
+    const [win, lose] = (r.updated || 0) > (l.updated || 0) ? [r, l] : [l, r], out = { ...win };
+    // el código que no quedó pasa a ser una versión anterior: no se pierde
+    if (typeof win.code === 'string') {
+      const seen = new Set([win.code]), vs = [...(win.vers || []), ...(lose.vers || []), { t: lose.updated || Date.now(), code: lose.code }].sort((a, b) => b.t - a.t);
+      out.vers = vs.filter(v => !seen.has(v.code) && seen.add(v.code)).slice(0, 15);
+    }
+    return out;
+  }
+  function merge(ls, rs) {
+    let l, r; try { l = JSON.parse(ls); r = JSON.parse(rs); } catch { return null; }
+    if (Array.isArray(l) && Array.isArray(r)) {
+      if ([...l, ...r].every(x => typeof x === 'string')) return JSON.stringify([...new Set([...l, ...r])]);
+      if (![...l, ...r].every(x => x && typeof x === 'object' && x.id)) return null;
+      const out = l.map(x => { const y = r.find(z => z.id === x.id); return y ? mergeItem(x, y) : x; }), ids = new Set(l.map(x => x.id)), bodies = new Set(l.map(body));
+      r.forEach(y => { if (!ids.has(y.id) && !bodies.has(body(y))) out.push(y); });
+      return JSON.stringify(out);
+    }
+    return null;
+  }
+  const canMerge = (k) => k !== 'lab:inds';     // los indicadores del gráfico son un estado, no una biblioteca
+  const isMap = (k) => k === 'lab:edDrafts' || k === 'lab:indDef';
+  function apply(docs, link) {
+    for (const d of docs) {
+      if (LOCAL.has(d.k)) continue;
+      const cur = localStorage.getItem(d.k), rh = { rev: d.rev, h: hash(d.v) };
+      let v = d.v, clash = false;
+      if (cur !== d.v && dirty(d.k) && cur !== null && d.v !== null) {
+        let m = canMerge(d.k) ? merge(cur, d.v) : null;
+        if (m === null && isMap(d.k)) try { m = JSON.stringify({ ...JSON.parse(d.v), ...JSON.parse(cur) }); } catch {}
+        if (m !== null) v = m; else if (!link) { v = cur; clash = true; }   // al conectar por primera vez gana lo que ya estaba en la nube
+      } else if (cur !== null && d.v === null && dirty(d.k)) v = cur;       // borrado allá, cambiado acá: se conserva
+      if (v !== cur) { if (v === null) localStorage.removeItem(d.k); else localStorage.setItem(d.k, v); }
+      base[d.k] = clash ? { ...rh, keep: 1 } : rh;
+      cursor = Math.max(cursor, d.rev);
+    }
+    write('base', base); write('cursor', cursor);
+  }
+
+  /* ---- subir ---- */
+  async function push({ force, ...opt } = {}) {
+    if (!cfg || (frozen && !force) || st.state === 'off') return;
+    if (busy) { again = true; return; }
+    const ks = dirtyKeys().filter(k => !held.has(k)); if (!ks.length) { if (st.state !== 'stop') done(); return; }
+    busy = true; set('sync');
+    try {
+      let big = null;
+      while (ks.length) {
+        const ch = []; let size = 0;
+        while (ks.length && ch.length < 20) {
+          const v = localStorage.getItem(ks[0]), n = v ? v.length : 0;
+          if (n > MAX) { big = ks.shift(); continue; }
+          if (ch.length && size + n > 3000000) break;
+          const b = base[ks[0]]; ch.push({ k: ks.shift(), v, base: b ? b.rev : 0, ...(b && b.keep ? { keep: 1 } : {}) }); size += n;
+        }
+        if (!ch.length) break;
+        const r = await call('', { body: JSON.stringify({ changes: ch }), ...opt });
+        r.results.forEach((x, i) => { if (x.ok) base[x.k] = { rev: x.rev, h: hash(ch[i].v) }; else held.add(x.k); });
+        write('base', base);
+      }
+      fails = 0; lastPush = Date.now(); done();
+      if (big) set('stop', `"${big.slice(4)}" ocupa demasiado para la nube y quedó sólo en este navegador.`);
+    } catch (e) { bad(e); }
+    busy = false;
+    if (again) { again = false; touch(); }
+  }
+  function done() { st.last = Date.now(); write('last', st.last); set('ok'); }
+  function bad(e) {
+    set(e.code === 'net' || e.code >= 500 && e.code !== 503 ? 'wait' : 'stop', e.message);
+    if (st.state === 'wait') { clearTimeout(timer); timer = setTimeout(push, Math.min(300000, 5000 * 2 ** fails++)); }
+  }
+  function touch(k) {
+    if (!cfg || frozen || st.state === 'stop' || (k && LOCAL.has(PRE + k))) return;
+    clearTimeout(timer); timer = setTimeout(push, Math.max(1500, 8000 - (Date.now() - lastPush)));
+  }
+  // ¿otro dispositivo guardó algo desde que se abrió la página?
+  async function peek() {
+    if (!cfg || busy || st.state === 'stop' || Date.now() - lastPull < 20000) return; lastPull = Date.now();
+    try { const j = await call('?since=' + cursor); j.docs.forEach(d => { if (!LOCAL.has(d.k) && (!base[d.k] || d.rev > base[d.k].rev)) { if (localStorage.getItem(d.k) === d.v) base[d.k] = { rev: d.rev, h: hash(d.v) }; else held.add(d.k); } }); set(st.state === 'wait' ? 'ok' : st.state, ''); touch(); }
+    catch (e) { bad(e); }
+  }
+  async function pull(link, ms) { const j = await call('?since=' + (link ? 0 : cursor), { ms }); lastPull = Date.now(); apply(j.docs, link); held.clear(); return j; }
+
+  const ready = !cfg ? Promise.resolve() : pull(false, 4000).then(() => { set('ok'); touch(); }, bad);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') peek(); else if (cfg && !frozen) { const n = dirtyKeys().reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0); clearTimeout(timer); push(n < 50000 ? { keepalive: true } : {}); } });
+  setInterval(() => { if (document.visibilityState === 'visible') peek(); }, 90000);
+
+  return {
+    ready, touch, status, frozen: () => frozen, on: (f) => subs.push(f), now: () => push(),
+    check: (key) => call('?since=0', {}, key),
+    async connect(key) { frozen = true; cfg = { key }; base = {}; cursor = 0; try { await pull(true); } catch (e) { cfg = null; frozen = false; throw e; } write('cfg', cfg); location.reload(); },
+    disconnect() { cfg = null; clearTimeout(timer); ['cfg', 'base', 'cursor', 'last'].forEach(k => write(k, null)); base = {}; cursor = 0; held.clear(); st.last = null; set('off'); },
+    history: () => call('?history=1'), version: (id) => call('?version=' + id),
+    // guardar lo pendiente y volver a abrir con lo que llegó de otro dispositivo
+    async refresh() { await push(); location.reload(); },
+    async restore(k, v) { frozen = true; if (base[k]) base[k].keep = 1; localStorage.setItem(k, v); held.delete(k); await push({ force: true }); location.reload(); },
+  };
+})();
+</script>
+<script>
+LabSync.ready.then(() => {
 const LW = window.LightweightCharts;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const store = {
   get(k, d) { try { const v = localStorage.getItem('lab:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) {
-    try { localStorage.setItem('lab:' + k, JSON.stringify(v)); }
+    if (LabSync.frozen()) return;   // se está por recargar la página con datos de la nube
+    try { localStorage.setItem('lab:' + k, JSON.stringify(v)); LabSync.touch(k); }
     catch (e) {
       if (!store._warned) { store._warned = true; setTimeout(() => { store._warned = false; }, 60000);
         setTimeout(() => { try { Alerts.toast('No se pudo guardar', 'El navegador no tiene más espacio para esta página. Abrí Ajustes y datos para hacer una copia de seguridad y borrar sesiones viejas.', 'sell'); } catch {} }, 0); }
@@ -1658,7 +1905,7 @@ hookSync(main);
 
 /* leyendas al estilo TradingView */
 function indRowActions(inst) {
-  return `<span class="acts"><button class="act" data-lhide="${inst.id}" title="Ocultar" aria-label="Ocultar">👁</button><button class="act" data-edit="${inst.id}" title="Configuración" aria-label="Configuración">⚙</button><button class="act" data-del="${inst.id}" title="Quitar" aria-label="Quitar">🗑</button></span>`;
+  return `<span class="acts"><button class="act" data-lhide="${inst.id}" title="Ocultar" aria-label="Ocultar">👁</button><button class="act" data-edit="${inst.id}" title="Configuración" aria-label="Configuración">⚙</button>${inst.type === 'user' ? `<button class="act" data-src="${esc(inst.def)}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="act" data-del="${inst.id}" title="Quitar" aria-label="Quitar">🗑</button></span>`;
 }
 function renderLegends(idx) {
   if (!D || !D.c.length) { $('#mainLegend').innerHTML = ''; return; }
@@ -1693,6 +1940,7 @@ function setLegend(v) { S.legendShow = v; store.set('legendShow', v); const c = 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-legtoggle]')) { setLegend(!S.legendShow); return; }
   const uh = e.target.closest('[data-unhide]'); if (uh) { const inst = S.inds.find(x => x.id === uh.dataset.unhide); if (inst) { inst.hidden = false; save(); buildIndicators(); } return; }
+  const src = e.target.closest('[data-src]'); if (src) { Editor.openDoc('ind', src.dataset.src); return; }
   const del = e.target.closest('[data-del]'), edit = e.target.closest('[data-edit]');
   if (del) { S.inds = S.inds.filter(x => x.id !== del.dataset.del); save(); buildIndicators(); renderInstList(); return; }
   if (edit) { openSettings(edit.dataset.edit); return; }
@@ -1843,8 +2091,9 @@ const Picker = (() => {
     const on = box.querySelector('.prow.on'); on && on.scrollIntoView({ block: 'nearest' });
   }
   function renderTabs() { $('#ptabs').innerHTML = CATS.map(([k, l]) => `<button data-pcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join(''); }
-  function open(callback, current) {
-    cb = callback; q = ''; hi = 0; $('#pq').value = ''; $('#pick').hidden = false; renderTabs(); renderList();
+  function toggleFav(s) { favs = favs.includes(s) ? favs.filter(x => x !== s) : [...favs, s]; store.set('favs', favs); try { Watch.tick(); Watch.render(); } catch {} }
+  function open(callback, current, typed = '') {
+    cb = callback; q = typed; hi = 0; $('#pq').value = typed; $('#pick').hidden = false; renderTabs(); renderList();
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => $('#pq').focus(), 30);
     loadList().then(renderList);
   }
@@ -1862,7 +2111,7 @@ const Picker = (() => {
     if (e.target.id === 'pick' || e.target.closest('[data-pclose]')) { close(); return; }
     const t = e.target.closest('[data-pcat]'); if (t) { cat = t.dataset.pcat; hi = 0; renderTabs(); renderList(); return; }
     const f = e.target.closest('[data-fav]');
-    if (f) { const s = f.dataset.fav; favs = favs.includes(s) ? favs.filter(x => x !== s) : [s, ...favs]; store.set('favs', favs); renderList(); return; }
+    if (f) { toggleFav(f.dataset.fav); renderList(); return; }
     if (e.target.closest('#pRefresh')) { loadList(true).then(renderList); renderList(); return; }
     const r = e.target.closest('[data-psym]'); if (r) choose(r.dataset.psym);
   });
@@ -1872,7 +2121,7 @@ const Picker = (() => {
     e.preventDefault(); inp.blur();
     open((sym) => { inp.value = sym; inp.dispatchEvent(new Event('change', { bubbles: true })); }, inp.value);
   });
-  return { open, name, loadList };
+  return { open, name, loadList, toggleFav, fmtP, favs: () => favs };
 })();
 
 const shownErr = new Set();
@@ -1883,7 +2132,7 @@ function reportErr(where, e) {
 async function load(keepView = false) {
   const id = ++S.loadId;
   closeWS();
-  $('#symbol').value = S.symbol;
+  $('#symbol').value = S.symbol; try { Watch.render(); } catch {}
   if (!keepView) showOverlay(`<div class="spinner"></div><p>Cargando ${esc(S.symbol)} en ${esc(TFS.find(x => x[0] === S.tf)?.[1])}…</p>`);
   setStatus('', 'Conectando');
   let bars;
@@ -2204,6 +2453,8 @@ const INDINFO = {
   vol: ['Volumen', 'Volumen de cada vela.'], btf: ['Señales', 'Buy/Sell por ruptura, OBOS, divergencias RSI y zonas.'],
 };
 const GROUPS = ['Medias móviles', 'Tendencia', 'Osciladores', 'Volatilidad', 'Volumen', 'Señales'];
+// configuración con la que se agrega cada indicador (Configuración → Guardar como predeterminado)
+const indDef = (key) => JSON.parse(JSON.stringify(store.get('indDef', {})[key] || {}));
 const IndDlg = (() => {
   let cat = store.get('indCat', 'built'), q = '', favs = store.get('indFavs', []), just = null;
   const items = () => [
@@ -2214,7 +2465,7 @@ const IndDlg = (() => {
   const row = (it) => `<div class="irow ${just === it.key ? 'just' : ''}" data-ikey="${esc(it.key)}" role="button" tabindex="0"><button class="star ${favs.includes(it.key) ? 'on' : ''}" data-fav="${esc(it.key)}" aria-label="${favs.includes(it.key) ? 'Quitar de favoritos' : 'Agregar a favoritos'}">${favs.includes(it.key) ? '★' : '☆'}</button>
     <div class="nm"><b>${esc(it.name)}</b><span>${esc(it.desc)}</span></div>${onChart(it) ? `<span class="on-chart">en el gráfico${onChart(it) > 1 ? ' ×' + onChart(it) : ''}</span>` : `<span class="ichip">${esc(it.where)}</span>`}<span class="addok">✓ agregado</span></div>`;
   function nav() {
-    const C = [['fav', '★ Favoritos', favs.length], ['chart', 'En el gráfico', S.inds.length], ['mine', 'Mis indicadores', IndLib.length], ['built', 'Integrados', null]];
+    const C = [['fav', '★ Favoritos', favs.length], ['chart', 'En el gráfico', S.inds.length], ['mine', 'Mis indicadores', IndLib.length], ['tpl', 'Plantillas', Tpl.count()], ['built', 'Integrados', null]];
     $('#indNav').innerHTML = C.map(([k, l, n]) => `<button data-cat="${k}" aria-pressed="${!q && cat === k}">${l}${n !== null ? `<span class="cnt">${n}</span>` : ''}</button>`).join('');
     const on = $('#indNav [aria-pressed="true"]'); if (on && innerWidth < 700) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
@@ -2232,16 +2483,18 @@ const IndDlg = (() => {
     }
     if (cat === 'fav') { const R = all.filter(it => favs.includes(it.key)); box.innerHTML = R.length ? R.map(row).join('') : `<p class="hint" style="padding:16px">Tocá la ☆ de cualquier indicador para tenerlo acá a mano.</p>`; return; }
     if (cat === 'chart') { box.innerHTML = S.inds.length ? S.inds.map(chartRow).join('') : `<p class="hint" style="padding:16px">No hay indicadores en el gráfico. Agregá uno desde Integrados o Mis indicadores.</p>`; return; }
+    if (cat === 'tpl') { box.innerHTML = Tpl.html(); return; }
     if (cat === 'mine') { box.innerHTML = `<div id="indLib"></div>`; try { IndUI.render(); } catch {} return; }
     box.innerHTML = GROUPS.map(g => { const R = all.filter(it => !it.def && it.grp === g); return R.length ? `<div class="tvgrp">${g}</div>` + R.map(row).join('') : ''; }).join('');
   }
   function render() { nav(); list(); }
   function add(it) {
-    if (it.def) { const used = new Set(S.inds.map(i => i.color)); S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: it.def, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0] }); }
+    if (it.def) { const used = new Set(S.inds.map(i => i.color)); S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: it.def, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0], ...indDef(it.key) }); }
     else {
       const def = IND[it.type]; if (def.custom && S.inds.some(i => i.type === it.type)) { Alerts.toast('Ya está en el gráfico', def.label + ' se puede agregar una sola vez.', ''); return; }
       const p = Object.fromEntries(Object.entries(def.params).map(([k, v]) => [k, v[1]])), used = new Set(S.inds.map(i => i.color));
-      S.inds.push({ id: 'i' + Date.now().toString(36), type: it.type, p, color: PALETTE.find(c => !used.has(c)) || PALETTE[0] });
+      const own = indDef(it.key);
+      S.inds.push({ id: 'i' + Date.now().toString(36), type: it.type, p: { ...p, ...own.p }, color: own.color || PALETTE.find(c => !used.has(c)) || PALETTE[0] });
     }
     save(); buildIndicators(); try { Multi.redraw(); } catch {}
     just = it.key; render(); setTimeout(() => { if (just === it.key) { just = null; if (!$('#indDlg').hidden) list(); } }, 1500);
@@ -2249,6 +2502,7 @@ const IndDlg = (() => {
   $('#indDlg').addEventListener('click', (e) => {
     if (e.target.id === 'indDlg' || e.target.closest('[data-dclose]')) { close(); return; }
     const c = e.target.closest('[data-cat]'); if (c) { cat = c.dataset.cat; store.set('indCat', cat); q = ''; $('#indQ').value = ''; render(); return; }
+    const tp = e.target.closest('[data-tpl]'); if (tp) { Tpl.act(tp.dataset.tpl, tp.dataset.id); return; }
     const f = e.target.closest('[data-fav]'); if (f) { const k = f.dataset.fav; favs = favs.includes(k) ? favs.filter(x => x !== k) : [...favs, k]; store.set('indFavs', favs); render(); return; }
     const hd = e.target.closest('[data-ihide]'); if (hd) { const inst = S.inds.find(i => i.id === hd.dataset.ihide); inst.hidden = !inst.hidden; save(); buildIndicators(); render(); return; }
     const st = e.target.closest('[data-iset]'); if (st) { openSettings(st.dataset.iset); return; }
@@ -2283,6 +2537,11 @@ $('#setDlg').addEventListener('click', (e) => {
   if (e.target.id === 'setDlg' || e.target.closest('[data-scancel]')) { closeSettings(true); return; }
   if (e.target.closest('[data-sok]')) { closeSettings(false); return; }
   const t = e.target.closest('[data-stab]'); if (t) { setTab = t.dataset.stab; renderInstList(); return; }
+  if (e.target.closest('[data-ssave]')) {
+    const inst = S.inds.find(i => i.id === setTarget); if (!inst) return;
+    store.set('indDef', { ...store.get('indDef', {}), [inst.type === 'user' ? 'u:' + inst.def : 'b:' + inst.type]: { p: { ...inst.p }, color: inst.color } });
+    Alerts.toast('Guardado como predeterminado', 'La próxima vez que lo agregues va a tener estos valores.', ''); return;
+  }
   if (e.target.closest('[data-sdef]')) {
     const inst = S.inds.find(i => i.id === setTarget); if (!inst) return;
     inst.p = inst.type === 'user' ? {} : Object.fromEntries(Object.entries(IND[inst.type].params).map(([k, v]) => [k, v[1]]));
@@ -2454,11 +2713,7 @@ $('#coderParams') && $('#coderParams').addEventListener('change', (e) => {
   const lines = S.code.split('\n'); lines[p.line] = lines[p.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${v};`);
   S.code = lines.join('\n'); $('#code').value = S.code; save(); autoRun();
 });
-$('#code').addEventListener('input', debounce(() => { S.code = $('#code').value; save(); try { Lib.render(); renderCodeParams(); } catch {} }, 400));
-$('#code').addEventListener('keydown', (e) => {
-  if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); }
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#runBt').click();
-});
+$('#editCode').onclick = () => { const id = Lib.curId(); if (id && Lib.get(id).mode === 'code') Editor.openDoc('strat', id); else Lib.saveAs().then(ok => { if (ok) Editor.openDoc('strat', Lib.curId()); }); };
 $('#runBt').onclick = () => {
   S.code = $('#code').value; save(); runStrategy();
   if ($('#codeErr').textContent) { $('#codeErr').scrollIntoView({ block: 'center' }); return; }
@@ -3670,7 +3925,7 @@ const Draw = (() => {
   const undo = [];
   const snap = () => { undo.push(JSON.stringify(list)); if (undo.length > 50) undo.shift(); };
   const COLORS = ['#2962ff', '#f23645', '#089981', '#f7a600', '#e040fb', '#ffffff'];
-  let visible = store.get('drawVisible', true), barOpen = store.get('drawBar', false);
+  let visible = store.get('drawVisible', true), barOpen = store.get('drawBar', innerWidth > 700);
   const key = () => 'draw:' + S.symbol;
   const persist = () => store.set(key(), list);
   const uid = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -3977,8 +4232,9 @@ const Draw = (() => {
     const last = store.get('lastBackup', null), kb = size() / 1024;
     const sess = store.get('autoSessions', []), hist = store.get('manual', {}).history || [];
     $('#dataBody').innerHTML = `
-      <div class="sec">Dónde se guarda todo</div>
-      <p class="hint">Configuración, indicadores, estrategia, dibujos, operaciones manuales, sesiones automáticas y alertas se guardan solos en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). La PC y el celular tienen datos separados, y también otro navegador o una dirección distinta.</p>
+      ${Cloud.html()}
+      <div class="sec">En este navegador</div>
+      <p class="hint">${LabSync.status().on ? 'Todo se guarda también acá, así la app funciona sin conexión.' : `Todo se guarda solo en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). Sin la nube, la PC y el celular tienen datos separados.`}</p>
       <div class="kv"><span>Protección contra borrado</span><b class="${persisted ? 'pos' : ''}">${persisted === null ? 'no disponible' : persisted ? 'activada' : 'pedida al navegador'}</b></div>
       <div class="kv"><span>Espacio usado</span><b>${kb.toLocaleString('es-AR', { maximumFractionDigits: 0 })} KB de ~5.000 KB</b></div>
       <div class="kv"><span>Sesiones automáticas</span><b>${sess.length}</b></div>
@@ -3990,6 +4246,7 @@ const Draw = (() => {
       <div class="sec">Liberar espacio</div>
       <button class="btn ghost" id="cleanBt" style="width:100%">Borrar sesiones automáticas terminadas</button>
       <p class="hint" style="margin-top:12px">Si en Brave borrás "cookies y datos de sitios", o si Shields está configurado para borrarlos al cerrar, se pierde lo guardado. Hacé una copia antes.</p>`;
+    $$('#dataBody [data-cl]').forEach(b => { b.onclick = () => Cloud.act(b.dataset.cl, b.dataset.id, render, exportAll); });
     $('#expBt').onclick = exportAll; $('#impBt').onclick = () => $('#importFile').click();
     $('#cleanBt').onclick = () => {
       const s = store.get('autoSessions', []), keep = s.filter(x => x.running);
@@ -4051,18 +4308,27 @@ const Lib = (() => {
   }
   const current = () => list.find(x => x.id === cur);
   const dirty = () => { const c = current(); return !c || !same(c); };
-  function use(id) {
+  function use(id, quiet) {
     const x = list.find(e => e.id === id); if (!x) return;
     S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE;
     $('#code').value = S.code; cur = id; save(); persist(); renderStratForm(); runStrategy();
-    Alerts.toast('Estrategia cargada', x.name, '');
+    if (!quiet) Alerts.toast('Estrategia cargada', x.name, '');
   }
-  function saveCur() { const c = current(); if (!c) return saveAs(); Object.assign(c, snapshot(), { updated: Date.now() }); persist(); render(); Alerts.toast('Estrategia guardada', c.name, ''); }
-  function saveAs(nameIn) {
-    const name = (nameIn ?? prompt('Nombre de la estrategia:', current() ? current().name + ' (copia)' : 'Mi estrategia'))?.trim(); if (!name) return;
+  function saveCur() { const c = current(); if (!c) return saveAs(); if (S.mode === 'code' && c.mode === 'code') pushVer(c, S.code); Object.assign(c, snapshot(), { updated: Date.now() }); persist(); render(); Alerts.toast('Estrategia guardada', c.name, ''); }
+  async function saveAs(nameIn) {
+    const name = nameIn || await ask('Guardar estrategia', { value: current() ? current().name + ' (copia)' : 'Mi estrategia', ok: 'Guardar' }); if (!name) return false;
     const x = { id: uid(), name, updated: Date.now(), ...snapshot() }; list.unshift(x); cur = x.id; persist(); render();
-    Alerts.toast('Estrategia guardada', name, '');
+    Alerts.toast('Estrategia guardada', name, ''); return true;
   }
+  // desde el editor: guardar el código en la biblioteca (nueva si no hay id)
+  function putCode(id, name, code) {
+    let x = list.find(y => y.id === id);
+    if (x) { pushVer(x, code); x.code = code; x.updated = Date.now(); if (cur === id && S.mode === 'code') x.cfg = { ...S.cfg }; }
+    else { x = { id: uid(), name, updated: Date.now(), mode: 'code', strat: { ...DEF_STRAT }, cfg: { ...S.cfg }, code }; list.unshift(x); }
+    persist(); render(); return x.id;
+  }
+  function rename(id, name) { const x = list.find(y => y.id === id); if (x) { x.name = name; x.updated = Date.now(); persist(); render(); } }
+  function restore(x) { list.unshift(x); persist(); render(); }
   const fileOf = (x) => ({ app: 'laboratorio-estrategias', tipo: 'estrategia', version: 1, nombre: x.name, modo: x.mode, configuracion: x.mode === 'code' ? undefined : x.strat, capital: x.cfg, codigo: x.mode === 'code' ? x.code : undefined });
   function exportOne(x) {
     const blob = new Blob([JSON.stringify(fileOf(x), null, 2)], { type: 'application/json' });
@@ -4102,13 +4368,14 @@ const Lib = (() => {
     if (open) {
       h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Código' : 'Constructor'} · ${fdate(x.updated)}</span></div>
           ${x.id === cur ? '<span class="hint" style="margin:0 6px">en uso</span>' : `<button class="mini" data-use="${x.id}">Usar</button>`}
-          <button class="mini" data-exp="${x.id}" title="Descargar archivo">⬇</button><button class="mini" data-copy="${x.id}" title="Copiar como texto">⧉</button><button class="mini" data-ren="${x.id}" title="Renombrar">✎</button><button class="mini danger" data-del="${x.id}" title="Borrar">×</button></div>`).join('')
-        + `<div class="datarow"><button class="btn" data-lib="paste">Insertar estrategia</button><button class="btn ghost" data-lib="file">Desde archivo</button></div>`;
+          ${x.mode === 'code' ? `<button class="mini" data-code="${x.id}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="mini" data-exp="${x.id}" title="Descargar archivo">⬇</button><button class="mini" data-copy="${x.id}" title="Copiar como texto">⧉</button><button class="mini" data-ren="${x.id}" title="Renombrar">✎</button><button class="mini danger" data-del="${x.id}" title="Borrar">×</button></div>`).join('')
+        + `<div class="datarow"><button class="btn" data-lib="new">Crear con código</button><button class="btn ghost" data-lib="paste">Insertar</button><button class="btn ghost" data-lib="file">Desde archivo</button></div>`;
       if (paste) h += `<div class="libpaste"><textarea id="libText" placeholder="Pegá acá la estrategia: el texto que te paso (empieza con { ) o código JavaScript con longEntry y shortEntry." spellcheck="false"></textarea>
         <div class="err" id="libErr"></div><div class="datarow"><button class="btn ghost" data-lib="pastecancel">Cancelar</button><button class="btn" data-lib="pasteok">Insertar</button></div></div>`;
       h += `</div>`;
     }
     box.innerHTML = h;
+    try { Editor.follow(); } catch {}
   }
   const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.json,.js,.txt'; fileIn.hidden = true; document.body.appendChild(fileIn);
   fileIn.addEventListener('change', async () => { const f = fileIn.files[0]; fileIn.value = ''; if (!f) return; try { insert(await f.text(), f.name.replace(/\.(json|js|txt)$/i, '')); } catch (e) { Alerts.toast('No se pudo insertar', e.message, 'sell'); } });
@@ -4116,6 +4383,8 @@ const Lib = (() => {
     const b = e.target.closest('button'); if (!b) return;
     const L = b.dataset.lib, find = (id) => list.find(x => x.id === id);
     if (L === 'toggle') { open = !open; paste = false; persist(); }
+    if (L === 'new') return Editor.create('strat');
+    if (b.dataset.code) return Editor.openDoc('strat', b.dataset.code);
     if (L === 'save') return saveCur();
     if (L === 'saveas') return saveAs();
     if (L === 'paste') { paste = true; render(); setTimeout(() => $('#libText') && $('#libText').focus(), 30); return; }
@@ -4125,15 +4394,15 @@ const Lib = (() => {
     if (b.dataset.use) { if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`)) return; use(b.dataset.use); }
     if (b.dataset.exp) exportOne(find(b.dataset.exp));
     if (b.dataset.copy) copyOne(find(b.dataset.copy));
-    if (b.dataset.ren) { const x = find(b.dataset.ren), n = prompt('Nuevo nombre:', x.name); if (n && n.trim()) { x.name = n.trim(); persist(); } }
-    if (b.dataset.del) { const x = find(b.dataset.del); if (list.length > 1 && confirm(`¿Borrar "${x.name}" de la biblioteca?`)) { list = list.filter(y => y.id !== x.id); if (cur === x.id) cur = list[0].id; persist(); } }
+    if (b.dataset.ren) { const x = find(b.dataset.ren); ask('Renombrar estrategia', { value: x.name }).then(n => n && rename(x.id, n)); return; }
+    if (b.dataset.del) { const x = find(b.dataset.del); if (list.length > 1 && confirm(`¿Borrar "${x.name}" de la biblioteca? La podés recuperar desde el Editor → Abrir.`)) { toTrash('strat', x); list = list.filter(y => y.id !== x.id); if (cur === x.id) cur = list[0].id; persist(); } }
     render();
   });
   function addSnap(snap, name) {
     const x = { id: uid(), name, updated: Date.now(), mode: snap.mode, strat: JSON.parse(JSON.stringify(snap.strat || {})), cfg: { ...(snap.cfg || {}) }, code: snap.code || DEF_CODE };
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
-  return { render, name: () => (current() ? current().name : null), saveAs, addSnap };
+  return { render, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
 })();
 
 
@@ -4313,8 +4582,9 @@ const Ctx = (() => {
     box.innerHTML = `<div class="ctx-h">${title}</div>` + items.map((it, k) => {
       if (it.swatches) return `<div class="ctx-sw">${it.swatches.map((c, j) => { acts['s' + k + '_' + j] = () => it.pick(c); return `<button data-a="s${k}_${j}" style="background:${c}" aria-label="Color" ${it.cur === c ? 'aria-pressed="true"' : ''}></button>`; }).join('')}</div>`;
       if (it.sep) return '<div class="ctx-sep"></div>';
+      if (it.head) return `<div class="ctx-h" style="margin-top:4px">${it.head}</div>`;
       acts['a' + k] = it.run;
-      return `<button class="ctx-i ${it.danger ? 'danger' : ''}" data-a="a${k}" role="menuitem"><span class="ctx-ic">${it.icon || ''}</span>${it.label}</button>`;
+      return `<button class="ctx-i ${it.danger ? 'danger' : ''}" data-a="a${k}" role="menuitem">${it.icon === undefined ? '' : `<span class="ctx-ic">${it.icon}</span>`}${it.label}</button>`;
     }).join('');
     box.hidden = false; scrim.hidden = false;
     if (coarse() || innerWidth < 700) { box.classList.add('sheet'); box.style.left = box.style.top = ''; }
@@ -4384,6 +4654,7 @@ const Ctx = (() => {
   function indMenu(inst, x, y) {
     const def = IND[inst.type], it = [];
     it.push({ icon: '⚙', label: 'Configuración', run: () => openSettings(inst.id) });
+    if (inst.type === 'user') it.push({ icon: '{ }', label: 'Editar el código', run: () => Editor.openDoc('ind', inst.def) });
     if (inst.type === 'btf') {
       it.push({ icon: '🔔', label: 'Alerta en cada Buy', run: () => Alerts.openForm({ src: 'sig:btfBuy', trig: 'close' }) });
       it.push({ icon: '🔔', label: 'Alerta en cada Sell', run: () => Alerts.openForm({ src: 'sig:btfSell', trig: 'close' }) });
@@ -4420,7 +4691,7 @@ const Ctx = (() => {
   charts.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
   charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
-  return { hide };
+  return { hide, show };
 })();
 
 
@@ -4430,7 +4701,7 @@ const IndUI = (() => {
   const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   function addToChart(def) {
     const used = new Set(S.inds.map(i => i.color));
-    S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: def.id, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0] });
+    S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: def.id, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0], ...indDef('u:' + def.id) });
     save(); buildIndicators(); try { Multi.redraw(); } catch {} try { IndDlg.render(); } catch {}
   }
   function insert(text, fallback) {
@@ -4455,23 +4726,500 @@ const IndUI = (() => {
     box.innerHTML = (IndLib.length ? IndLib.map(d => { const k = 'u:' + d.id, n = S.inds.filter(i => i.def === d.id).length;
         return `<div class="irow" data-ikey="${k}" role="button" tabindex="0"><button class="star ${favs.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favorito">${favs.includes(k) ? '★' : '☆'}</button>
           <div class="nm"><b>${esc(d.name)}</b><span>Indicador propio · tocá para agregar</span></div>${n ? `<span class="on-chart">en el gráfico${n > 1 ? ' ×' + n : ''}</span>` : ''}
-          <button class="ibtn" data-uexp="${d.id}" title="Copiar como texto" aria-label="Copiar">⧉</button><button class="ibtn" data-udel="${d.id}" title="Borrar" aria-label="Borrar">🗑</button></div>`; }).join('')
-        : `<p class="hint" style="padding:12px 16px">Todavía no insertaste indicadores propios. Pasame un Pine Script o describime el indicador y te paso el texto para pegar acá.</p>`)
-      + `<div style="padding:8px 16px"><button class="btn" data-ulib="paste" style="width:100%">Insertar indicador</button></div>`
+          <button class="ibtn" data-uedit="${d.id}" title="Editar el código" aria-label="Editar el código">{ }</button><button class="ibtn" data-uexp="${d.id}" title="Copiar como texto" aria-label="Copiar">⧉</button><button class="ibtn" data-udel="${d.id}" title="Borrar" aria-label="Borrar">🗑</button></div>`; }).join('')
+        : `<p class="hint" style="padding:12px 16px">Todavía no tenés indicadores propios. Creá uno desde una plantilla de código o pegá uno que ya tengas.</p>`)
+      + `<div style="padding:8px 16px"><div class="datarow"><button class="btn" data-ulib="new">Crear indicador</button><button class="btn ghost" data-ulib="paste">Insertar</button></div></div>`
       + (paste ? `<div class="libpaste" style="margin:0 16px 12px"><textarea id="indText" placeholder="Pegá acá el indicador que te paso (código que empieza con // nombre: …, o texto que empieza con { )." spellcheck="false"></textarea><div class="err" id="indErr"></div><div class="datarow"><button class="btn ghost" data-ulib="cancel">Cancelar</button><button class="btn" data-ulib="ok">Insertar</button></div></div>` : '');
   }
   document.addEventListener('click', async (e) => {
     if (!e.target.closest('#indLib')) return;
     const b = e.target.closest('button'); if (!b || b.dataset.fav) return;
     if (b.dataset.ulib === 'paste') { paste = true; render(); setTimeout(() => $('#indText') && $('#indText').focus(), 30); return; }
+    if (b.dataset.ulib === 'new') { Editor.create('ind'); return; }
+    if (b.dataset.uedit) { Editor.openDoc('ind', b.dataset.uedit); return; }
     if (b.dataset.ulib === 'cancel') { paste = false; render(); return; }
     if (b.dataset.ulib === 'ok') { try { insert($('#indText').value); } catch (err) { $('#indErr').textContent = err.message; } return; }
     const d = IndLib.find(x => x.id === (b.dataset.uadd || b.dataset.uexp || b.dataset.udel)); if (!d) return;
     if (b.dataset.uadd) addToChart(d);
     if (b.dataset.uexp) { const t = JSON.stringify({ app: 'laboratorio-estrategias', tipo: 'indicador', version: 1, nombre: d.name, codigo: d.code }); try { await navigator.clipboard.writeText(t); Alerts.toast('Copiado', 'Pegalo en otro dispositivo con Insertar indicador.', ''); } catch { prompt('Copiá este texto:', t); } }
-    if (b.dataset.udel && confirm(`¿Borrar "${d.name}"? También se quita del gráfico.`)) { IndLib = IndLib.filter(x => x !== d); saveIndLib(); S.inds = S.inds.filter(i => i.def !== d.id); save(); buildIndicators(); try { IndDlg.render(); } catch {} }
+    if (b.dataset.udel && confirm(`¿Borrar "${d.name}"? También se quita del gráfico. Lo podés recuperar desde el Editor → Abrir.`)) { toTrash('ind', d); IndLib = IndLib.filter(x => x !== d); saveIndLib(); S.inds = S.inds.filter(i => i.def !== d.id); save(); buildIndicators(); try { IndDlg.render(); Editor.follow(); } catch {} }
   });
-  return { render };
+  return { render, addToChart };
+})();
+
+/* ---------- Diálogo para pedir un texto ---------- */
+function ask(title, { value = '', text = '', ok = 'Aceptar', type = 'text', placeholder = '' } = {}) {
+  return new Promise((res) => {
+    const d = $('#askDlg'), i = $('#askIn'); $('#askT').textContent = title; $('#askP').textContent = text; $('#askP').hidden = !text; $('#askOk').textContent = ok;
+    i.type = type; i.value = value; i.placeholder = placeholder; d.hidden = false; i.focus(); i.select();
+    const end = (v) => { d.hidden = true; d.onclick = d.onkeydown = $('form', d).onsubmit = null; res(v); };
+    $('form', d).onsubmit = (e) => { e.preventDefault(); const v = i.value.trim(); if (v) end(v); };
+    $('#askNo').onclick = () => end(null);
+    d.onclick = (e) => { if (e.target === d) end(null); };
+    d.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
+  });
+}
+
+/* ---------- Plantillas: grupos de indicadores con su configuración ---------- */
+const Tpl = (() => {
+  let list = store.get('indTpl', []);
+  const persist = () => store.set('indTpl', list);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const now = () => S.inds.map(({ err, ...i }) => clone(i));
+  async function create() {
+    const name = await ask('Guardar plantilla de indicadores', { ok: 'Guardar', placeholder: 'Nombre', text: 'Guarda los indicadores del gráfico con su configuración y colores.' }); if (!name) return;
+    const old = list.find(x => x.name === name);
+    if (old) { if (!confirm(`Ya existe "${name}". ¿Reemplazarla?`)) return; old.inds = now(); old.updated = Date.now(); }
+    else list.unshift({ id: 't' + Date.now().toString(36), name, updated: Date.now(), inds: now() });
+    persist(); IndDlg.render(); Alerts.toast('Plantilla guardada', name, '');
+  }
+  function use(id) {
+    const x = list.find(t => t.id === id); if (!x) return;
+    const lost = x.inds.filter(i => i.type === 'user' && !IndLib.some(u => u.id === i.def)).length;
+    S.inds = clone(x.inds).filter(i => IND[i.type] && (i.type !== 'user' || IndLib.some(u => u.id === i.def)));
+    save(); buildIndicators(); try { Multi.redraw(); } catch {} IndDlg.render();
+    Alerts.toast('Plantilla aplicada', x.name + (lost ? ` · ${lost} indicador${lost > 1 ? 'es propios ya no existen' : ' propio ya no existe'}` : ''), '');
+  }
+  function menu(btn) {
+    const r = btn.getBoundingClientRect();
+    Ctx.show(r.left, r.bottom + 4, 'Plantillas de indicadores', [{ icon: '+', label: 'Guardar los del gráfico…', run: create },
+      ...(list.length ? [{ sep: true }, ...list.map(x => ({ icon: '', label: esc(x.name), run: () => use(x.id) })), { sep: true }, { icon: '⚙', label: 'Administrar…', run: () => IndDlg.open('tpl') }] : [])]);
+  }
+  const html = () => `<div style="padding:12px 16px"><button class="btn" data-tpl="new" style="width:100%">Guardar los indicadores del gráfico</button></div>`
+    + (list.length ? list.map(x => `<div class="irow" data-tpl="use" data-id="${esc(x.id)}" role="button" tabindex="0"><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.inds.map(i => i.type === 'user' ? (IndLib.find(u => u.id === i.def) || {}).name || 'propio' : (IND[i.type] || {}).short).join(', '))}</span></div>
+      <button class="mini" data-tpl="upd" data-id="${esc(x.id)}" title="Reemplazar por los indicadores del gráfico">Actualizar</button><button class="ibtn" data-tpl="ren" data-id="${esc(x.id)}" title="Renombrar" aria-label="Renombrar">✎</button><button class="ibtn" data-tpl="del" data-id="${esc(x.id)}" title="Borrar" aria-label="Borrar">🗑</button></div>`).join('')
+      : '<p class="hint" style="padding:0 16px">Armá el gráfico como te gusta y guardalo acá para volver a ponerlo con un toque.</p>');
+  async function act(k, id) {
+    const x = list.find(t => t.id === id);
+    if (k === 'new') return create();
+    if (k === 'use') return use(id);
+    if (k === 'upd' && confirm(`¿Reemplazar "${x.name}" por los indicadores que están en el gráfico?`)) { x.inds = now(); x.updated = Date.now(); }
+    if (k === 'ren') { const n = await ask('Renombrar plantilla', { value: x.name }); if (n) { x.name = n; x.updated = Date.now(); } }
+    if (k === 'del' && confirm(`¿Borrar la plantilla "${x.name}"?`)) list = list.filter(t => t !== x);
+    persist(); IndDlg.render();
+  }
+  $('#openTpl').onclick = (e) => menu(e.currentTarget);
+  return { html, act, count: () => list.length };
+})();
+
+/* ---------- Editor de indicadores y estrategias, al pie del gráfico ---------- */
+// versión anterior de un script de la biblioteca (se guardan las últimas 15)
+function pushVer(x, code) { if (typeof x.code === 'string' && x.code !== code) x.vers = [{ t: x.updated || Date.now(), code: x.code }, ...(x.vers || [])].slice(0, 15); }
+function toTrash(kind, x) { store.set('trash', [{ ...x, kind, gone: Date.now() }, ...store.get('trash', []).filter(y => y.id !== x.id)].slice(0, 30)); }
+const Editor = (() => {
+  const T = $('#edText'), KN = { ind: 'Indicador', strat: 'Estrategia' };
+  const TPL = {
+    ind: [
+      ['Línea sobre el precio', `// nombre: Mi media móvil
+// input(clave, valor inicial, 'Etiqueta') crea un ajuste en Configuración
+const len = input('len', 21, 'Longitud');
+const media = ta.ema(close, len);
+
+return {
+  overlay: true,                 // true = sobre el precio, false = panel propio
+  plots: [
+    { title: 'Media', data: media, color: '#f7a600', width: 2 },
+  ],
+};
+`],
+      ['Oscilador en panel propio', `// nombre: Mi oscilador
+const len = input('len', 14, 'Longitud');
+const suave = input('suave', 9, 'Suavizado');
+const rsi = ta.rsi(close, len);
+const media = ta.sma(rsi, suave);
+
+return {
+  overlay: false,
+  plots: [
+    { title: 'RSI', data: rsi, color: '#7e57c2', width: 2 },
+    { title: 'Media', data: media, color: '#f7a600' },
+  ],
+  hlines: [70, 50, 30],
+};
+`],
+      ['Señales con flechas y alertas', `// nombre: Mis señales
+const rapida = ta.ema(close, input('rapida', 9, 'Media rápida'));
+const lenta = ta.ema(close, input('lenta', 21, 'Media lenta'));
+
+const compra = close.map((_, i) => ta.crossover(rapida, lenta, i));
+const venta = close.map((_, i) => ta.crossunder(rapida, lenta, i));
+
+const markers = [];
+compra.forEach((si, i) => si && markers.push({ i, position: 'below', shape: 'arrowUp', color: '#089981', text: 'Compra' }));
+venta.forEach((si, i) => si && markers.push({ i, position: 'above', shape: 'arrowDown', color: '#f23645', text: 'Venta' }));
+
+return {
+  overlay: true,
+  plots: [
+    { title: 'Rápida', data: rapida, color: '#2962ff' },
+    { title: 'Lenta', data: lenta, color: '#ff6d00' },
+  ],
+  markers,
+  signals: { Compra: compra, Venta: venta },   // aparecen como fuente en Alertas
+};
+`],
+    ],
+    strat: [
+      ['Cruce de medias con stop y objetivo', `// nombre: Mi cruce de medias
+const rapida = 9;      // Media rápida
+const lenta = 21;      // Media lenta
+const stopAtr = 1.5;   // Stop (ATR ×)
+const tpAtr = 3;       // Objetivo (ATR ×)
+
+const f = ta.ema(close, rapida);
+const s = ta.ema(close, lenta);
+const atr = ta.atr(high, low, close, 14);
+
+return {
+  longEntry:  i => ta.crossover(f, s, i),
+  shortEntry: i => ta.crossunder(f, s, i),
+  longExit:   i => false,
+  shortExit:  i => false,
+  stopDist:   i => atr[i] * stopAtr,   // null = sin stop
+  tpDist:     i => atr[i] * tpAtr,     // null = sin objetivo
+  plots: [
+    { title: 'Rápida', data: f, color: '#2962ff' },
+    { title: 'Lenta', data: s, color: '#ff6d00' },
+  ],
+};
+`],
+      ['Rebote con RSI, sólo compras', `// nombre: Mi rebote con RSI
+const largo = 14;        // RSI longitud
+const sobreventa = 30;   // Comprar cuando sale de
+const salida = 60;       // Vender cuando llega a
+const stopPct = 4;       // Stop (%)
+
+const rsi = ta.rsi(close, largo);
+
+return {
+  longEntry:  i => i > 0 && rsi[i - 1] !== null && rsi[i - 1] < sobreventa && rsi[i] >= sobreventa,
+  shortEntry: i => false,
+  longExit:   i => rsi[i] >= salida,
+  shortExit:  i => false,
+  stopDist:   i => close[i] * stopPct / 100,
+  tpDist:     i => null,
+  plots: [],
+};
+`],
+    ],
+  };
+  const HELP = [
+    ['Datos de cada vela', [['open, high, low, close', 'Precios', 'close'], ['volume', 'Volumen', 'volume'], ['time', 'Hora de apertura, en milisegundos', 'time']]],
+    ['Ajustes (sólo indicadores)', [["input('clave', 14, 'Etiqueta')", 'Aparece en Configuración', "input('len', 14, 'Longitud')"], ["input('modo', 'A', 'Modo', ['A', 'B'])", 'Lista para elegir', "input('modo', 'A', 'Modo', ['A', 'B'])"]]],
+    ['Promedios', [['ta.ema(serie, n)', 'Media exponencial', 'ta.ema(close, 21)'], ['ta.sma(serie, n)', 'Media simple', 'ta.sma(close, 50)'], ['ta.wma(serie, n)', 'Media ponderada', 'ta.wma(close, 20)'], ['ta.rma(serie, n)', 'Media de Wilder', 'ta.rma(close, 14)'], ['ta.vwap(high, low, close, volume, time)', 'VWAP diario', 'ta.vwap(high, low, close, volume, time)']]],
+    ['Osciladores', [['ta.rsi(serie, n)', 'RSI', 'ta.rsi(close, 14)'], ['ta.macd(serie, 12, 26, 9)', '{ macd, signal, hist }', 'ta.macd(close, 12, 26, 9)'], ['ta.stoch(high, low, close, 14, 1, 3)', '{ k, d }', 'ta.stoch(high, low, close, 14, 1, 3)']]],
+    ['Tendencia y volatilidad', [['ta.dmi(high, low, close, 14, 14)', '{ plus, minus, adx }', 'ta.dmi(high, low, close, 14, 14)'], ['ta.supertrend(high, low, close, 3, 10)', '{ line, dir }', 'ta.supertrend(high, low, close, 3, 10)'], ['ta.atr(high, low, close, n)', 'Rango promedio', 'ta.atr(high, low, close, 14)'], ['ta.bb(serie, 20, 2)', '{ basis, upper, lower }', 'ta.bb(close, 20, 2)'], ['ta.stdev(serie, n)', 'Desvío estándar', 'ta.stdev(close, 20)']]],
+    ['Niveles y cruces', [['ta.highest(serie, n)', 'Máximo de n velas', 'ta.highest(high, 20)'], ['ta.lowest(serie, n)', 'Mínimo de n velas', 'ta.lowest(low, 20)'], ['ta.pivothigh(serie, izq, der)', 'Máximos de swing', 'ta.pivothigh(high, 5, 5)'], ['ta.pivotlow(serie, izq, der)', 'Mínimos de swing', 'ta.pivotlow(low, 5, 5)'], ['ta.crossover(a, b, i)', '¿a cruza b hacia arriba en la vela i?', 'ta.crossover(a, b, i)'], ['ta.crossunder(a, b, i)', '¿a cruza b hacia abajo en la vela i?', 'ta.crossunder(a, b, i)'], ['ta.change(serie)', 'Diferencia con la vela anterior', 'ta.change(close)']]],
+  ];
+  let drafts = store.get('edDrafts', {}), doc = null, badLine = 0, checkId = 0;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const item = (d = doc) => d && d.id ? (d.kind === 'ind' ? IndLib.find(x => x.id === d.id) : Lib.get(d.id)) : null;
+  const inUse = () => doc.kind === 'strat' && !!doc.id && Lib.isCur(doc.id) && S.mode === 'code';
+  const saved = () => { const x = item(); return x ? x.code : null; };
+  const onChart = () => !!doc.id && (doc.kind === 'ind' ? S.inds.some(i => i.def === doc.id) : inUse());
+  const dirty = () => T.value !== saved();
+  const keepDraft = () => {
+    if (!doc) return;
+    if (!dirty() || T.value === doc.tpl) { if (!(doc.key in drafts)) return; delete drafts[doc.key]; }
+    else { const o = drafts[doc.key]; if (o && o.code === T.value && o.name === doc.name) return; drafts[doc.key] = { kind: doc.kind, id: doc.id, name: doc.name, code: T.value, t: Date.now(), ...(inUse() && T.value === S.code ? { live: 1 } : {}) }; }
+    store.set('edDrafts', drafts);
+  };
+  const draftSoon = debounce(() => { keepDraft(); bar(); }, 300);
+
+  /* ---- pintar ---- */
+  const RX = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?|`(?:\\.|[^`\\])*`?)|\b(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b|\b(const|let|var|return|if|else|for|while|of|in|function|new|true|false|null|undefined|break|continue|typeof|do|switch|case|default)\b|\b(ta\.\w+|input|open|high|low|close|volume|time|lab)\b/g;
+  function hl(s) {
+    let out = '', p = 0;
+    s.replace(RX, (m, c, str, n, k, f, at) => { out += esc(s.slice(p, at)) + `<i class="${c ? 'hc' : str ? 'hs' : n ? 'hn' : k ? 'hk' : 'hf'}">${esc(m)}</i>`; p = at + m.length; return m; });
+    return out + esc(s.slice(p)) + '\n';
+  }
+  function paint() {
+    $('#edHl').innerHTML = hl(T.value);
+    const n = T.value.split('\n').length; let h = '';
+    for (let i = 1; i <= n; i++) h += (i === badLine ? `<span class="bad">${i}</span>` : i) + '\n';
+    $('#edNums').innerHTML = h; scroll();
+  }
+  function scroll() { const h = $('#edHl'); h.scrollTop = T.scrollTop; h.scrollLeft = T.scrollLeft; $('#edNums').scrollTop = T.scrollTop; }
+  function bar() {
+    const x = item(), d = dirty(), on = onChart();
+    $('#edName span').textContent = doc.name || 'Sin título'; $('#edKind').textContent = KN[doc.kind];
+    $('#edSt').textContent = !doc.id ? 'Borrador sin guardar' : d ? 'Cambios sin guardar (el borrador queda en este navegador)' : 'Guardado · ' + fdate(x.updated);
+    $('#edSave').disabled = !!doc.id && !d;
+    $('#edAdd').disabled = on && !d; $('#edAdd').textContent = on ? (d ? 'Actualizar en el gráfico' : 'En el gráfico') : doc.kind === 'ind' ? 'Agregar al gráfico' : 'Usar en el gráfico';
+  }
+  function say(t, kind = '', line = 0) { const m = $('#edMsg'); m.textContent = t; m.className = kind; m.hidden = !t; if (badLine !== line) { badLine = line; paint(); } }
+  function load(d, code) { doc = d; T.value = code; badLine = 0; T.scrollTop = T.scrollLeft = 0; paint(); bar(); say(''); store.set('edCur', { key: d.key, kind: d.kind, id: d.id }); }
+
+  /* ---- abrir y crear ---- */
+  // lo último que se vio: el borrador; si la estrategia está en uso con ajustes sin guardar, esos ajustes
+  const textOf = (dr) => dr && !dr.live ? dr.code : inUse() ? S.code : saved();
+  function openDoc(kind, id) {
+    const key = kind + ':' + id; if (doc && doc.key === key && item()) { show(); return; }
+    keepDraft();
+    const d = { kind, id, key }, x = item(d); if (!x) return;
+    d.name = x.name; doc = d; const dr = drafts[key]; load(d, textOf(dr)); show();
+  }
+  function openDraft(key) { const o = drafts[key]; if (!o) return; keepDraft(); load({ kind: o.kind, id: null, key, name: o.name }, o.code); show(); }
+  function create(kind, k = 0) {
+    keepDraft();
+    const code = TPL[kind][k][1]; load({ kind, id: null, key: 'new:' + uid(), name: 'Sin título', tpl: code }, code); show(); T.setSelectionRange(0, 0); T.focus({ preventScroll: true }); T.scrollTop = 0; scroll();
+  }
+  function show() { closeDrawers(); IndDlg.close(); $('.tab[data-tab="edit"]').click(); if ($('#tester').getBoundingClientRect().height < 260) { $('#tester').style.height = Math.min(innerHeight - 180, 360) + 'px'; } scroll(); }
+
+  /* ---- revisar ---- */
+  const lineOf = (() => {
+    const get = (e) => { const m = /(?:<anonymous>|Function):(\d+):\d+/.exec(e && e.stack || ''); return m ? +m[1] : 0; };
+    let off = 0; try { new Function('a', '"use strict";\nthrow new Error("x")')(); } catch (e) { off = get(e); }
+    return (e) => { const n = get(e); return n && off ? Math.max(0, n - off + 1) : 0; };
+  })();
+  // error de sintaxis: new Function no dice la línea, un <script> sí. La función queda sin ejecutar.
+  function syntax(code) {
+    try { new Function('open', 'high', 'low', 'close', 'volume', 'time', 'ta', 'input', 'lab', '"use strict";\n' + code); return Promise.resolve(null); }
+    catch (e) {
+      return new Promise((res) => {
+        const s = document.createElement('script'), u = URL.createObjectURL(new Blob(['(function(){"use strict";\n' + code + '\n});'], { type: 'text/javascript' }));
+        let line = 0; const on = (ev) => { if (ev.filename === u) { line = Math.max(0, ev.lineno - 1); ev.preventDefault(); } };
+        const end = () => { window.removeEventListener('error', on); s.remove(); URL.revokeObjectURL(u); res({ msg: e.message, line: Math.min(line, code.split('\n').length) }); };
+        window.addEventListener('error', on); s.onload = s.onerror = end; s.src = u; document.head.appendChild(s);
+      });
+    }
+  }
+  const PINE = /^\s*\/\/\s*@version|^\s*(?:indicator|strategy)\s*\(/m;
+  let tested = null;   // ya revisado al guardar: no volver a pisar ese mensaje
+  const lintSoon = debounce(async () => { if (T.value === tested) return; const id = ++checkId, e = await syntax(T.value); if (id !== checkId) return; if (PINE.test(T.value)) return say('Esto es Pine Script. El editor usa JavaScript con las mismas funciones ta.*, así que hay que convertirlo.', 'bad'); e ? say(`Línea ${e.line || '?'}: ${e.msg}`, 'bad', e.line) : say(''); }, 600);
+  // corre el código con las velas del gráfico. El borrador ya está guardado, así que un código que cuelga no se queda pegado al gráfico.
+  async function test() {
+    const code = T.value; checkId++; tested = code;
+    if (PINE.test(code)) { say('Esto es Pine Script. El editor usa JavaScript con las mismas funciones ta.*, así que hay que convertirlo.', 'bad'); return null; }
+    const se = await syntax(code); if (se) { say(`Línea ${se.line || '?'}: ${se.msg}`, 'bad', se.line); return null; }
+    if (!D || !D.c.length) return { note: 'No se pudo probar porque el gráfico no tiene velas.' };
+    try {
+      if (doc.kind === 'ind') {
+        const { r } = runUser({ code }, {}, D);
+        if (typeof r.longEntry === 'function') throw new Error('Esto es una estrategia. Creala con Nuevo → Estrategia.');
+        const bad = (r.plots || []).filter(p => !Array.isArray(p.data) || p.data.length !== D.c.length);
+        if (bad.length) throw new Error(`La línea "${bad[0].title || 'sin título'}" necesita data con un valor por vela.`);
+        if (!['plots', 'markers', 'levels', 'barColors', 'table'].some(k => r[k])) throw new Error('Falta devolver algo para dibujar: return { plots: [...] }.');
+        return {};
+      }
+      const st = runBacktest(S.bars, compileCode(code, S.bars), S.cfg).stats;
+      return { st };
+    } catch (e) { const l = lineOf(e); say((l ? `Línea ${l}: ` : '') + e.message, 'bad', l); return null; }
+  }
+
+  /* ---- guardar ---- */
+  const titleIn = (code) => { const m = code.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); return m ? m[1].trim() : ''; };
+  let saving = false;
+  async function saveDoc(copy) {
+    if (saving) return false; saving = true;
+    try {
+      keepDraft();
+      const r = await test(); if (!r) { $('#edSt').textContent = 'No se guardó: hay un error. El borrador está a salvo.'; return false; }
+      let name = doc.name;
+      if (!doc.id || copy) { name = await ask(copy ? 'Guardar una copia' : `Guardar ${KN[doc.kind].toLowerCase()}`, { value: copy ? doc.name + ' (copia)' : titleIn(T.value), ok: 'Guardar', placeholder: 'Nombre' }); if (!name) return false; }
+      const used = inUse(), code = T.value, old = doc.key, id = copy ? null : doc.id;
+      let nid = id;
+      if (doc.kind === 'ind') {
+        const x = item();
+        if (id && x) { pushVer(x, code); x.code = code; x.updated = Date.now(); }
+        else { nid = 'u' + uid(); IndLib.unshift({ id: nid, name, code, updated: Date.now() }); }
+        saveIndLib();
+      } else nid = Lib.putCode(id, name, code);
+      delete drafts[old];
+      store.set('edDrafts', drafts);
+      doc = { kind: doc.kind, id: nid, key: doc.kind + ':' + nid, name }; store.set('edCur', { key: doc.key, kind: doc.kind, id: nid });
+      if (doc.kind === 'ind' && onChart()) { save(); buildIndicators(); }
+      if (used && !copy) Lib.use(nid, true);
+      say(r.note || (r.st ? result(r.st) : 'Guardado, sin errores.'), 'good'); bar(); return true;
+    } finally { saving = false; }
+  }
+  const pct = (v) => (v >= 0 ? '+' : '') + v.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + '%';
+  const result = (st) => !st || !st.trades ? 'Guardado, sin errores. No hubo operaciones en estas velas.' : `Guardado, sin errores. En ${S.symbol}: ${st.trades} operaciones, ${st.winRate.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% ganadoras, resultado ${pct(st.netPct)}.`;
+  async function add() {
+    if ((dirty() || !doc.id) && !await saveDoc()) return;
+    if (doc.kind === 'ind') { if (!onChart()) IndUI.addToChart(item()); }
+    else { if (!S.stratOn) { S.stratOn = true; $('#stratOn').checked = true; } if (!inUse()) Lib.use(doc.id, true); }
+    bar();
+  }
+
+  /* ---- listas y menús ---- */
+  const row = (a, x, sub, extra = '') => `<div class="irow" data-oa="${a}" data-id="${esc(x.id)}" data-kind="${x.kind || ''}" role="button" tabindex="0"><div class="nm"><b>${esc(x.name || 'Sin título')}</b><span>${esc(sub)}</span></div>${extra}</div>`;
+  function openList() {
+    keepDraft();
+    const dr = Object.entries(drafts).filter(([, d]) => !d.id || !item(d)).sort((a, b) => b[1].t - a[1].t), st = Lib.all().filter(x => x.mode === 'code'), tr = store.get('trash', []);
+    const mark = (k) => drafts[k] ? ' · con cambios sin guardar' : '';
+    $('#openTitle').textContent = 'Abrir';
+    $('#openList').innerHTML = (dr.length ? '<div class="tvgrp">Borradores sin guardar</div>' + dr.map(([k, d]) => row('draft', { id: k, name: titleIn(d.code) || d.name }, KN[d.kind] + ' · ' + fdate(d.t), `<button class="ibtn" data-oa="deldraft" data-id="${esc(k)}" title="Descartar" aria-label="Descartar borrador">🗑</button>`)).join('') : '')
+      + '<div class="tvgrp">Mis indicadores</div>' + (IndLib.map(x => row('open', { ...x, kind: 'ind' }, (x.updated ? fdate(x.updated) : 'Indicador') + mark('ind:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguno.</p>')
+      + '<div class="tvgrp">Estrategias en código</div>' + (st.map(x => row('open', { ...x, kind: 'strat' }, fdate(x.updated) + mark('strat:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguna.</p>')
+      + (tr.length ? '<div class="tvgrp">Borrados</div>' + tr.map(x => row('untrash', x, `${KN[x.kind]} · borrado ${fdate(x.gone)}`, '<span class="ichip">Recuperar</span>')).join('') : '');
+    $('#openDlg').hidden = false;
+  }
+  function versions() {
+    const x = item(); $('#openTitle').textContent = 'Versiones de ' + doc.name;
+    $('#openList').innerHTML = x && (x.vers || []).length ? '<p class="hint" style="padding:10px 16px 0">Al elegir una, se carga en el editor. Recién reemplaza a la actual cuando tocás Guardar.</p>' + x.vers.map((v, k) => row('ver', { id: k, name: fdate(v.t) }, `${v.code.split('\n').length} líneas`)).join('')
+      : '<p class="hint" style="padding:16px">Cada vez que guardes un cambio, la versión anterior queda acá.</p>';
+    $('#openDlg').hidden = false;
+  }
+  const closeList = () => { $('#openDlg').hidden = true; };
+  $('#openDlg').addEventListener('click', (e) => {
+    if (e.target.id === 'openDlg' || e.target.closest('[data-oclose]')) return closeList();
+    const b = e.target.closest('[data-oa]'); if (!b) return; const a = b.dataset.oa, id = b.dataset.id;
+    if (a === 'deldraft') { if (!confirm('¿Descartar este borrador?')) return; delete drafts[id]; store.set('edDrafts', drafts); if (doc.key === id) first(); openList(); return; }
+    if (a === 'draft') openDraft(id);
+    if (a === 'open') openDoc(b.dataset.kind, id);
+    if (a === 'ver') { T.value = item().vers[+id].code; badLine = 0; paint(); keepDraft(); bar(); say('Versión anterior cargada. Guardá para que quede como la actual.'); }
+    if (a === 'untrash') {
+      const tr = store.get('trash', []), x = tr.find(y => y.id === id); if (!x) return;
+      const { kind, gone, ...it } = x; if (kind === 'ind') { IndLib.unshift(it); saveIndLib(); } else Lib.restore(it);
+      store.set('trash', tr.filter(y => y !== x)); Alerts.toast('Recuperado', it.name, ''); if (kind === 'ind' || it.mode === 'code') openDoc(kind, id);
+    }
+    closeList();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeList(); });
+  const at = (b, t, items) => { const r = b.getBoundingClientRect(); Ctx.show(r.left, r.bottom + 4, t, items); };
+  $('#edName').onclick = openList;
+  $('#edNew').onclick = (e) => at(e.currentTarget, 'Nuevo indicador', [...TPL.ind.map(([n], k) => ({ label: n, run: () => create('ind', k) })), { head: 'Nueva estrategia' }, ...TPL.strat.map(([n], k) => ({ label: n, run: () => create('strat', k) }))]);
+  $('#edMore').onclick = (e) => { const x = item(); at(e.currentTarget, esc(doc.name), [
+    { label: 'Abrir…', run: openList },
+    ...(x ? [{ label: 'Versiones anteriores…', run: versions }, { label: 'Renombrar…', run: rename }, { label: 'Guardar una copia…', run: () => saveDoc(true) }] : []),
+    { label: 'Copiar el código', run: () => navigator.clipboard.writeText(T.value).then(() => Alerts.toast('Copiado', 'El código está en el portapapeles.', ''), () => Alerts.toast('No se pudo copiar', 'Seleccioná el código y usá Ctrl+C.', 'sell')) },
+    ...(x && dirty() ? [{ sep: true }, { label: 'Descartar los cambios', danger: true, run: () => { if (!confirm('¿Volver a la última versión guardada?')) return; if (inUse()) Lib.use(doc.id, true); T.value = saved(); badLine = 0; paint(); keepDraft(); bar(); say(''); } }] : [])]); };
+  async function rename() { const x = item(), n = await ask('Renombrar', { value: x.name }); if (!n) return; if (doc.kind === 'ind') { x.name = n; x.updated = Date.now(); saveIndLib(); buildIndicators(); } else Lib.rename(x.id, n); doc.name = n; keepDraft(); bar(); }
+  $('#edSave').onclick = () => saveDoc(); $('#edAdd').onclick = add;
+  function help(on) { store.set('edHelp', on); $('#edHelp').hidden = !on; $('#edHelpBt').setAttribute('aria-pressed', on); }
+  $('#edHelp').innerHTML = HELP.map(([g, r]) => `<div class="tvgrp">${g}</div>` + r.map(([s, d, ins]) => `<button data-ins="${esc(ins)}"><code>${esc(s)}</code>${esc(d)}</button>`).join('')).join('');
+  $('#edHelp').addEventListener('click', (e) => { const b = e.target.closest('[data-ins]'); if (b) { T.focus(); put(b.dataset.ins); } });
+  $('#edHelpBt').onclick = () => help($('#edHelp').hidden);
+
+  /* ---- escribir ---- */
+  const put = (t) => { if (!document.execCommand('insertText', false, t)) { T.setRangeText(t, T.selectionStart, T.selectionEnd, 'end'); T.dispatchEvent(new Event('input')); } };   // conserva deshacer
+  T.addEventListener('input', () => { badLine = 0; paint(); draftSoon(); lintSoon(); });
+  T.addEventListener('scroll', scroll);
+  T.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); if (dirty() || !doc.id) saveDoc(); return; }
+    if (mod && e.key === 'Enter') { e.preventDefault(); add(); return; }
+    const v = T.value, a = T.selectionStart, b = T.selectionEnd, ls = v.lastIndexOf('\n', a - 1) + 1;
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const ln = v.slice(ls, a); put('\n' + ln.match(/^\s*/)[0] + (/[{[(]\s*$/.test(ln) ? '  ' : '')); return; }
+    const cm = mod && (e.key === '/' || e.key === '7');
+    if (e.key === 'Tab' && a === b && !e.shiftKey) { e.preventDefault(); put('  '); return; }
+    if (e.key === 'Tab' || cm) {
+      e.preventDefault(); let le = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b); if (le < 0) le = v.length;
+      const L = v.slice(ls, le).split('\n'), all = L.filter(l => l.trim()).every(l => /^\s*\/\//.test(l));
+      const out = L.map(l => cm ? (all ? l.replace(/^(\s*)\/\/ ?/, '$1') : l.trim() ? l.replace(/^(\s*)/, '$1// ') : l) : e.shiftKey ? l.replace(/^ {1,2}|^\t/, '') : '  ' + l).join('\n');
+      T.setSelectionRange(ls, le); put(out); T.setSelectionRange(ls, ls + out.length);
+    }
+  });
+  window.addEventListener('pagehide', keepDraft);
+
+  // cambió la estrategia en uso desde su panel (ajustes, optimizador, otra estrategia)
+  let seen = S.code;
+  function follow() {
+    if (!doc) return;
+    if (doc.kind === 'strat' && inUse() && S.code !== seen) {
+      const was = seen; if (T.value === was) { T.value = S.code; paint(); }
+      else { const L = T.value.split('\n'); codeParams(S.code).forEach(p => { const o = codeParams(was).find(q => q.key === p.key), m = codeParams(T.value).find(q => q.key === p.key); if (o && m && o.cur !== p.cur) L[m.line] = L[m.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${p.cur};`); }); T.value = L.join('\n'); paint(); }
+    }
+    seen = S.code; if (doc.id && !item()) { doc.id = null; doc.key = 'new:' + uid(); keepDraft(); } bar();
+  }
+  function first() {
+    doc = null; const c = store.get('edCur', null);
+    const x = c && c.id && item({ kind: c.kind, id: c.id });
+    if (x) { const d = { kind: c.kind, id: c.id, key: c.key, name: x.name }; doc = d; load(d, textOf(drafts[c.key])); return; }
+    if (c && drafts[c.key]) { const o = drafts[c.key]; load({ kind: o.kind, id: null, key: c.key, name: o.name }, o.code); return; }
+    load({ kind: 'ind', id: null, key: 'new:' + uid(), name: 'Sin título', tpl: TPL.ind[0][1] }, TPL.ind[0][1]);
+  }
+  help(store.get('edHelp', false)); first();
+  return { openDoc, create, openList, follow };
+})();
+
+/* ---------- Lista de seguimiento, a la derecha del gráfico ---------- */
+const Watch = (() => {
+  const box = $('#watch'), px = {}; let open = store.get('watchOpen', innerWidth >= 1100), timer = null;
+  function render() {
+    box.hidden = !open; $('#toggleWatch').setAttribute('aria-pressed', open); if (!open) return;
+    const L = Picker.favs();
+    $('#wlist').innerHTML = L.map(s => { const q = px[s], up = q && q.chg >= 0; return `<div class="wrow ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0" title="${esc(Picker.name(s) || s)}"><b>${esc(s)}</b><span>${q ? Picker.fmtP(q.last) : '—'}</span><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? (up ? '+' : '') + q.chg.toFixed(2) + '%' : ''}</span><button data-wrm="${esc(s)}" title="Quitar de la lista" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`; }).join('')
+      || '<p class="hint" style="padding:12px">La lista está vacía. Tocá + para agregar un símbolo.</p>';
+  }
+  async function tick() {
+    clearTimeout(timer); if (!open) return;
+    if (document.visibilityState === 'visible') {
+      const L = Picker.favs(), spot = L.filter(s => !isFut(s)), fut = L.filter(isFut).slice(0, 20), put = (s, t) => { px[s] = { last: +t.lastPrice, chg: +t.priceChangePercent }; };
+      const one = (s) => fetchJSON(`${isFut(s) ? '/fapi/v1' : '/api/v3'}/ticker/24hr?symbol=${baseSym(s)}`, isFut(s)).then(t => put(s, t));
+      await Promise.allSettled([spot.length && fetchJSON('/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(spot))).then(r => r.forEach(t => put(t.symbol, t)))
+        .catch((e) => /symbol/i.test(e.message) ? Promise.allSettled(spot.map(one)) : null), ...fut.map(one)]);   // un símbolo inválido hace fallar el pedido entero
+      render();
+    }
+    clearTimeout(timer); timer = setTimeout(tick, 5000);
+  }
+  function toggle(v) { open = v; store.set('watchOpen', v); render(); tick(); }
+  $('#toggleWatch').onclick = () => toggle(!open); $('#wClose').onclick = () => toggle(false);
+  $('#wAdd').onclick = () => Picker.open((s) => { if (!Picker.favs().includes(s)) Picker.toggleFav(s); tick(); });
+  $('#wlist').addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-wrm]'); if (rm) { Picker.toggleFav(rm.dataset.wrm); return; }
+    const r = e.target.closest('[data-w]'); if (!r) return;
+    if (innerWidth <= 700) toggle(false);
+    if (r.dataset.w === S.symbol && S.src === 'binance') return; S.symbol = r.dataset.w; save(); load();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
+  render(); setTimeout(tick, 600);
+  return { render, tick };
+})();
+
+/* ---------- Barra de dibujo: columna en PC, flotante en el celular ---------- */
+(() => {
+  const mq = matchMedia('(max-width:700px)'), bar = $('#drawBar');
+  const place = () => { if (mq.matches) $('#mainPane').appendChild(bar); else $('#mid').prepend(bar); };
+  mq.addEventListener('change', place); place();
+})();
+
+/* ---------- Teclado: escribir una letra busca un símbolo, "/" abre indicadores ---------- */
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $$('.tvdlg, .pick, #ctx').some(d => !d.hidden) || $('.drawer.open')) return;
+  if (e.key === '/') { e.preventDefault(); IndDlg.open(); return; }
+  if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); Picker.open((s) => { S.symbol = s; save(); load(); }, S.symbol, e.key); }
+});
+
+/* ---------- Nube: estado y conexión ---------- */
+const Cloud = (() => {
+  const TXT = { ok: 'Al día', sync: 'Guardando…', wait: 'Pendiente, se reintenta solo', stop: 'Detenido' };
+  let hist = null;
+  function paint(s) {
+    const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Ajustes, nube y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
+    $('#stale').hidden = !s.held; const b = $('#cloudSt'); if (b) b.textContent = TXT[s.state] || ''; const m = $('#cloudMsg'); if (m) m.textContent = s.msg;
+  }
+  const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', trash: 'Borrados' };
+  const nameOf = (k) => { k = k.slice(4); return k.startsWith('draw:') ? 'Dibujos de ' + k.slice(5) : NAMES[k] || k; };
+  const html = () => {
+    const s = LabSync.status();
+    return `<div class="sec">Guardado en la nube</div>` + (s.on
+      ? `<div class="kv"><span>Estado</span><b id="cloudSt">${TXT[s.state] || ''}</b></div><div class="kv"><span>Última vez</span><b>${s.last ? fdate(s.last) : '—'}</b></div><p class="err" id="cloudMsg">${esc(s.msg || '')}</p>
+        <div class="datarow"><button class="btn" data-cl="now">Guardar ahora</button><button class="btn ghost" data-cl="hist">Versiones anteriores</button></div>
+        ${hist ? (hist.map(h => `<div class="libitem"><div class="n"><b>${esc(nameOf(h.k))}</b><span>${fdate(h.t)} · ${Math.max(1, Math.round(h.size / 1024))} KB</span></div><button class="mini" data-cl="back" data-id="${h.id}">Volver a esta</button></div>`).join('') || '<p class="hint">Todavía no hay versiones anteriores.</p>') : ''}
+        <button class="btn ghost" data-cl="off" style="width:100%">Desconectar este dispositivo</button>`
+      : `<p class="hint">Tus indicadores, estrategias, dibujos y operaciones se copian a tu cuenta de Cloudflare. No se pierden si se borra el navegador, y los ves en la PC y el celular.</p>
+        <div class="datarow"><button class="btn" data-cl="on">Conectar</button></div>`);
+  };
+  async function act(k, id, refresh, backup) {
+    try {
+      if (k === 'on') {
+        const key = await ask('Conectar la nube', { type: 'password', ok: 'Conectar', text: 'Escribí la clave que pusiste como LAB_CLAVE en Cloudflare. Se pide una sola vez por dispositivo.' }); if (!key) return;
+        const j = await LabSync.check(key);
+        if (j.docs.length) { if (!confirm('La nube ya tiene datos. Las bibliotecas de este navegador se juntan con los de la nube. En lo demás (indicadores puestos en el gráfico, operaciones manuales) queda lo de la nube. Antes se descarga una copia de lo que hay acá. ¿Continuar?')) return; backup(); }
+        await LabSync.connect(key); return;
+      }
+      if (k === 'now') await LabSync.now();
+      if (k === 'hist') hist = hist ? null : (await LabSync.history()).items;
+      if (k === 'back') { const v = await LabSync.version(id); if (!confirm(`¿Volver "${nameOf(v.k)}" a como estaba el ${fdate(v.t)}? Lo actual queda en Versiones anteriores.`)) return; await LabSync.restore(v.k, v.v); return; }
+      if (k === 'off') { if (!confirm('¿Desconectar? Los datos quedan acá y en la nube, pero dejan de copiarse.')) return; LabSync.disconnect(); hist = null; }
+    } catch (e) { Alerts.toast('Nube', e.message, 'sell'); }
+    refresh();
+  }
+  LabSync.on(paint); paint(LabSync.status());
+  $('#staleGo').onclick = () => LabSync.refresh();
+  return { html, act };
 })();
 
 /* ---------- Paneles laterales ---------- */
@@ -4559,7 +5307,7 @@ if (innerWidth < 700) setTester(false);
 renderStratForm();
 setTimeout(() => Picker.loadList(), 1500);
 load();
-})();
+});
 
 </script>
 </body>
