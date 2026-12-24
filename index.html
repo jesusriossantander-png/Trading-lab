@@ -499,6 +499,9 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 .txt:focus{border-color:var(--blue)}
 .stale{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:46;display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:6px;padding:8px 10px 8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 24px)}
 .stale[hidden]{display:none}
+.inst{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:47;width:400px;max-width:calc(100% - 24px);display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.inst[hidden]{display:none} .inst img{width:44px;height:44px;border-radius:10px;flex:none} .inst>div{flex:1;min-width:0} .inst b{font-size:14px}
+.inst p{margin:4px 0 0;color:var(--muted);font-size:13px} .inst p b{color:var(--text);font-size:13px} .inst .datarow{margin:12px 0 0}
 @media (min-width:701px){.resetview{right:auto;left:50%;transform:translateX(-50%)}}
 @media (max-width:700px){.resetview{right:110px}}
 @media (min-width:701px) and (hover:hover){.resetview{opacity:0;transition:opacity .15s}#mainPane:hover .resetview,.resetview:focus-visible{opacity:1}}
@@ -668,6 +671,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
   </div>
 </div>
 <div class="tvdlg" id="askDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="askT"><b id="askT"></b><p id="askP"></p><input class="txt" id="askIn" autocomplete="off" aria-labelledby="askT"><div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button class="btn" id="askOk">Aceptar</button></div></form></div>
+<section class="inst" id="instBox" aria-labelledby="instT" hidden></section>
 <div class="stale" id="stale" hidden><span>Hay cambios guardados desde otro dispositivo.</span><button class="btn" id="staleGo">Actualizar</button></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="pick" id="pick" hidden>
@@ -1485,6 +1489,53 @@ plotshape(sellStudy, 'Sell', shape.triangledown, location.abovebar, #EE82EE, tex
 
 </script>
 <script>
+/* ===== Instalar como app =====
+   El aviso de que se puede instalar llega apenas carga la página, por eso se escucha acá y no más abajo.
+   'labapp' queda fuera de los datos del usuario: es de este dispositivo. 'no' = no volver a ofrecerla; 'si' = ya está instalada. */
+window.Instalar = (() => {
+  const ua = navigator.userAgent, subs = [];
+  let prompt = null, abierta = false;
+  const leer = () => { try { return localStorage.getItem('labapp'); } catch { return null; } };
+  const anotar = (v) => { try { localStorage.setItem('labapp', v); } catch {} };
+  const avisar = () => subs.forEach(f => { try { f(); } catch {} });
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/i.test(ua);
+  // navegadores que vienen dentro de otra app: desde ahí no se puede instalar
+  const interno = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|musical_ly|Snapchat|WhatsApp\//.test(ua) || (android && /; wv\)/.test(ua));
+  const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (instalada()) anotar('si');   // en Android la app y Chrome comparten los datos, así Chrome deja de ofrecerla
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; if (leer() === 'si') try { localStorage.removeItem('labapp'); } catch {} avisar(); });   // si ofrece instalar es que no está
+  window.addEventListener('appinstalled', () => { prompt = null; anotar('si'); cerrar(); });
+  // cómo se instala acá: 'boton', 'interno', 'ios', 'menu' o null si no se puede o ya está
+  const modo = () => instalada() || leer() === 'si' ? null : interno ? 'interno' : prompt ? 'boton' : ios ? 'ios' : android ? 'menu' : null;
+  const navegador = ios ? 'Safari' : 'Chrome';
+  const pasos = (m) => m === 'interno' ? `Este navegador no permite instalarla. Copiá el link y abrilo en <b>${navegador}</b>.`
+    : m === 'ios' ? 'Tocá <b>Compartir</b>, el cuadrado con la flecha hacia arriba, y después <b>Agregar a inicio</b>. La primera vez que la abras te va a pedir entrar de nuevo con tu usuario.'
+    : m === 'menu' ? 'Abrí el menú <b>⋮</b> del navegador, tocá <b>Agregar a la pantalla principal</b> y después <b>Instalar</b>.'
+    : 'Se abre desde su ícono y a pantalla completa. Son los mismos datos y el mismo usuario.';
+  async function instalar() { const p = prompt; if (!p) return; prompt = null; p.prompt(); const r = await p.userChoice; if (r.outcome === 'accepted') anotar('si'); cerrar(); }
+  function pintar() {
+    const c = document.querySelector('#instBox'), m = modo(); if (!c) return;
+    c.hidden = !abierta || !m; if (c.hidden) return;
+    c.innerHTML = `<img src="iconos/icono-192.png" alt=""><div><b id="instT">${m === 'interno' ? `Abrí Trading Lab en ${navegador}` : 'Instalá Trading Lab como app'}</b><p>${pasos(m)}</p>
+      <div class="datarow"><button class="btn ghost" data-inst="no">Ahora no</button>${m === 'boton' ? '<button class="btn" data-inst="si">Instalar</button>' : m === 'interno' ? '<button class="btn" data-inst="link">Copiar link</button>' : ''}</div></div>`;
+    c.onclick = async (e) => {
+      const k = (e.target.closest('[data-inst]') || { dataset: {} }).dataset.inst;
+      if (k === 'si') instalar();
+      if (k === 'no') { anotar('no'); cerrar(); }
+      if (k === 'link') copiar(e.target);
+    };
+  }
+  async function copiar(b) { try { await navigator.clipboard.writeText(location.href); b.textContent = 'Link copiado'; } catch { window.prompt('Copiá este link', location.href); } }
+  function cerrar() { abierta = false; pintar(); avisar(); }
+  subs.push(pintar);
+  return {
+    modo, pasos, instalar, instalada, interno, navegador, copiar, on: (f) => subs.push(f),
+    abrir() { abierta = true; pintar(); },
+    // sola: una vez rechazada no vuelve a aparecer, salvo al crear la cuenta
+    ofrecer(nuevo) { if (nuevo || !leer()) { abierta = true; pintar(); } },
+  };
+})();
+
 /* ===== Guardado en la nube (opcional) =====
    La app siempre guarda en este navegador. Si se conecta la nube (functions/api/sync.js en Cloudflare Pages),
    cada dato se copia también ahí. Nunca se pisa a ciegas: cada cambio dice sobre qué revisión se hizo, y si
@@ -3556,7 +3607,7 @@ const Alerts = (() => {
 
   /* ---- avisos con la app cerrada: el servidor revisa las alertas y le manda la notificación a cada dispositivo ---- */
   const Push = (() => {
-    let sub = null, prompt = null, e = { listo: false, reloj: null, fallas: '', err: '' };
+    let sub = null, e = { listo: false, reloj: null, fallas: '', err: '' };
     const puede = 'PushManager' in window && 'serviceWorker' in navigator;
     const pintar = () => { if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); };
     const nube = () => LabSync.status().on;
@@ -3618,11 +3669,8 @@ const Alerts = (() => {
         store.set('alertSrv', r.hasta); persist(); pintar();
       } catch {}
     }
-    const instalada = () => matchMedia('(display-mode: standalone)').matches;
-    window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); prompt = ev; pintar(); });
-    window.addEventListener('appinstalled', () => { prompt = null; pintar(); });
-    async function instalar() { const p = prompt; prompt = null; if (p) { p.prompt(); await p.userChoice; } pintar(); }
-    return { activar, desactivar, soltar, probar, iniciar, traer, instalar, instalada, puedeInstalar: () => !!prompt, on: () => !!sub, estado: () => e };
+    Instalar.on(() => pintar());
+    return { activar, desactivar, soltar, probar, iniciar, traer, on: () => !!sub, estado: () => e };
   })();
 
   /* ---- avisos ---- */
@@ -3972,8 +4020,7 @@ const Alerts = (() => {
 
   /* ---- lista ---- */
   function renderPermBox() {
-    const inst = Push.puedeInstalar() ? `<div class="perm"><p>Instalá Trading Lab como una app, con su ícono y a pantalla completa.</p><button class="btn" id="appInst">Instalar la app</button></div>`
-      : /Android/i.test(navigator.userAgent) && !Push.instalada() ? `<div class="perm"><p>Para instalarla como app: menú ⋮ de Chrome → <b>Agregar a la pantalla principal</b> → <b>Instalar</b>.</p></div>` : '';
+    const im = Instalar.modo(), inst = im ? `<div class="perm"><p>${im === 'boton' ? 'Instalá Trading Lab como una app, con su ícono y a pantalla completa.' : Instalar.pasos(im)}</p>${im === 'boton' ? '<button class="btn" id="appInst">Instalar la app</button>' : ''}</div>` : '';
     const caja = (h) => inst + `<div class="perm">${h}</div>`;
     if (!supported) return caja('<p class="bad">Este navegador no permite notificaciones. Igual vas a ver el aviso en pantalla y escuchar el sonido.</p>');
     if (Notification.permission === 'denied') return caja('<p class="bad">Las notificaciones están bloqueadas para este sitio. Activalas desde el candado de la barra de direcciones → Notificaciones, o en Android desde Ajustes → Aplicaciones → Trading Lab → Notificaciones.</p>');
@@ -4015,7 +4062,7 @@ const Alerts = (() => {
     if (b.id === 'permBt') { Push.activar(); return; }
     if (b.id === 'permOff') { Push.desactivar(); return; }
     if (b.id === 'permNube') { closeDrawers(); $('#openData').click(); return; }
-    if (b.id === 'appInst') { Push.instalar(); return; }
+    if (b.id === 'appInst') { Instalar.instalar(); return; }
     if (b.id === 'logClear') { log = []; persist(); render(); return; }
     if (b.dataset.atab) { tab = b.dataset.atab; render(); return; }
     if (b.dataset.pause) { pausar(b.dataset.pause); }
@@ -5164,6 +5211,7 @@ const Draw = (() => {
     const sess = store.get('autoSessions', []), hist = store.get('manual', {}).history || [];
     $('#dataBody').innerHTML = `
       ${Cloud.html()}
+      ${Instalar.modo() && !Instalar.interno ? '<button class="btn ghost" id="instBt" style="width:100%;margin-top:8px">Instalar la app en este dispositivo</button>' : ''}
       <div class="sec">En este navegador</div>
       <p class="hint">${LabSync.status().on ? 'Todo se guarda también acá, así la app funciona sin conexión.' : `Todo se guarda solo en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). Si no entrás con tu usuario, la PC y el celular tienen datos separados.`}</p>
       <div class="kv"><span>Protección contra borrado</span><b class="${persisted ? 'pos' : ''}">${persisted === null ? 'no disponible' : persisted ? 'activada' : 'pedida al navegador'}</b></div>
@@ -5177,7 +5225,7 @@ const Draw = (() => {
       <div class="sec">Liberar espacio</div>
       <button class="btn ghost" id="cleanBt" style="width:100%">Borrar sesiones automáticas terminadas</button>
       <p class="hint" style="margin-top:12px">Si en Brave borrás "cookies y datos de sitios", o si Shields está configurado para borrarlos al cerrar, se pierde lo guardado. Hacé una copia antes.</p>`;
-    Cloud.bind(render, exportAll);
+    Cloud.bind(render, exportAll); if ($('#instBt')) $('#instBt').onclick = () => { closeDrawers(); Instalar.abrir(); };
     $('#expBt').onclick = exportAll; $('#impBt').onclick = () => $('#importFile').click();
     $('#cleanBt').onclick = () => {
       const s = store.get('autoSessions', []), keep = s.filter(x => x.running);
@@ -6156,6 +6204,7 @@ const Cloud = (() => {
   function html() {
     const s = LabSync.status();
     if (!s.on && vista === 'nuevo') return `<div class="sec">${inv.usuario ? 'Contraseña nueva' : 'Crear tu usuario'}</div><p class="hint">${inv.usuario ? 'Elegí la contraseña nueva para entrar a Trading Lab.' : `Hola, ${esc(inv.nombre)}. Elegí con qué usuario y contraseña vas a entrar. Tus gráficos, indicadores, estrategias y alertas van a ser sólo tuyos.`}</p>`
+      + (Instalar.interno ? `<div class="perm"><p>Estás en el navegador de otra app. Para poder instalar Trading Lab, conviene abrir este link en <b>${Instalar.navegador}</b> antes de crear tu usuario.</p><button class="btn" data-cl="copiar">Copiar link</button></div>` : '')
       + form(U(inv.usuario || '', !!inv.usuario) + P('cuP', 'Contraseña (8 caracteres o más)', true) + P('cuP2', 'Repetila', true), inv.usuario ? 'Guardar y entrar' : 'Crear y entrar', 'Cancelar');
     if (!s.on) return `<div class="sec">Tu usuario</div><p class="hint">Entrá para que tu configuración, indicadores, estrategias, dibujos y alertas se guarden en la nube y los veas igual en la PC y el celular. Para tener un usuario hace falta una invitación.</p>`
       + form(U() + P('cuP', 'Contraseña'), 'Entrar') + `<button class="lnk" data-cl="dueno">Entrar con la clave de administrador</button>`;
@@ -6207,6 +6256,8 @@ const Cloud = (() => {
         vista = null; await cargar(refresh); return;
       }
       const r = await LabSync.cuenta(vista === 'nuevo' ? { crear: { codigo: inv.codigo, usuario: u, clave } } : { entrar: { usuario: u, clave } }, true);
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // la invitación ya se usó
+      if (vista === 'nuevo') try { sessionStorage.setItem('labnuevo', '1'); } catch {}
       vista = null; inv = null;
       if (await conectar(r.token, r.admin ? 'admin' : r.usuario, backup)) return;
       refresh(); return;
@@ -6223,7 +6274,7 @@ const Cloud = (() => {
   }
   async function invitado(abrir) {
     const m = /^#invitacion=([\w-]{20,})$/.exec(location.hash); if (!m) return;
-    history.replaceState(null, '', location.pathname + location.search);
+    if (!Instalar.interno) history.replaceState(null, '', location.pathname + location.search);   // dentro de otra app se deja, para poder copiarlo y abrirlo afuera
     if (LabSync.status().on) { Alerts.toast('Ya hay un usuario en este navegador', 'Para usar la invitación, cerrá sesión en Tu usuario y volvé a abrir el link. Todavía sirve.', 'sell'); return; }
     try { inv = { codigo: m[1], ...await LabSync.cuenta({ ver: m[1] }, true) }; vista = 'nuevo'; msg = ''; abrir(); }
     catch (e) { Alerts.toast('Invitación', e.message, 'sell'); }
@@ -6237,6 +6288,7 @@ const Cloud = (() => {
     msg = '';
     try {
       if (k === 'no') { vista = null; inv = null; }
+      if (k === 'copiar') { await Instalar.copiar($('#dataBody [data-cl=copiar]')); return; }
       if (k === 'propio' || k === 'cambiar') vista = k;
       if (k === 'dueno') {
         const key = await ask('Entrar como administrador', { type: 'password', ok: 'Entrar', text: 'Escribí la clave que pusiste como LAB_CLAVE en Cloudflare.' }); if (!key) return;
@@ -6366,6 +6418,12 @@ symIn.addEventListener('focus', () => symIn.select());
 if (innerWidth < 700) setTester(false);
 renderStratForm();
 setTimeout(() => Picker.loadList(), 1500);
+// ofrecer instalarla: enseguida al crear la cuenta; si no, cuando ya se ve el gráfico y no hay un panel abierto
+{
+  let nuevo = false; try { nuevo = !!sessionStorage.getItem('labnuevo'); sessionStorage.removeItem('labnuevo'); } catch {}
+  const ver = () => { if ($('.drawer.open')) setTimeout(ver, 3000); else Instalar.ofrecer(nuevo); };
+  setTimeout(ver, nuevo ? 600 : 4000);
+}
 load();
 });
 

@@ -40,6 +40,8 @@ La clave da acceso a todo lo del administrador y a manejar los usuarios, incluid
 2. **Instalar la app.** En Chrome de Android: Alertas → Instalar la app, o menú ⋮ → Agregar a la pantalla principal → Instalar.
 3. **Activar.** Alertas → Activar notificaciones. Con "Probar aviso" se comprueba que lleguen.
 
+La app ofrece instalarse sola al crear la cuenta y al abrirla en un navegador donde no está. Si se toca Ahora no, no vuelve a aparecer; queda en el botón de datos → Instalar la app. En iPhone se agrega desde Compartir → Agregar a inicio, y hay que entrar de nuevo la primera vez.
+
 El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y manda la notificación. Si el precio tocó un nivel y volvió entre una revisión y otra, también avisa. Las alertas que usan código propio y las de futuros, acciones y commodities (`.P`) avisan sólo con la app abierta: Cloudflare no puede ejecutar código guardado y Binance no le da esos precios.
 
 **El reloj.** Cloudflare Pages no tiene tareas programadas, así que un Worker aparte llama a la revisión cada minuto. Se instala una sola vez: Workers & Pages → Create Worker, nombre `trading-lab-reloj`, pegar `reloj/worker.js`, y en Settings → Trigger Events agregar el cron `* * * * *`. Si cambia la dirección de la app, hay que cambiarla también ahí. Entra en el plan gratuito: usa unos 4.300 pedidos por día con un par y una temporalidad, y 1.440 más por cada combinación extra, de los 100.000 diarios. Revisa hasta 45 combinaciones entre todos los usuarios, repartidas parejo.
