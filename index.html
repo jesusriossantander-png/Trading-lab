@@ -631,7 +631,24 @@ body.cel.solo .celtools{position:relative;z-index:8}
 .celrueda span.on{color:var(--text)}
 .celrueda .celava{width:28px;height:28px;font-size:13px}
 /* en el celular las herramientas de dibujo están en su hoja */
-body.cel .drawbar{display:none!important}
+body.cel:not(.antes) .drawbar{display:none!important}
+/* botones anteriores (se eligen en Centro de análisis): pestañas siempre a la vista, una barra pareja y la tira de dibujo */
+.celcap .viejo{display:none}
+body.cel.antes .celtools{position:relative;z-index:8;border-top:1px solid var(--line);background:var(--bg);padding-bottom:0}
+body.cel.antes .celbar{gap:0;height:46px;padding:0 6px}
+body.cel.antes .celcap{display:contents}
+body.cel.antes .celcap button{display:flex;flex:1;min-width:0;height:46px}
+body.cel.antes .celcap .celsim{flex:0 1 auto;flex-direction:row-reverse;gap:7px;padding:0 10px;font-size:16px}
+body.cel.antes .celcap .celsim .celava{width:7px;height:7px;font-size:0;background:var(--muted)!important}
+body.cel.antes .celcap .celsim .celava::after{display:none}
+body.cel.antes .celcap .celsim.live .celava{background:var(--up)!important} body.cel.antes .celcap .celsim.err .celava{background:var(--down)!important}
+body.cel.antes .celcap :is([data-cb=operar],.punto){display:none}
+.celcap .badge{position:absolute;top:6px;left:calc(50% + 4px)}
+body.cel.antes .celtools .drawbar{position:static;display:flex;flex-wrap:nowrap;width:100%;max-width:none;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);padding:4px 6px;gap:4px;overflow:auto hidden}
+body.cel.antes .celtools .drawbar[hidden]{display:none}
+body.cel.antes .celtools .drawbar button{width:42px;height:40px}
+body.cel.antes .celtools .drawbar button[aria-pressed="true"]{background:var(--panel2);color:var(--blue)}
+body.cel.antes .celtools .drawbar .dsep{display:block;width:1px;height:auto;margin:8px 2px}
 body.cel .drawsel{top:auto;bottom:34px}
 body.cel .resetview{left:auto;right:84px;bottom:36px;transform:none;opacity:1;background:var(--panel)}
 body.cel .drawsel:not([hidden])~.resetview{display:none}
@@ -748,7 +765,7 @@ body.cel .hoja:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:
 .celmos button:disabled{opacity:.4}
 .celmos .llave button:not(.est){border:1px solid #4a4a4a} .celmos .llave button:not([aria-pressed="true"]){background:none}
 body.cel:has(:is(.hoja,.celrueda):not([hidden])) .inst{display:none}
-@media (max-width:359px){.celbar{gap:6px;padding:0 6px} .celcap button{min-width:42px} .celcap .celsim{gap:6px} .celcap .celsim .celava{width:28px;height:28px}}
+@media (max-width:359px){body.cel .celtfs{grid-template-columns:repeat(3,1fr)} .celbar{gap:6px;padding:0 6px} .celcap button{min-width:42px} .celcap .celsim{gap:6px} .celcap .celsim .celava{width:28px;height:28px}}
 body.cel .hoja.alta:not([hidden]){height:82%}
 .celint{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;width:calc(100% + 32px);margin:16px -16px -18px;padding:14px 16px;background:var(--panel);border:0;border-top:1px solid var(--line);font-size:15px;text-align:left}
 .celint span{flex:1} .celint svg{width:24px;height:24px}
@@ -784,6 +801,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   .celtabs button{font-size:9px;gap:1px}
   .celbar{height:46px} .celcap,.celcap button{height:38px} .celsim .celava{width:28px;height:28px;font-size:13px}
   body.cel.solo{padding-left:0;--pie:46px}
+  body.cel.antes :is(.celbar,.celcap button){height:38px}
   body.cel #watch,body.cel .celpag:not([hidden]){left:56px}
   body.cel #mid:has(~#tester:not(.collapsed)){display:none}
   body.cel #tester{flex:1;height:auto!important}
@@ -1949,7 +1967,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'celAntes', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -8054,13 +8072,17 @@ const Cel = (() => {
     abrirHoja(`${cab('Rango de fechas')}<div class="celfl">${$$('#ranges [data-rg]').map(b => `<button data-hr="${b.dataset.rg}" aria-label="${b.title}">${b.dataset.rg}</button>`).join('')}</div><hr><h2>Intervalo</h2>`
       + g('Favoritos', TFS.filter(x => F.includes(x[0]))) + g('Minutos', de(/m$/)) + g('Horas', de(/h$/)) + g('Días y semanas', de(/[dw]$/)));
   }
+  // los botones de antes de la organización nueva; se elige en cada teléfono
+  let antes = !!store.get('celAntes', false); document.body.classList.toggle('antes', antes);
+  function botones(v) { if (v === antes) return; antes = v; store.set('celAntes', v); document.body.classList.toggle('antes', v); if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); sync(); }
   const mos = (k, ic, l, c = '', extra = '') => `<div class="${c}"><button data-hm="${k}">${IC[ic]}${l}</button>${extra}</div>`;
   function hojaMas() {
     const punto = $('#alertBadge').hidden ? '' : '<span class="punto"></span>';
     abrirHoja(`${cab('Centro de análisis')}<div class="celmos borde">${mos('diseno', 'diseno', 'Gráficos en pantalla')}${mos('config', 'rueda', 'Configuración del gráfico')}${mos('zoom', 'zoom', 'Ver todo')}</div><hr>
       <div class="celmos">${mos('operar', 'operar', 'Operar en la cuenta simulada', 'g op')}</div>
       <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}</div>
-      <h4>Más</h4><div class="celmos">${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>`);
+      <h4>Más</h4><div class="celmos">${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>
+      <h4>Botones del gráfico</h4><div class="celgrilla celsync">${[[false, 'Nuevos'], [true, 'Anteriores']].map(([v, l]) => `<button data-hb="${v ? 1 : 0}" aria-pressed="${antes === v}">${l}</button>`).join('')}</div>`);
   }
   function hojaDiseno() {
     abrirHoja(`${cab('Gráficos en pantalla')}${sel('#layout', 'hl', [['l1', '1'], ['l2v', '2']])}${Multi.varios() ? `<h3>Sincronizar los dos gráficos</h3><div class="celgrilla celsync">${Multi.SYNC.map(([k, l]) => `<button data-hs="${k}" aria-pressed="${!!Multi.sync()[k]}">${l}</button>`).join('')}</div>` : ''}`);
@@ -8100,6 +8122,7 @@ const Cel = (() => {
     if (d.tfe) { const F = tfFavs(), y = hoja.scrollTop; store.set('tfFavs', F.includes(d.tfe) ? F.filter(x => x !== d.tfe) : [...F, d.tfe]); hojaTf(); hoja.scrollTop = y; return; }
     if (d.smode) return;   // lo cambia Comparar, que también marca el botón
     cerrarHoja();
+    if (d.hb) botones(d.hb === '1');
     if (d.hd) Draw.setTool(d.hd);
     if (d.hr) $(`#ranges [data-rg="${d.hr}"]`).click();
     if (d.ht) $(`#tfs [data-tf="${d.ht}"]`).click();
@@ -8117,7 +8140,7 @@ const Cel = (() => {
   /* ---- barras ---- */
   $('#celTabs').innerHTML = TABS.map(([k, l]) => `<button data-ct="${k}">${k === 'menu' ? '<span id="celYo"></span>' : IC[k]}${l}</button>`).join('');
   $('#celTabs').onclick = (e) => { const b = e.target.closest('[data-ct]'); if (b) ir(b.dataset.ct); };
-  $('#celBar').innerHTML = `<div class="celcap"><button class="celsim" data-cb="sim" aria-label="Cambiar de símbolo"></button><button data-cb="tf" aria-label="Temporalidad"></button></div><div class="celcap"><button data-cb="draw" aria-label="Dibujos">${IC.lapiz}</button><button data-cb="operar" aria-label="Operar">${IC.operar}</button><button data-cb="mas" aria-label="Centro de análisis">${IC.mas}<span class="punto" hidden></span></button></div><div class="celrueda" id="celRueda" aria-hidden="true" hidden><div></div></div>`;
+  $('#celBar').innerHTML = `<div class="celcap"><button class="celsim" data-cb="sim" aria-label="Cambiar de símbolo"></button><button data-cb="tf" aria-label="Temporalidad"></button></div><div class="celcap"><button class="viejo" data-cb="ind" aria-label="Indicadores">${IC.ind}</button><button data-cb="draw" aria-label="Dibujos">${IC.lapiz}</button><button class="viejo" data-cb="alertas" aria-label="Alertas">${IC.alerta}<span class="badge" hidden></span></button><button data-cb="operar" aria-label="Operar">${IC.operar}</button><button data-cb="mas" aria-label="Centro de análisis">${IC.mas}<span class="punto" hidden></span></button></div><div class="celrueda" id="celRueda" aria-hidden="true" hidden><div></div></div>`;
   $$('#celBar svg').forEach(x => { x.setAttribute('width', 24); x.setAttribute('height', 24); });
   const cb = (k) => $(`#celBar [data-cb="${k}"]`);
   
@@ -8156,8 +8179,8 @@ const Cel = (() => {
   gesto(cb('tf'), () => abrirTira({ paso: 64, avance: 40, actual: () => S.tf, elegir: (v) => $(`#tfs [data-tf="${v}"]`).click(), ops: () => TFS }), hojaTf);
   gesto(caja, null, (e) => { const i = [...tira.children].findIndex(c => { const q = c.getBoundingClientRect(); return e.clientX >= q.left && e.clientX < q.right; }); if (i < 0) soltarTira(); else elegirTira(i); });
   document.addEventListener('pointerdown', (e) => { if (!caja.hidden && !e.target.closest('#celRueda, .celcap')) soltarTira(); }, true);
-  cb('draw').onclick = () => { if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); else hojaDibujos(); };   // con una herramienta puesta, la suelta
-  cb('operar').onclick = HACER.operar; cb('mas').onclick = hojaMas; $('#celX').onclick = () => ir('lista'); $('#celUndo').onclick = () => Draw.undo();
+  cb('draw').onclick = () => { if (antes) { $('#toggleDraw').click(); sync(); } else if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); else hojaDibujos(); };   // con una herramienta puesta, la suelta
+  cb('ind').onclick = HACER.ind; cb('alertas').onclick = HACER.alertas; cb('operar').onclick = HACER.operar; cb('mas').onclick = hojaMas; $('#celX').onclick = () => ir('lista'); $('#celUndo').onclick = () => Draw.undo();
   $('#celAjustes').onclick = HACER.ajustes; $('#wEdit').onclick = () => editar(!$('#watch').classList.contains('editar'));
   $('#edText').addEventListener('focus', () => document.body.classList.toggle('escribe', esCel()));
   $('#edText').addEventListener('blur', () => setTimeout(() => document.body.classList.remove('escribe'), 150));   // deja llegar el toque en Guardar antes de mover todo
@@ -8186,13 +8209,13 @@ const Cel = (() => {
     const d = donde(); $$('#celTabs button').forEach(b => { if (b.dataset.ct === d) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (!tester.classList.contains('collapsed')) ult[grupo()] = tab();
     tester.dataset.grupo = grupo();
-    document.body.classList.toggle('solo', d === 'grafico');
+    document.body.classList.toggle('solo', d === 'grafico' && !antes);
     const cs = cb('sim'); if (cs.dataset.de !== S.symbol) { cs.dataset.de = S.symbol; cs.innerHTML = `${ava(S.symbol)}<span>${esc(S.symbol)}</span>`; }
     cs.classList.remove('live', 'err'); const est = $('#status').className.replace('status', '').trim(); if (est) cs.classList.add(est);
     cb('tf').textContent = TFS.find(x => x[0] === S.tf)?.[1] || S.tf;
-    cb('draw').setAttribute('aria-pressed', Draw.tool() !== 'cursor'); $('#celUndo').hidden = $('#hUndo').disabled;
+    cb('draw').setAttribute('aria-pressed', antes ? !$('#drawBar').hidden : Draw.tool() !== 'cursor'); $('#celUndo').hidden = $('#hUndo').disabled;
     const yo = quien(), av = yo ? `<i>${esc(yo[0].toUpperCase())}</i>` : IC.menu; if ($('#celYo').dataset.de !== yo) { $('#celYo').dataset.de = yo; $('#celYo').innerHTML = av; }
-    $('.punto', cb('mas')).hidden = $('#alertBadge').hidden;
+    $('.punto', cb('mas')).hidden = $('#alertBadge').hidden; const ba = $('.badge', cb('alertas')); ba.hidden = $('#alertBadge').hidden; ba.textContent = $('#alertBadge').textContent;
     atras();
   }
 
