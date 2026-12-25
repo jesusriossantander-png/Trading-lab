@@ -25,6 +25,14 @@ En el gráfico de TradingView no se aplican los indicadores propios, los dibujos
 
 Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, la barra del gráfico: símbolo, temporalidad, indicadores, dibujo, alertas y ••• con el resto. Operar y Estrategia suben sobre el gráfico y se estiran o se cierran con la manija. El botón Atrás cierra lo que esté abierto. Con el celular acostado las pestañas pasan al costado.
 
+## Varios gráficos en pantalla
+
+En la PC, el botón con forma de grilla al lado de las temporalidades ofrece 12 disposiciones, de 1 a 8 gráficos. En el celular, ••• → Gráficos en pantalla pone dos, uno arriba del otro, o lado a lado con el teléfono acostado.
+
+- **Tocar un gráfico** lo activa sin moverlo de lugar: los dibujos, las alertas, la estrategia y operar trabajan sobre el que tiene el borde azul. Todos muestran los mismos indicadores, y cada uno los dibujos de su símbolo.
+- **El botón de agrandar**, arriba a la derecha de cada gráfico, lo deja solo; arriba quedan los demás para cambiar rápido. En la PC también sirven Alt+Enter y Alt+clic, y Tab pasa al siguiente con el puntero sobre los gráficos.
+- **Sincronizar** símbolo, temporalidad, cruz o desplazamiento es opcional, cada uno por separado, y se guarda en cada pantalla.
+
 En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del bloque `Cel` de `index.html`.
 
 ## Medir y herramientas favoritas
