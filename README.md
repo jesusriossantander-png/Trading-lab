@@ -107,6 +107,12 @@ El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y
 
 **Si cambian las fórmulas** marcadas con `motor:inicio` en `index.html`, hay que correr `node scripts/motor.mjs` para que el servidor use las mismas. `node --test tests/*.test.mjs` avisa si faltó.
 
+## Avisar que hay una versión nueva
+
+Quien tiene la app abierta ve "Hay una versión nueva", con lo que cambió y el botón Actualizar. Se revisa cada 5 minutos y al volver a la app. Nunca se recarga sola.
+
+Los textos salen de la lista `novedades`, al principio de `index.html`. Con cada cambio que vayan a notar los usuarios, agregar una línea arriba con el número siguiente. Sin esa línea, el cambio se publica igual pero no se avisa. `node --test tests/*.test.mjs` avisa si faltó.
+
 ## Probar en la computadora
 
 ```
