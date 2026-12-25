@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 2, "dia": "2026-12-25", "cambios": ["Estrategia más fácil: explicada en una frase y ordenada en cuatro pasos", "Plantillas para empezar, y stop y objetivo en % con cualquier señal", "Automático respeta la señal opuesta, y el resultado cuenta la operación abierta", "Empezar de cero ahora está en Ajustes y datos"]},
   {"v": 1, "dia": "2026-12-25", "cambios": ["Aviso cuando hay una versión nueva, con lo que cambió"]}
 ]
 </script>
@@ -371,11 +372,23 @@ i.live.on{background:var(--up)}
 .ssec>summary::-webkit-details-marker{display:none}
 .ssec>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
 .ssec:not([open])>summary::after{transform:rotate(-90deg)}
+.ssec>summary .paso{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.ssec>summary i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel2);color:var(--text);font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ssec>summary .paso>span{flex:1;min-width:0} .ssec>summary small{display:block;margin-top:2px;color:var(--muted);font-weight:400;font-size:12px;line-height:1.35}
+.ssec[open]>summary small{display:none}
+.ssec.adv{border:0;padding:0} .ssec.adv>summary{justify-content:flex-start;gap:6px;padding:8px 0 4px;color:var(--muted);font-weight:400;font-size:12px}
+.f.ancho{display:block} .f.ancho label{display:block;margin-bottom:4px} #stratDrawer .f.ancho select{width:100%;box-sizing:border-box}
+.f label small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+#frase:not(:empty){margin:10px 0 4px;padding:10px 12px;border-left:3px solid var(--blue);background:var(--panel2);border-radius:0 6px 6px 0;line-height:1.45}
+#frase p{margin:6px 0 0;color:var(--amber);font-size:12px}
+.plants{display:grid;gap:6px;padding:8px 0} .plant{text-align:left;background:none;border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+.plant:hover{border-color:var(--blue)} .plant b{display:block} .plant span{color:var(--muted);font-size:12px;line-height:1.4}
+.sigue .btn{white-space:normal}
 .sfoot{align-items:center}
 .slive{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
 .slive span{color:var(--muted)}
 .badge3{flex:none;font-size:10px;font-weight:700;padding:3px 7px;border-radius:9px;background:var(--panel2);color:var(--muted)!important}
-.badge3.ok{background:var(--up);color:#fff!important} .badge3.warn{background:var(--amber);color:#131722!important} .badge3.bad{background:var(--down);color:#fff!important}
+.badge3.ok{background:var(--up);color:#fff!important} .badge3.warn{margin:0;border:0;border-radius:9px;padding:3px 7px;font-size:10px;background:var(--amber);color:#131722!important} .badge3.bad{background:var(--down);color:#fff!important}
 .sfoot .btn{flex:none!important}
 #ctx{position:fixed;z-index:50;min-width:230px;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:6px 0;overflow:auto;max-height:80vh}
 #ctx[hidden],#ctxScrim[hidden]{display:none}
@@ -683,6 +696,7 @@ body.cel #tester .sum{display:none}
 body.cel #tester th{background:var(--panel)}
 body.cel #tester[data-grupo=operar] .tab:not([data-tab=manual],[data-tab=auto]),body.cel #tester[data-grupo=estrategia] :is([data-tab=manual],[data-tab=auto]){display:none}
 body.cel #tester .x{margin-left:auto}
+body:not(.cel) #celAjustes{display:block;order:-1;margin-right:4px}
 body.cel #tester[data-grupo=estrategia] .celaj{display:block;flex:none;order:-1;margin:0 4px}
 body.cel.escribe #mid,body.cel.escribe>.splitter,body.cel.escribe .celtabs{display:none}
 body.cel.escribe #tester{flex:1;height:auto!important}
@@ -982,13 +996,13 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   <div class="thead" role="tablist">
     <button class="tab" role="tab" data-tab="sum" aria-selected="true">Resumen</button>
     <button class="tab" role="tab" data-tab="trades" aria-selected="false">Operaciones</button>
+    <button class="tab" role="tab" data-tab="opt" aria-selected="false">Optimizar</button>
     <button class="tab" role="tab" data-tab="edit" aria-selected="false">Editor</button>
     <button class="tab" role="tab" data-tab="pine" aria-selected="false">Exportar a Pine</button>
     <button class="tab" role="tab" data-tab="manual" aria-selected="false">Operar</button>
-    <button class="tab" role="tab" data-tab="opt" aria-selected="false">Optimizar</button>
     <button class="tab" role="tab" data-tab="auto" aria-selected="false">Automático <span class="autodot" id="autoDot" hidden></span></button>
     <span class="sum" id="sumLine"></span>
-    <button class="mini celaj" id="celAjustes">Ajustes</button>
+    <button class="mini celaj" id="celAjustes" title="Cambiar la estrategia">Ajustes</button>
     <button class="x" id="toggleTester" aria-label="Contraer o expandir probador" aria-expanded="true">▾</button>
   </div>
   <div class="tbody">
@@ -1060,9 +1074,10 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   <div class="dhead"><h2>Estrategia</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="dbody">
     <div id="stratLib"></div>
+    <div id="frase" aria-live="polite"></div>
     <label class="toggle"><input type="checkbox" id="stratOn"> Mostrar estrategia en el gráfico</label>
     <div class="seg" role="group" aria-label="Modo">
-      <button data-mode="builder">Constructor</button><button data-mode="code">Código</button>
+      <button data-mode="builder">Paso a paso</button><button data-mode="code">Con código</button>
     </div>
     <div id="builder"></div>
     <div id="coder" hidden>
@@ -1072,13 +1087,8 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
       <textarea id="code" hidden></textarea>
       <div id="coderCfg"></div>
     </div>
-    <details class="ssec" data-sec="Empezar de cero"><summary>Empezar de cero</summary>
-    <div class="f"><label for="rsStrat">Configuración de la estrategia (constructor y código)</label><input type="checkbox" id="rsStrat" checked></div>
-    <div class="f"><label for="rsManual">Operaciones manuales, órdenes e historial</label><input type="checkbox" id="rsManual" checked></div>
-    <div class="f"><label for="rsDraw">Dibujos del gráfico (todos los pares)</label><input type="checkbox" id="rsDraw"></div>
-    <div class="f"><label for="rsAlerts">Historial de avisos y alertas de precio</label><input type="checkbox" id="rsAlerts"></div>
-    <button class="btn ghost" id="rsGo" style="width:100%;margin-top:8px">Borrar lo seleccionado</button>
-    </details>
+    <div class="sec">Qué sigue</div>
+    <div class="datarow sigue"><button class="btn ghost" data-ir="opt">Buscar mejores valores</button><button class="btn ghost" data-ir="auto">Que opere sola (simulado)</button></div>
   </div>
   <div class="dfoot sfoot"><div id="stratLive" class="slive"><span class="hint">El resultado se actualiza solo al cambiar los valores.</span></div><button class="btn" id="runBt">Ver resultado</button></div>
 </aside>
@@ -1727,6 +1737,8 @@ function runLeveraged(bars, sig, o) {
       else if (se && !(pos && pos.side === -1)) pending = { side: -1, ...base, lv: lvS };
       else if (pos && pos.side === 1 && sig.longExit && sig.longExit(i)) pending = { exit: true, exitReason: 'Señal salida' };
       else if (pos && pos.side === -1 && sig.shortExit && sig.shortExit(i)) pending = { exit: true, exitReason: 'Señal salida' };
+      // igual que en el backtest: si sólo se opera en un sentido, la señal contraria cierra la posición
+      if (!pending && pos && o.exitOnOpposite && !sig.longOnly && (pos.side === 1 ? sig.shortEntry(i) : sig.longEntry(i))) pending = { exit: true, exitReason: 'Señal opuesta' };
     }
     const unreal = pos ? Math.max(-pos.margin, (b.c - pos.entry) * pos.qty * pos.side) : 0, eq = bal + unreal;
     curve.push({ t: b.t, v: eq });
@@ -1762,13 +1774,14 @@ function buildStrategy(bars, s) {
       return reached ? { price: pos.entry * (1 + pos.side * 0.002), label: 'Breakeven' } : null;
     } : null;
     return {
-      trail: be,
+      trail: be, soloBE: !!be && !(s.btfUseSl && s.btfSlPct > 0),   // el breakeven solo no limita la pérdida
       longEntry: (i) => r.buyStudy[i], shortEntry: shorts ? (i) => r.sellStudy[i] : () => false,
       longExit: s.btfExitSell && !shorts ? (i) => r.sellStudy[i] : null,
       tpPct: s.btfUseTp ? s.btfTpPct : null, slPct: s.btfUseSl ? s.btfSlPct : null,
       longOnly: !shorts, direction: shorts ? 'both' : 'long', warmup: s.btfUseMA ? s.btfMaLen : s.btfPvt * 2 + 1,
     };
   }
+  const enPct = s.exitIn === 'pct';   // stop y objetivo en % de la entrada, o en veces el ATR
   const fast = TA.ema(c, s.fastLen), slow = TA.ema(c, s.slowLen);
   const r = TA.rsi(c, s.rsiLen), a = TA.atr(h, l, c, s.atrLen);
   const dm = TA.dmi(h, l, c, s.adxLen, s.adxLen);
@@ -1801,8 +1814,9 @@ function buildStrategy(bars, s) {
   return {
     longEntry: (i) => !!longTrig(i) && filt(i, 1),
     shortEntry: (i) => !!shortTrig(i) && filt(i, -1),
-    stopDist: s.useSl ? (i) => a[i] === null ? null : a[i] * s.slMult : null,
-    tpDist: s.useTp ? (i) => a[i] === null ? null : a[i] * s.tpMult : null,
+    stopDist: s.useSl && !enPct && s.slMult > 0 ? (i) => a[i] === null ? null : a[i] * s.slMult : null,
+    tpDist: s.useTp && !enPct && s.tpMult > 0 ? (i) => a[i] === null ? null : a[i] * s.tpMult : null,
+    slPct: s.useSl && enPct ? s.slPc : null, tpPct: s.useTp && enPct ? s.tpPc : null,
     warmup: Math.max(s.slowLen, s.adxLen * 2, s.rsiLen),
   };
 }
@@ -1841,17 +1855,26 @@ function toPine(s, cfg, symbol) {
   L.push('');
   L.push('var float slL = na, var float tpL = na, var float slC = na, var float tpC = na'.replace(/, var/g, '\nvar'));
   const dirs = { both: [true, true], long: [true, false], short: [false, true] }[cfg.direction];
-  if (dirs[0]) { L.push('if longCond'); L.push(`    slL := close - atr * ${s.slMult}`); L.push(`    tpL := close + atr * ${s.tpMult}`); L.push('    strategy.entry("Largo", strategy.long)'); }
-  if (dirs[1]) { L.push('if shortCond'); L.push(`    slC := close + atr * ${s.slMult}`); L.push(`    tpC := close - atr * ${s.tpMult}`); L.push('    strategy.entry("Corto", strategy.short)'); }
+  const enPct = s.exitIn === 'pct';
+  // con la posición ya abierta, una señal repetida no mueve el stop ni el objetivo
+  if (dirs[0]) { L.push('if longCond and strategy.position_size <= 0'); if (!enPct) { L.push(`    slL := close - atr * ${s.slMult}`); L.push(`    tpL := close + atr * ${s.tpMult}`); } L.push('    strategy.entry("Largo", strategy.long)'); }
+  if (dirs[1]) { L.push('if shortCond and strategy.position_size >= 0'); if (!enPct) { L.push(`    slC := close + atr * ${s.slMult}`); L.push(`    tpC := close - atr * ${s.tpMult}`); } L.push('    strategy.entry("Corto", strategy.short)'); }
   if (cfg.exitOnOpposite && !(dirs[0] && dirs[1])) {
     if (dirs[0]) L.push('if shortCond\n    strategy.close("Largo", comment="Señal opuesta")');
     if (dirs[1]) L.push('if longCond\n    strategy.close("Corto", comment="Señal opuesta")');
   }
-  if (s.useSl || s.useTp) {
+  const conSl = s.useSl && (enPct ? s.slPc : s.slMult) > 0, conTp = s.useTp && (enPct ? s.tpPc : s.tpMult) > 0;
+  if (conSl || conTp) {
     L.push('');
-    const args = (sl, tp) => [s.useSl ? `stop=${sl}` : '', s.useTp ? `limit=${tp}` : ''].filter(Boolean).join(', ');
-    if (dirs[0]) L.push(`strategy.exit("Salida L", "Largo", ${args('slL', 'tpL')})`);
-    if (dirs[1]) L.push(`strategy.exit("Salida C", "Corto", ${args('slC', 'tpC')})`);
+    const args = (sl, tp) => [conSl ? `stop=${sl}` : '', conTp ? `limit=${tp}` : ''].filter(Boolean).join(', ');
+    const px = (k, v) => `strategy.position_avg_price * (1 ${k} ${v} / 100)`;
+    if (enPct) {
+      if (dirs[0]) L.push('if strategy.position_size > 0', `    strategy.exit("Salida L", "Largo", ${args(px('-', s.slPc), px('+', s.tpPc))})`);
+      if (dirs[1]) L.push('if strategy.position_size < 0', `    strategy.exit("Salida C", "Corto", ${args(px('+', s.slPc), px('-', s.tpPc))})`);
+    } else {
+      if (dirs[0]) L.push(`strategy.exit("Salida L", "Largo", ${args('slL', 'tpL')})`);
+      if (dirs[1]) L.push(`strategy.exit("Salida C", "Corto", ${args('slC', 'tpC')})`);
+    }
   }
   L.push('');
   L.push(`plot(emaF, "EMA ${s.fastLen}", color=#f7a600)`);
@@ -3180,7 +3203,7 @@ const DEF_IND = [
 ];
 const DEF_STRAT = { btfUseBE: false, btfBEPct: 1.5, btfShortSell: false, btfConfirm: false, btfAboveMA: false, btfPvt: 3, btfUseMA: true, btfMaType: 'SMA', btfMaLen: 50, btfUseTp: true, btfTpPct: 3, btfUseSl: false, btfSlPct: 5, btfExitSell: false, entry: 'emaCross', fastLen: 21, slowLen: 89, stFactor: 3, stLen: 10, useTrend: false,
   useRsi: true, rsiLen: 14, rsiMin: 40, rsiMax: 70, useAdx: true, adxLen: 14, adxMin: 20, useDi: true,
-  useSl: true, atrLen: 14, slMult: 1.5, useTp: true, tpMult: 3 };
+  exitIn: 'atr', slPc: 2, tpPc: 4, useSl: true, atrLen: 14, slMult: 1.5, useTp: true, tpMult: 3 };
 const DEF_CFG = { capital: 1000, sizePct: 100, commissionPct: 0.1, direction: 'both', exitOnOpposite: true };
 const DEF_CODE = `// Datos: open, high, low, close, volume, time (arrays, una posición por vela)
 // Indicadores: ta.* con las mismas fórmulas que Pine Script v5.
@@ -4130,7 +4153,7 @@ function drawStrategy(r) {
 function diagnose(r) {
   const s = r.stats, T = r.trades, o = r.openTrade, out = [], n2 = (v, d = 1) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const sig = S.sig || {};
-  const hasStop = !!(sig.stopDist || sig.slPct || sig.longExit || sig.shortExit || sig.levels || sig.trail);
+  const hasStop = !!(sig.stopDist || sig.slPct || sig.longExit || sig.shortExit || sig.levels || (sig.trail && !sig.soloBE));
   const first = S.bars[Math.min(S.bars.length - 1, sig.warmup || 0)], last = S.bars[S.bars.length - 1];
   const days = Math.max(1, (last.t - first.t) / 864e5);
   const openLoss = o ? o.unrealized : 0, realNet = s.net + openLoss, realPct = realNet / S.cfg.capital * 100;
@@ -4206,11 +4229,13 @@ function renderTester() {
     if (eqSeries) eqSeries.setData([]); renderPine(); return;
   }
   const s = r.stats;
-  $('#sumLine').innerHTML = `<span class="${sg(s.net)}">${pct(s.netPct)}</span> · ${s.trades} op.`;
+  const total = s.net + (r.openTrade ? r.openTrade.unrealized : 0), totPct = total / S.cfg.capital * 100;   // contando la operación abierta, igual que el diagnóstico
+  $('#sumLine').innerHTML = `<span class="${sg(total)}">${pct(totPct)}</span> · ${s.trades} op.${r.openTrade ? ' + 1 abierta' : ''}`;
   const n2 = (v, d = 2) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const pf = s.profitFactor === Infinity ? '∞' : n2(s.profitFactor);
   const st = [
-    ['Beneficio neto', `<span class="${sg(s.net)}">${money(s.net)}</span>`, `<span class="${sg(s.net)}">${pct(s.netPct)}</span>`],
+    ...(r.openTrade ? [['Resultado total', `<span class="${sg(total)}">${money(total)}</span>`, `<span class="${sg(total)}">${pct(totPct)}</span> con la abierta`]] : []),
+    [r.openTrade ? 'Operaciones cerradas' : 'Beneficio neto', `<span class="${sg(s.net)}">${money(s.net)}</span>`, `<span class="${sg(s.net)}">${pct(s.netPct)}</span>`],
     ['Total de operaciones', s.trades, `${s.longs} largos · ${s.shorts} cortos`],
     ['Rentables', s.trades ? n2(s.winRate, 1) + '%' : '—', `${s.wins} / ${s.trades}`],
     ['Factor de beneficio', s.trades ? pf : '—', ''],
@@ -4253,7 +4278,7 @@ $('#trades').addEventListener('click', (e) => {
   main.timeScale().setVisibleLogicalRange({ from: t.entryIdx - pad, to: t.exitIdx + pad });
 });
 function renderPine() {
-  if (S.mode === 'code') { $('#pineNote').textContent = 'La exportación a Pine funciona con el modo Constructor. En modo Código, tus reglas son JavaScript y hay que pasarlas a mano.'; $('#pine').textContent = ''; $('#copyPine').hidden = true; return; }
+  if (S.mode === 'code') { $('#pineNote').textContent = 'La exportación a Pine funciona con las estrategias armadas paso a paso. Con código, tus reglas son JavaScript y hay que pasarlas a mano.'; $('#pine').textContent = ''; $('#copyPine').hidden = true; return; }
   $('#copyPine').hidden = false;
   $('#pineNote').textContent = 'Pegá este código en el Editor Pine de TradingView. Usa las mismas reglas, comisión y tamaño de posición, así podés comparar resultados.';
   $('#pine').textContent = toPine(S.strat, S.cfg, S.symbol);
@@ -4533,67 +4558,127 @@ $('#instList').addEventListener('click', (e) => {
 });
 
 /* ---------- Panel de estrategia ---------- */
+const ENTRADAS = [['emaCross', 'Cruce de dos medias (EMA)'], ['priceCross', 'El precio cruza una media (EMA)'], ['stFlip', 'Cambio de tendencia (SuperTrend)'], ['macdCross', 'Cambio de impulso (MACD)'], ['btfBuy', 'Ruptura de máximos (Breakout Trend Follower)']];
+const esBtf = (s) => s.entry === 'btfBuy', noBtf = (s) => s.entry !== 'btfBuy', usaMedia = (s) => esBtf(s) && (s.btfUseMA || s.btfAboveMA);
+/* Los pasos del panel. k: opción; s: 'cfg' si es de capital y no de la señal; when: cuándo hace falta; dep: la casilla que la habilita;
+   adv: va en "Más opciones"; h: ayuda corta; lo: nombre completo, para el optimizador */
+const PASO_CAPITAL = [
+  { k: 'capital', s: 'cfg', l: 'Capital inicial (USDT)', type: 'num', step: 100 },
+  { k: 'sizePct', s: 'cfg', l: 'Cuánto usar en cada operación (%)', type: 'num', step: 5, h: 'Del capital que haya en ese momento.' },
+  { k: 'commissionPct', s: 'cfg', l: 'Comisión del exchange (%)', type: 'num', step: 0.01, h: 'Se cobra al entrar y al salir.' },
+];
 const SF = [
-  { sec: 'Señal de entrada' },
-  { k: 'entry', l: 'Disparador', type: 'select', opts: [['btfBuy', 'Buy del Breakout Trend Follower'], ['emaCross', 'Cruce EMA rápida / lenta'], ['priceCross', 'Precio cruza la EMA lenta'], ['macdCross', 'MACD cruza su señal'], ['stFlip', 'Cambio de SuperTrend']] },
-  { k: 'btfPvt', l: 'Velas a cada lado del pivot', type: 'num', when: s => s.entry === 'btfBuy' },
-  { k: 'btfUseMA', l: 'Filtro con media móvil', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfMaType', l: 'Tipo de media', type: 'select', opts: [['SMA', 'SMA'], ['EMA', 'EMA']], dep: 'btfUseMA', when: s => s.entry === 'btfBuy' },
-  { k: 'btfMaLen', l: 'Período de la media', type: 'num', dep: 'btfUseMA', when: s => s.entry === 'btfBuy' },
-  { k: 'btfConfirm', l: 'Confirmar la ruptura con el cierre', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfAboveMA', l: 'Precio cerrando sobre la media del filtro', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { hint: 'Las dos opciones de arriba no están en el indicador original: sirven para filtrar rupturas con mecha y entradas con el precio debajo de la media. Para ver las flechas iguales, activalas también en Indicadores.', when: s => s.entry === 'btfBuy' },
-  { tfHint: true, when: s => s.entry === 'btfBuy' },
-  { sec: 'Salida', when: s => s.entry === 'btfBuy' },
-  { k: 'btfUseTp', l: 'Cerrar al ganar un %', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfTpPct', l: 'Objetivo (%)', type: 'num', step: 0.5, dep: 'btfUseTp', when: s => s.entry === 'btfBuy' },
-  { k: 'btfUseSl', l: 'Stop de pérdida en %', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfSlPct', l: 'Stop (%)', type: 'num', step: 0.5, dep: 'btfUseSl', when: s => s.entry === 'btfBuy' },
-  { k: 'btfUseBE', l: 'Mover el stop a breakeven', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfBEPct', l: '…cuando gana (%)', type: 'num', step: 0.5, dep: 'btfUseBE', when: s => s.entry === 'btfBuy' },
-  { k: 'btfShortSell', l: 'Abrir cortos con el Sell del indicador', type: 'bool', when: s => s.entry === 'btfBuy' },
-  { k: 'btfExitSell', l: 'Cerrar con el Sell del indicador', type: 'bool', when: s => s.entry === 'btfBuy' && !s.btfShortSell },
-  { hint: 'Sólo compras. El objetivo se mide desde el precio de entrada y se activa desde la vela siguiente, igual que en TradingView.', when: s => s.entry === 'btfBuy' && !s.btfShortSell },
-  { hint: 'Compra en cada Buy y vende en corto en cada Sell: si está comprada y aparece un Sell, cierra la compra y abre el corto (y al revés). El objetivo y el stop en % se aplican igual a los cortos, hacia abajo.', when: s => s.entry === 'btfBuy' && s.btfShortSell },
-  { k: 'fastLen', l: 'EMA rápida', type: 'num', when: s => s.entry !== 'btfBuy' }, { k: 'slowLen', l: 'EMA lenta', type: 'num', when: s => s.entry !== 'btfBuy' },
-  { k: 'stFactor', l: 'SuperTrend factor', type: 'num', step: 0.1, when: s => s.entry === 'stFlip' }, { k: 'stLen', l: 'SuperTrend ATR', type: 'num', when: s => s.entry === 'stFlip' },
-  { sec: 'Filtros', when: s => s.entry !== 'btfBuy' },
-  { k: 'useTrend', l: 'Sólo a favor de la EMA lenta', type: 'bool', when: s => s.entry !== 'btfBuy' },
-  { k: 'useRsi', l: 'Filtro RSI', type: 'bool', when: s => s.entry !== 'btfBuy' }, { k: 'rsiLen', l: 'RSI longitud', type: 'num', dep: 'useRsi', when: s => s.entry !== 'btfBuy' },
-  { k: 'rsiMin', l: 'RSI mínimo (largos)', type: 'num', dep: 'useRsi', when: s => s.entry !== 'btfBuy' }, { k: 'rsiMax', l: 'RSI máximo (largos)', type: 'num', dep: 'useRsi', when: s => s.entry !== 'btfBuy' },
-  { hint: 'En cortos se usa el rango espejo: de 100 − máximo a 100 − mínimo.', when: s => s.entry !== 'btfBuy' },
-  { k: 'useAdx', l: 'Filtro ADX', type: 'bool', when: s => s.entry !== 'btfBuy' }, { k: 'adxLen', l: 'ADX longitud', type: 'num', dep: 'useAdx', when: s => s.entry !== 'btfBuy' }, { k: 'adxMin', l: 'ADX mínimo', type: 'num', dep: 'useAdx', when: s => s.entry !== 'btfBuy' },
-  { k: 'useDi', l: '+DI / −DI a favor', type: 'bool', dep: 'useAdx', when: s => s.entry !== 'btfBuy' },
-  { sec: 'Salidas', when: s => s.entry !== 'btfBuy' },
-  { k: 'atrLen', l: 'ATR longitud', type: 'num', when: s => s.entry !== 'btfBuy' },
-  { k: 'useSl', l: 'Stop por ATR', type: 'bool', when: s => s.entry !== 'btfBuy' }, { k: 'slMult', l: 'Stop = ATR ×', type: 'num', step: 0.1, dep: 'useSl', when: s => s.entry !== 'btfBuy' },
-  { k: 'useTp', l: 'Objetivo por ATR', type: 'bool', when: s => s.entry !== 'btfBuy' }, { k: 'tpMult', l: 'Objetivo = ATR ×', type: 'num', step: 0.1, dep: 'useTp', when: s => s.entry !== 'btfBuy' },
+  { sec: 'entrar', n: 1, t: 'Cuándo entrar' },
+  { k: 'entry', l: 'Señal', type: 'select', ancho: 1, opts: ENTRADAS },
+  { k: 'fastLen', l: 'Media rápida (velas)', lo: 'EMA rápida', type: 'num', when: s => s.entry === 'emaCross', h: 'Sigue de cerca al precio.' },
+  { k: 'slowLen', l: 'Media lenta (velas)', lo: 'EMA lenta', type: 'num', when: s => s.entry === 'emaCross', h: 'Marca la tendencia de fondo.' },
+  { k: 'slowLen', l: 'Media (velas)', lo: 'EMA', type: 'num', when: s => s.entry === 'priceCross' },
+  { k: 'stFactor', l: 'Distancia del SuperTrend', lo: 'SuperTrend factor', type: 'num', step: 0.1, when: s => s.entry === 'stFlip', h: 'Más alto: menos señales y más tardías.' },
+  { hint: 'Usa los valores clásicos del MACD: 12, 26 y 9.', when: s => s.entry === 'macdCross' },
+  { k: 'direction', s: 'cfg', l: 'Operar', type: 'select', when: noBtf, opts: [['both', 'Largos y cortos'], ['long', 'Sólo largos (compras)'], ['short', 'Sólo cortos (ventas)']] },
+  { k: 'btfShortSell', l: 'Operar también en corto', lo: 'Cortos con el Sell', type: 'bool', when: esBtf, h: 'Cada Sell del indicador cierra la compra y abre un corto.' },
+  { tfHint: true, when: esBtf },
+  { k: 'stLen', l: 'Velas para medir el movimiento', lo: 'SuperTrend ATR', type: 'num', adv: 1, when: s => s.entry === 'stFlip' },
+  { k: 'btfPvt', l: 'Velas a cada lado del máximo', lo: 'Velas a cada lado del pivot', type: 'num', adv: 1, when: esBtf, h: 'Cuántas velas más bajas tiene que haber a cada lado para que cuente como máximo.' },
+  { sec: 'filtrar', n: 2, t: 'Qué señales descartar' },
+  { k: 'useTrend', l: 'Sólo a favor de la tendencia', type: 'bool', when: s => noBtf(s) && s.entry !== 'priceCross', h: 'Compra con el precio sobre la media lenta y vende en corto por debajo.' },
+  { k: 'slowLen', l: 'Media de tendencia (velas)', lo: 'EMA de tendencia', type: 'num', dep: 'useTrend', when: s => s.entry === 'macdCross' || s.entry === 'stFlip' },
+  { k: 'useRsi', l: 'Evitar extremos (RSI)', type: 'bool', when: noBtf, h: 'No entra si el precio ya subió o bajó demasiado.' },
+  { k: 'rsiMin', l: 'RSI mínimo para comprar', type: 'num', dep: 'useRsi', when: noBtf },
+  { k: 'rsiMax', l: 'RSI máximo para comprar', type: 'num', dep: 'useRsi', when: noBtf, h: 'En los cortos se usa al revés: 30 a 60 si acá es 40 a 70.' },
+  { k: 'useAdx', l: 'Sólo con tendencia fuerte (ADX)', type: 'bool', when: noBtf, h: 'Descarta señales con el mercado lateral.' },
+  { k: 'adxMin', l: 'Fuerza mínima (ADX)', type: 'num', dep: 'useAdx', when: noBtf },
+  { k: 'rsiLen', l: 'Velas del RSI', type: 'num', adv: 1, dep: 'useRsi', when: noBtf },
+  { k: 'adxLen', l: 'Velas del ADX', type: 'num', adv: 1, dep: 'useAdx', when: noBtf },
+  { k: 'useDi', l: 'La fuerza tiene que ser a favor', lo: '+DI / −DI a favor', type: 'bool', adv: 1, dep: 'useAdx', when: noBtf, h: '+DI sobre −DI para comprar; al revés para vender.' },
+  { k: 'btfUseMA', l: 'El máximo tiene que estar sobre una media', lo: 'Filtro con media móvil', type: 'bool', when: esBtf },
+  { k: 'btfAboveMA', l: 'El precio tiene que cerrar sobre la media', type: 'bool', when: esBtf },
+  { k: 'btfMaLen', l: 'Media (velas)', lo: 'Período de la media', type: 'num', when: usaMedia },
+  { k: 'btfConfirm', l: 'Esperar a que la vela cierre arriba', lo: 'Confirmar la ruptura con el cierre', type: 'bool', when: esBtf, h: 'Descarta rupturas que sólo son una mecha.' },
+  { k: 'btfMaType', l: 'Tipo de media', type: 'select', adv: 1, opts: [['SMA', 'Simple (SMA)'], ['EMA', 'Exponencial (EMA)']], when: usaMedia },
+  { hint: 'Para ver las mismas flechas en el gráfico, poné estos valores también en el indicador.', adv: 1, when: esBtf },
+  { sec: 'salir', n: 3, t: 'Cuándo salir' },
+  { k: 'exitIn', l: 'Medir ganancia y pérdida en', type: 'select', when: s => noBtf(s) && (s.useSl || s.useTp), opts: [['pct', 'Porcentaje'], ['atr', 'Movimiento típico (ATR)']], h: 'ATR es lo que suele moverse una vela: se adapta solo a cada moneda.' },
+  { k: 'useTp', l: 'Cerrar al ganar', type: 'bool', when: noBtf },
+  { k: 'tpPc', l: 'Ganancia (%)', lo: 'Objetivo (%)', type: 'num', step: 0.5, dep: 'useTp', when: s => noBtf(s) && s.exitIn === 'pct' },
+  { k: 'tpMult', l: 'Ganancia (veces el ATR)', lo: 'Objetivo = ATR ×', type: 'num', step: 0.1, dep: 'useTp', when: s => noBtf(s) && s.exitIn !== 'pct' },
+  { k: 'useSl', l: 'Cortar la pérdida (stop)', type: 'bool', when: noBtf },
+  { k: 'slPc', l: 'Pérdida máxima (%)', lo: 'Stop (%)', type: 'num', step: 0.5, dep: 'useSl', when: s => noBtf(s) && s.exitIn === 'pct' },
+  { k: 'slMult', l: 'Pérdida máxima (veces el ATR)', lo: 'Stop = ATR ×', type: 'num', step: 0.1, dep: 'useSl', when: s => noBtf(s) && s.exitIn !== 'pct' },
+  { k: 'exitOnOpposite', s: 'cfg', l: 'Cerrar con la señal contraria', type: 'bool', when: (s, c) => noBtf(s) && c.direction !== 'both' },
+  { hint: 'La señal contraria también cierra: da vuelta la operación.', when: (s, c) => esBtf(s) ? s.btfShortSell : c.direction === 'both' },
+  { k: 'atrLen', l: 'Velas para medir el ATR', lo: 'ATR longitud', type: 'num', adv: 1, when: s => noBtf(s) && s.exitIn !== 'pct' && (s.useSl || s.useTp) },
+  { k: 'btfUseTp', l: 'Cerrar al ganar', type: 'bool', when: esBtf },
+  { k: 'btfTpPct', l: 'Ganancia (%)', lo: 'Objetivo (%)', type: 'num', step: 0.5, dep: 'btfUseTp', when: esBtf },
+  { k: 'btfUseSl', l: 'Cortar la pérdida (stop)', type: 'bool', when: esBtf },
+  { k: 'btfSlPct', l: 'Pérdida máxima (%)', lo: 'Stop (%)', type: 'num', step: 0.5, dep: 'btfUseSl', when: esBtf },
+  { k: 'btfExitSell', l: 'Cerrar con el Sell del indicador', type: 'bool', when: s => esBtf(s) && !s.btfShortSell },
+  { k: 'btfUseBE', l: 'Proteger la ganancia (breakeven)', lo: 'Mover el stop a breakeven', type: 'bool', when: esBtf, h: 'Cuando va ganando, sube el stop al precio de entrada.' },
+  { k: 'btfBEPct', l: 'Desde que gana (%)', lo: 'Breakeven al ganar (%)', type: 'num', step: 0.5, dep: 'btfUseBE', when: esBtf },
+  { hint: 'El stop y el objetivo en % empiezan a contar en la vela siguiente a la entrada, igual que en TradingView.', adv: 1, when: s => esBtf(s) || (s.exitIn === 'pct' && (s.useSl || s.useTp)) },
+  { sec: 'arriesgar', n: 4, t: 'Cuánto arriesgar' },
+  ...PASO_CAPITAL,
 ];
+// con código, las señales y las salidas están en el código: acá quedan el sentido y el capital
 const CF = [
-  { sec: 'Capital y costos' },
-  { k: 'direction', l: 'Operar', type: 'select', when: (c) => S.strat.entry !== 'btfBuy', opts: [['both', 'Largos y cortos'], ['long', 'Sólo largos'], ['short', 'Sólo cortos']] },
-  { k: 'exitOnOpposite', l: 'Cerrar con la señal opuesta', type: 'bool', when: c => c.direction !== 'both' && S.strat.entry !== 'btfBuy' },
-  { k: 'capital', l: 'Capital inicial (USDT)', type: 'num', step: 100 },
-  { k: 'sizePct', l: 'Tamaño (% del capital)', type: 'num', step: 5 },
-  { k: 'commissionPct', l: 'Comisión por lado (%)', type: 'num', step: 0.01 },
+  { sec: 'arriesgar', t: 'Sentido y capital' },
+  { k: 'direction', s: 'cfg', l: 'Operar', type: 'select', opts: [['both', 'Largos y cortos'], ['long', 'Sólo largos (compras)'], ['short', 'Sólo cortos (ventas)']] },
+  { k: 'exitOnOpposite', s: 'cfg', l: 'Cerrar con la señal contraria', type: 'bool', when: (s, c) => c.direction !== 'both' },
+  ...PASO_CAPITAL,
 ];
-// secciones plegables (se recuerda cuáles abriste)
-const secOpen = store.get('secOpen', { 'Capital y costos': false });
-function formHTML(fields, obj, scope) {
-  let inSec = false;
-  const html = fields.map(f => {
-    if (f.when && !f.when(obj)) return '';
-    if (f.sec) { const o = secOpen[f.sec] !== false; const s = `${inSec ? '</details>' : ''}<details class="ssec" data-sec="${f.sec}" ${o ? 'open' : ''}><summary>${f.sec}</summary>`; inSec = true; return s; }
+const PLANTILLAS = [
+  ['Cruce de medias', { entry: 'emaCross', fastLen: 21, slowLen: 89, useRsi: false, useAdx: false, exitIn: 'pct', slPc: 2, tpPc: 4 }, {}],
+  ['Seguir la tendencia', { entry: 'stFlip', useRsi: false, useAdx: false, useTp: false, slMult: 3 }, { direction: 'long' }],
+  ['Impulso con MACD', { entry: 'macdCross', useRsi: true, useAdx: true, useTrend: true, slowLen: 200, slMult: 2, tpMult: 3 }, {}],
+  ['Ruptura de máximos', { entry: 'btfBuy', btfConfirm: true, btfTpPct: 3, btfUseSl: true, btfSlPct: 2 }, {}],
+];
+// la estrategia explicada en palabras: una frase entera, una línea por paso y lo que conviene revisar
+function palabras(mode, s, c) {
+  const n = (v) => String(v).replace('.', ','), y = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0] || '', o = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0] || '';
+  const arriesgar = `Usa el ${n(c.sizePct)}% del capital en cada operación`, monto = `${n(c.sizePct)}% de ${c.capital.toLocaleString('es-AR')} USDT · comisión ${n(c.commissionPct)}%`, avisos = [];
+  if (c.sizePct > 100) avisos.push('Usar más del 100% es operar con plata prestada: este resultado no descuenta liquidaciones.');
+  if (mode === 'code') return { frase: `Las reglas están escritas en código. ${arriesgar}.`, arriesgar: monto, avisos };
+  const btf = esBtf(s), dir = btf ? (s.btfShortSell ? 'both' : 'long') : c.direction, ma = `${s.btfMaType} ${s.btfMaLen}`;
+  const [L, C] = { emaCross: [`la EMA ${s.fastLen} cruza hacia arriba la EMA ${s.slowLen}`, `la EMA ${s.fastLen} cruza hacia abajo la EMA ${s.slowLen}`], priceCross: [`el precio cruza hacia arriba la EMA ${s.slowLen}`, `el precio cruza hacia abajo la EMA ${s.slowLen}`],
+    macdCross: ['el MACD cruza hacia arriba su señal', 'el MACD cruza hacia abajo su señal'], stFlip: ['el SuperTrend pasa a alcista', 'el SuperTrend pasa a bajista'], btfBuy: ['el precio supera el último máximo', ''] }[s.entry] || ['aparece su señal', 'aparece su señal'];
+  const entrar = dir === 'short' ? `Vende en corto cuando ${C}` : `Compra cuando ${L}` + (dir === 'both' ? ' y vende en corto con la señal contraria' : '');
+  const f = btf ? [s.btfUseMA && `el máximo está sobre la ${ma}`, s.btfAboveMA && `el precio cierra sobre la ${ma}`, s.btfConfirm && 'la vela cierra por encima del máximo']
+    : [s.useTrend && s.entry !== 'priceCross' && `el precio va a favor de la EMA ${s.slowLen}`, s.useRsi && (dir === 'short' ? `el RSI está entre ${n(100 - s.rsiMax)} y ${n(100 - s.rsiMin)}` : `el RSI está entre ${n(s.rsiMin)} y ${n(s.rsiMax)}`), s.useAdx && `el ADX es ${n(s.adxMin)} o más`];
+  const fil = f.filter(Boolean), pc = btf || s.exitIn === 'pct', u = (v) => pc ? n(v) + '%' : `${n(v)} ATR`;
+  const tp = btf ? s.btfUseTp && s.btfTpPct : s.useTp && (pc ? s.tpPc : s.tpMult), sl = btf ? s.btfUseSl && s.btfSlPct : s.useSl && (pc ? s.slPc : s.slMult);
+  const opu = dir === 'both' || (!btf && c.exitOnOpposite), sal = [tp && `al ganar ${u(tp)}`, sl && `al perder ${u(sl)}`, opu ? 'con la señal contraria' : btf && s.btfExitSell && 'con el Sell del indicador'].filter(Boolean);
+  const be = btf && s.btfUseBE && s.btfBEPct > 0 ? `Al ir ganando ${n(s.btfBEPct)}%, sube el stop a la entrada` : '';
+  if (s.entry === 'emaCross' && s.fastLen >= s.slowLen) avisos.push('La media rápida tiene que ser menor que la lenta; así, las señales salen al revés.');
+  if (!btf && s.useRsi && s.rsiMin >= s.rsiMax) avisos.push('El RSI mínimo tiene que ser menor que el máximo: así no entra nunca.');
+  if (!sal.length) avisos.push(be ? 'Fuera del breakeven no tiene ninguna salida: si nunca gana, queda abierta.' : 'No tiene ninguna salida: la primera operación queda abierta para siempre.');
+  else if (!sl) avisos.push('No tiene stop: una operación puede perder mucho antes de cerrarse.');
+  const salir = sal.length ? `Sale ${o(sal)}` : 'Sin salida';
+  return { frase: [entrar, fil.length && `Sólo si ${y(fil)}`, sal.length && salir, be, arriesgar].filter(Boolean).join('. ') + '.', entrar, filtrar: fil.length ? `Sólo si ${y(fil)}` : 'Sin filtros: toma todas las señales', salir: [salir, be].filter(Boolean).join('. '), arriesgar: monto, avisos };
+}
+function pintarPalabras() {
+  const p = palabras(S.mode, S.strat, S.cfg);
+  $('#frase').innerHTML = esc(p.frase) + p.avisos.map(a => `<p>${esc(a)}</p>`).join('');
+  $$('#stratDrawer [data-res]').forEach(e => { e.textContent = p[e.dataset.res] || ''; });
+}
+// pasos plegables (se recuerda cuáles abriste). Al principio sólo está abierto el primero: los demás muestran su resumen
+const secOpen = store.get('secOpen', {});
+function formHTML(fields) {
+  const ver = (f) => (!f.when || f.when(S.strat, S.cfg)) && (!f.dep || S.strat[f.dep]);
+  const campo = (f) => {
     if (f.hint) return `<p class="hint">${f.hint}</p>`;
-    if (f.tfHint) return S.tf === '1h' ? `<p class="hint">Señales en 1H (temporalidad del gráfico).</p>`
-      : `<p class="hint">El gráfico está en ${TFS.find(x => x[0] === S.tf)?.[1]}, la estrategia es para 1H. <button class="btn ghost" data-go1h style="padding:3px 8px">Pasar a 1H</button></p>`;
-    const dis = f.dep && !obj[f.dep] ? ' dis' : '', id = `${scope}-${f.k}`;
-    const ctl = f.type === 'bool' ? `<input type="checkbox" id="${id}" data-s="${scope}" data-k="${f.k}" ${obj[f.k] ? 'checked' : ''}>`
-      : f.type === 'select' ? `<select id="${id}" data-s="${scope}" data-k="${f.k}">${f.opts.map(([v, l]) => `<option value="${v}" ${obj[f.k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`
-      : `<input type="number" id="${id}" data-s="${scope}" data-k="${f.k}" value="${obj[f.k]}" step="${f.step || 1}" min="0" ${dis ? 'disabled' : ''}>`;
-    return `<div class="f${dis}"><label for="${id}">${f.l}</label>${ctl}</div>`;
+    if (f.tfHint) return S.tf === '1h' ? '' : `<p class="hint">Esta señal se pensó para 1H y el gráfico está en ${TFS.find(x => x[0] === S.tf)?.[1]}. <button class="btn ghost" data-go1h style="padding:3px 8px">Pasar a 1H</button></p>`;
+    const sc = f.s || 'strat', v = (sc === 'cfg' ? S.cfg : S.strat)[f.k], id = `${sc}-${f.k}`, at = `id="${id}" data-s="${sc}" data-k="${f.k}"`;
+    const ctl = f.type === 'bool' ? `<input type="checkbox" ${at} ${v ? 'checked' : ''}>`
+      : f.type === 'select' ? `<select ${at}>${f.opts.map(([o, l]) => `<option value="${o}" ${v === o ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+      : `<input type="number" ${at} value="${v}" step="${f.step || 1}" min="0">`;
+    return `<div class="f${f.ancho ? ' ancho' : ''}"><label for="${id}">${f.l}${f.h ? `<small>${f.h}</small>` : ''}</label>${ctl}</div>`;
+  };
+  const pasos = []; fields.forEach(f => f.sec ? pasos.push([f, []]) : ver(f) && pasos[pasos.length - 1][1].push(f));
+  return pasos.map(([p, F]) => {
+    const key = 'paso-' + p.sec, mas = F.filter(f => f.adv), abierto = p.n === 1 ? secOpen[key] !== false : secOpen[key] === true;
+    return `<details class="ssec" data-sec="${key}" ${abierto ? 'open' : ''}><summary><span class="paso">${p.n ? `<i>${p.n}</i>` : ''}<span>${p.t}<small data-res="${p.sec}"></small></span></span></summary>${F.filter(f => !f.adv).map(campo).join('')}`
+      + (mas.length ? `<details class="ssec adv" data-sec="${key}-mas" ${secOpen[key + '-mas'] === true ? 'open' : ''}><summary>Más opciones</summary>${mas.map(campo).join('')}</details>` : '') + '</details>';
   }).join('');
-  return html + (inSec ? '</details>' : '');
 }
 document.addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('ssec')) { secOpen[d.dataset.sec] = d.open; store.set('secOpen', secOpen); } }, true);
 // ajustes de una estrategia en código: las líneas "const nombre = valor; // descripción" del principio
@@ -4616,35 +4701,43 @@ function renderCodeParams() {
 function renderStratForm() {
   try { renderCodeParams(); } catch {}
   try { Lib.render(); } catch {}
-  $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  $$('#stratDrawer .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   $('#builder').hidden = S.mode !== 'builder'; $('#coder').hidden = S.mode !== 'code';
-  $('#builder').innerHTML = formHTML(SF, S.strat, 'strat') + formHTML(CF, S.cfg, 'cfg');
-  $('#coderCfg').innerHTML = formHTML(CF, S.cfg, 'cfg');
+  $('#builder').innerHTML = S.mode === 'code' ? '' : formHTML(SF);   // uno solo por vez: comparten los campos de capital
+  $('#coderCfg').innerHTML = S.mode === 'code' ? formHTML(CF) : '';
+  pintarPalabras();
   $('#stratOn').checked = S.stratOn;
 }
 const autoRun = debounce(() => { save(); runStrategy(); try { Lib.render(); } catch {} }, 350);
 $('#stratDrawer').addEventListener('change', (e) => {
   const t = e.target; if (!t.dataset.k) return;
   const obj = t.dataset.s === 'strat' ? S.strat : S.cfg;
-  const v = t.type === 'checkbox' ? t.checked : t.tagName === 'SELECT' ? t.value : parseFloat(t.value);
-  if (typeof v === 'number' && !(v >= 0)) return;
+  let v = t.type === 'checkbox' ? t.checked : t.tagName === 'SELECT' ? t.value : parseFloat(t.value);
+  if (typeof v === 'number') {
+    if (!(v >= 0)) { t.value = obj[t.dataset.k]; return; }
+    if (/(Len|Pvt)$/.test(t.dataset.k)) v = Math.max(1, Math.round(v));   // cantidades de velas: enteras y desde 1
+    t.value = v;
+  }
   obj[t.dataset.k] = v;
-  if (t.type === 'checkbox' || t.tagName === 'SELECT') { const y = $('#stratDrawer .dbody').scrollTop; renderStratForm(); $('#stratDrawer .dbody').scrollTop = y; }
-  if (S.mode === 'builder') autoRun(); else save();
+  // con un número sólo cambian los textos: redibujar todo le sacaría de abajo el botón que se está tocando
+  if (t.type === 'checkbox' || t.tagName === 'SELECT') { const b = $('#stratDrawer .dbody'), y = b.scrollTop; renderStratForm(); b.scrollTop = y; document.getElementById(t.id)?.focus({ preventScroll: true }); }
+  else pintarPalabras();
+  autoRun();
 });
-$('#stratDrawer').addEventListener('click', (e) => { if (e.target.closest('[data-go1h]')) { $(`#tfs [data-tf="1h"]`).click(); renderStratForm(); } });
-$('#rsGo').onclick = () => {
+$('#stratDrawer').addEventListener('click', (e) => { if (e.target.closest('[data-go1h]')) { $(`#tfs [data-tf="1h"]`).click(); renderStratForm(); }
+  const ir = e.target.closest('[data-ir]'); if (ir) { save(); closeDrawers(); $(`.tab[data-tab="${ir.dataset.ir}"]`).click(); } });
+function empezarDeCero() {
   const opts = { strat: $('#rsStrat').checked, manual: $('#rsManual').checked, draw: $('#rsDraw').checked, alerts: $('#rsAlerts').checked };
   const names = [opts.strat && 'la configuración de la estrategia', opts.manual && 'las operaciones manuales, órdenes e historial', opts.draw && 'todos los dibujos', opts.alerts && 'los avisos y alertas de precio'].filter(Boolean);
   if (!names.length) return;
   if (!confirm('Se va a borrar: ' + names.join(', ') + '. ¿Continuar?')) return;
-  if (opts.strat) { S.strat = { ...DEF_STRAT }; S.cfg = { ...DEF_CFG }; S.code = DEF_CODE; S.mode = 'builder'; $('#code').value = DEF_CODE; save(); renderStratForm(); runStrategy(); }
+  if (opts.strat) { S.strat = { ...DEF_STRAT }; S.cfg = { ...DEF_CFG }; S.code = DEF_CODE; S.mode = 'builder'; $('#code').value = DEF_CODE; Lib.soltar(); save(); renderStratForm(); runStrategy(); }
   if (opts.manual) Manual.reset();
   if (opts.draw) Draw.resetAll();
   if (opts.alerts) Alerts.reset();
   Alerts.toast('Listo', 'Se borró ' + names.join(', ') + '.', '');
-};
-$$('.seg button').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); renderStratForm(); runStrategy(); });
+}
+$$('#stratDrawer .seg button').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); renderStratForm(); runStrategy(); });
 $('#stratOn').onchange = (e) => { S.stratOn = e.target.checked; save(); runStrategy(); };
 $('#code').value = S.code;
 $('#coderParams') && $('#coderParams').addEventListener('change', (e) => {
@@ -4663,10 +4756,11 @@ $('#runBt').onclick = () => {
   closeDrawers();
   $('.tab[data-tab="sum"]').click();
   const r = S.result, st = r && r.stats;
-  const name = Lib.name() || (S.mode === 'code' ? 'Código propio' : (SF[1].opts.find(o => o[0] === S.strat.entry) || [, ''])[1]);
+  const name = Lib.name() || (S.mode === 'code' ? 'Código propio' : (ENTRADAS.find(o => o[0] === S.strat.entry) || [, ''])[1]);
+  const tot = st ? (st.net + (r.openTrade ? r.openTrade.unrealized : 0)) / S.cfg.capital * 100 : 0;
   if (!st) Alerts.toast('Backtest sin resultados', 'Revisá la configuración de la estrategia.', 'sell');
   else if (!st.trades) Alerts.toast(`Backtest listo · ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}`, `${name}: no hubo operaciones en estas ${S.bars.length.toLocaleString('es-AR')} velas.`, '');
-  else Alerts.toast(`Backtest listo · ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}`, `${name}: ${st.trades} operaciones, ${st.winRate.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% ganadoras, resultado ${st.netPct >= 0 ? '+' : ''}${st.netPct.toLocaleString('es-AR', { maximumFractionDigits: 2 })}%.`, st.net >= 0 ? 'buy' : 'sell');
+  else Alerts.toast(`Backtest listo · ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}`, `${name}: ${st.trades} operaciones, ${st.winRate.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% ganadoras, resultado ${pct(tot)}${r.openTrade ? ' contando la operación abierta' : ''}.`, tot >= 0 ? 'buy' : 'sell');
   const sl = $('#sumLine'); sl.animate && sl.animate([{ background: 'rgba(41,98,255,.35)' }, { background: 'transparent' }], { duration: 1200 });
 };
 
@@ -5724,11 +5818,13 @@ const Auto = (() => {
     } else {
       const lbl = { emaCross: 'Cruce de EMA rápida / lenta', priceCross: 'Precio cruza la EMA lenta', macdCross: 'MACD cruza su señal', stFlip: 'Cambio de SuperTrend' };
       rows.push(['Entrada', lbl[st.entry] || st.entry]);
-      rows.push(['EMAs', `${st.fastLen} / ${st.slowLen}`]);
+      if (['emaCross', 'priceCross'].includes(st.entry)) rows.push(['Medias', st.entry === 'emaCross' ? `EMA ${st.fastLen} y ${st.slowLen}` : `EMA ${st.slowLen}`]);
+      if (st.useTrend) rows.push(['A favor de la tendencia', `EMA ${st.slowLen}`]);
       if (st.useRsi) rows.push(['Filtro RSI', `${st.rsiMin} a ${st.rsiMax}`]);
       if (st.useAdx) rows.push(['Filtro ADX', `mayor a ${st.adxMin}`]);
-      rows.push(['Stop', st.useSl ? `ATR × ${st.slMult}` : 'sin stop']);
-      rows.push(['Objetivo', st.useTp ? `ATR × ${st.tpMult}` : 'sin objetivo']);
+      const p = st.exitIn === 'pct';
+      rows.push(['Stop', st.useSl ? (p ? st.slPc + ' %' : `ATR × ${st.slMult}`) : 'sin stop']);
+      rows.push(['Objetivo', st.useTp ? (p ? st.tpPc + ' %' : `ATR × ${st.tpMult}`) : 'sin objetivo']);
     }
     rows.push(['Comisión por lado', (snap.cfg?.commissionPct ?? 0) + ' %']);
     return rows;
@@ -5739,7 +5835,8 @@ const Auto = (() => {
     const { sig, err } = signals(s, B);
     if (!sig) { s.err = err; return s.res || null; }
     const r = runLeveraged(B, sig, { startT: s.startT, endT: s.stoppedT || s.endT || null, endReason: s.stoppedT ? 'Apagada' : 'Fin del período', nowT: Date.now(), tfms: TFMS[s.tf],
-      capital: s.capital, marginMode: s.marginMode, marginPct: s.marginPct, marginUsdt: s.marginUsdt, lev: s.lev, commissionPct: s.snap.cfg.commissionPct, direction: s.snap.cfg.direction });
+      capital: s.capital, marginMode: s.marginMode, marginPct: s.marginPct, marginUsdt: s.marginUsdt, lev: s.lev, commissionPct: s.snap.cfg.commissionPct, direction: s.snap.cfg.direction,
+      exitOnOpposite: !!s.opuesta && s.snap.cfg.exitOnOpposite });   // las sesiones de antes siguen con las reglas con las que empezaron
     s.err = null; s.coverage = B[0].t <= s.startT - 300 * TFMS[s.tf];
     s.res = { stats: r.stats, trades: r.trades, open: r.openPos, broke: r.broke, at: Date.now() };
     return s.res;
@@ -5798,7 +5895,7 @@ const Auto = (() => {
       else if (d && d[2]) endT = now + d[2];
       const fd = await Feed.ensure(sym + '|' + tf, 600);
       if (!fd || !fd.bars.length) throw new Error(/Invalid symbol/i.test(fd?.err || '') ? `${sym} no existe en Binance.` : 'No se pudieron cargar las velas de ' + sym + '.');
-      const s = { id: 's' + now.toString(36), sym, tf, startT: now, endT, running: true, capital: C.capital, marginMode: C.marginMode, marginPct: C.marginPct, marginUsdt: C.marginUsdt, lev: C.lev,
+      const s = { id: 's' + now.toString(36), sym, tf, startT: now, endT, running: true, opuesta: true, capital: C.capital, marginMode: C.marginMode, marginPct: C.marginPct, marginUsdt: C.marginUsdt, lev: C.lev,
         snap: { name: Lib.name(), mode: S.mode, strat: JSON.parse(JSON.stringify(S.strat)), cfg: { ...S.cfg }, code: S.code } };
       sessions.unshift(s); view = s.id; step(s); persist(); Feed.connect(); render(); drawMarkers();
       say(`Sesión automática encendida · ${sym} ${tfLbl(tf)} x${s.lev}`, `${stratName(s.snap)} · ${s.endT ? 'hasta ' + fdate(s.endT) : 'sin fecha de fin'}`, 'buy', 'austart' + s.id);
@@ -7097,10 +7194,19 @@ const Draw = (() => {
       <div class="sec">Copia de seguridad</div>
       <p class="hint">Descargá un archivo con todos tus datos. Sirve para no perder nada si se borran los datos del navegador, y para pasar todo de la PC al celular o al revés.</p>
       <div class="datarow"><button class="btn" id="expBt">Descargar copia</button><button class="btn ghost" id="impBt">Restaurar copia</button></div>
+      <details class="ssec" data-sec="Empezar de cero" ${secOpen['Empezar de cero'] === true ? 'open' : ''}><summary>Empezar de cero</summary>
+      <p class="hint">Marcá qué querés borrar. Las estrategias guardadas en Mis estrategias no se tocan.</p>
+      <div class="f"><label for="rsStrat">Valores del panel Estrategia</label><input type="checkbox" id="rsStrat"></div>
+      <div class="f"><label for="rsManual">Operaciones manuales, órdenes e historial</label><input type="checkbox" id="rsManual"></div>
+      <div class="f"><label for="rsDraw">Dibujos del gráfico (todos los pares)</label><input type="checkbox" id="rsDraw"></div>
+      <div class="f"><label for="rsAlerts">Historial de avisos y alertas de precio</label><input type="checkbox" id="rsAlerts"></div>
+      <button class="btn ghost" id="rsGo" style="width:100%;margin-top:8px">Borrar lo marcado</button>
+      </details>
       <div class="sec">Liberar espacio</div>
       <button class="btn ghost" id="cleanBt" style="width:100%">Borrar sesiones automáticas terminadas</button>
       <p class="hint" style="margin-top:12px">Si en Brave borrás "cookies y datos de sitios", o si Shields está configurado para borrarlos al cerrar, se pierde lo guardado. Hacé una copia antes.</p>`;
     Cloud.bind(render, exportAll); if ($('#instBt')) $('#instBt').onclick = () => { closeDrawers(); Instalar.abrir(); };
+    $('#rsGo').onclick = () => { empezarDeCero(); render(); };
     $('#expBt').onclick = exportAll; $('#impBt').onclick = () => $('#importFile').click();
     $('#cleanBt').onclick = () => {
       const s = store.get('autoSessions', []), keep = s.filter(x => x.running);
@@ -7143,13 +7249,14 @@ const Draw = (() => {
 
 /* ---------- Biblioteca de estrategias: guardar, cambiar, exportar e insertar sin subir la app ---------- */
 const Lib = (() => {
-  let list = store.get('stratLib', null), open = store.get('libOpen', false), paste = false;
+  let list = store.get('stratLib', null), open = store.get('libOpen', false), paste = false, plant = false;
   let cur = store.get('stratCur', null);   // id de la estrategia en uso
   const persist = () => { store.set('stratLib', list); store.set('stratCur', cur); store.set('libOpen', open); };
   const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const snapshot = () => ({ mode: S.mode, strat: JSON.parse(JSON.stringify(S.strat)), cfg: { ...S.cfg }, code: S.code });
-  const same = (x) => JSON.stringify({ mode: x.mode, strat: x.mode === 'code' ? null : x.strat, cfg: x.cfg, code: x.mode === 'code' ? x.code : null })
-    === JSON.stringify({ mode: S.mode, strat: S.mode === 'code' ? null : S.strat, cfg: S.cfg, code: S.mode === 'code' ? S.code : null });
+  // se comparan con los valores de fábrica puestos: a las guardadas antes les faltan las opciones que se sumaron después
+  const firma = (x) => JSON.stringify([x.mode, x.mode === 'code' ? x.code : { ...DEF_STRAT, ...x.strat }, { ...DEF_CFG, ...x.cfg }]);
+  const same = (x) => firma(x) === firma(S);
   if (!list) { // ejemplos para empezar
     const now = Date.now();
     list = [
@@ -7183,6 +7290,7 @@ const Lib = (() => {
     persist(); render(); return x.id;
   }
   function rename(id, name) { const x = list.find(y => y.id === id); if (x) { x.name = name; x.updated = Date.now(); persist(); render(); } }
+  function soltar() { cur = null; persist(); render(); }   // lo que está en pantalla deja de ser una de las guardadas
   function restore(x) { list.unshift(x); persist(); render(); }
   const fileOf = (x) => ({ app: 'laboratorio-estrategias', tipo: 'estrategia', version: 1, nombre: x.name, modo: x.mode, configuracion: x.mode === 'code' ? undefined : x.strat, capital: x.cfg, codigo: x.mode === 'code' ? x.code : undefined });
   function exportOne(x) {
@@ -7218,13 +7326,14 @@ const Lib = (() => {
   function render() {
     const box = $('#stratLib'); if (!box) return;
     const c = current(), d = dirty();
-    let h = `<div class="libcur"><div class="n"><b>${esc(c ? c.name : 'Sin guardar')}${d ? ' <span style="color:var(--amber)">· con cambios</span>' : ''}</b><span>${S.mode === 'code' ? 'Código' : 'Constructor'} · ${list.length} en la biblioteca</span></div>
-      ${d && c ? '<button class="mini" data-lib="save">Guardar</button>' : ''}<button class="mini" data-lib="saveas">Guardar como</button><button class="mini" data-lib="toggle" aria-expanded="${open}">${open ? 'Cerrar' : 'Biblioteca'}</button></div>`;
+    let h = `<div class="libcur"><div class="n"><b>${esc(c ? c.name : 'Sin guardar')}${d ? ' <span style="color:var(--amber)">· con cambios</span>' : ''}</b><span>${S.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${list.length} ${list.length === 1 ? 'guardada' : 'guardadas'}</span></div>
+      ${d && c ? '<button class="mini" data-lib="save">Guardar</button>' : ''}<button class="mini" data-lib="saveas">Guardar como</button><button class="mini" data-lib="plant" aria-expanded="${plant}">Nueva</button><button class="mini" data-lib="toggle" aria-expanded="${open}">Mis estrategias</button></div>`;
+    if (plant) h += `<div class="plants"><p class="hint">Elegí un punto de partida y después cambiale lo que quieras. Son ejemplos para probar, no recomendaciones.</p>${PLANTILLAS.map((p, k) => `<button class="plant" data-plant="${k}"><b>${esc(p[0])}</b><span>${esc(palabras('builder', { ...DEF_STRAT, ...p[1] }, { ...DEF_CFG, ...p[2] }).frase)}</span></button>`).join('')}<button class="plant" data-lib="new"><b>Con código</b><span>Escribís tus propias reglas en el editor.</span></button></div>`;
     if (open) {
-      h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Código' : 'Constructor'} · ${fdate(x.updated)}</span></div>
+      h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${fdate(x.updated)}</span></div>
           ${x.id === cur ? '<span class="hint" style="margin:0 6px">en uso</span>' : `<button class="mini" data-use="${x.id}">Usar</button>`}
           ${x.mode === 'code' ? `<button class="mini" data-code="${x.id}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="mini" data-exp="${x.id}" title="Descargar archivo">⬇</button><button class="mini" data-copy="${x.id}" title="Copiar como texto">⧉</button><button class="mini" data-ren="${x.id}" title="Renombrar">✎</button><button class="mini danger" data-del="${x.id}" title="Borrar">×</button></div>`).join('')
-        + `<div class="datarow"><button class="btn" data-lib="new">Crear con código</button><button class="btn ghost" data-lib="paste">Insertar</button><button class="btn ghost" data-lib="file">Desde archivo</button></div>`;
+        + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar una</button><button class="btn ghost" data-lib="file">Desde archivo</button></div>`;
       if (paste) h += `<div class="libpaste"><textarea id="libText" placeholder="Pegá acá la estrategia: el texto que te paso (empieza con { ) o código JavaScript con longEntry y shortEntry." spellcheck="false"></textarea>
         <div class="err" id="libErr"></div><div class="datarow"><button class="btn ghost" data-lib="pastecancel">Cancelar</button><button class="btn" data-lib="pasteok">Insertar</button></div></div>`;
       h += `</div>`;
@@ -7237,7 +7346,14 @@ const Lib = (() => {
   $('#stratLib').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const L = b.dataset.lib, find = (id) => list.find(x => x.id === id);
-    if (L === 'toggle') { open = !open; paste = false; persist(); }
+    if (L === 'toggle') { open = !open; paste = plant = false; persist(); }
+    if (L === 'plant') { plant = !plant; open = false; persist(); }
+    if (b.dataset.plant) {
+      if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Empezar otra igual?`)) return;
+      const [n, st, cf] = PLANTILLAS[+b.dataset.plant]; let name = n; for (let k = 2; list.some(x => x.name === name); k++) name = `${n} ${k}`;
+      const x = { id: uid(), name, updated: Date.now(), mode: 'builder', strat: { ...DEF_STRAT, ...st }, cfg: { ...DEF_CFG, ...cf }, code: DEF_CODE };
+      list.unshift(x); plant = false; use(x.id); $('#stratDrawer .dbody').scrollTop = 0; return;
+    }
     if (L === 'new') return Editor.create('strat');
     if (b.dataset.code) return Editor.openDoc('strat', b.dataset.code);
     if (L === 'save') return saveCur();
@@ -7250,14 +7366,14 @@ const Lib = (() => {
     if (b.dataset.exp) exportOne(find(b.dataset.exp));
     if (b.dataset.copy) copyOne(find(b.dataset.copy));
     if (b.dataset.ren) { const x = find(b.dataset.ren); ask('Renombrar estrategia', { value: x.name }).then(n => n && rename(x.id, n)); return; }
-    if (b.dataset.del) { const x = find(b.dataset.del); if (list.length > 1 && confirm(`¿Borrar "${x.name}" de la biblioteca? La podés recuperar desde el Editor → Abrir.`)) { toTrash('strat', x); list = list.filter(y => y.id !== x.id); if (cur === x.id) cur = list[0].id; persist(); } }
+    if (b.dataset.del) { const x = find(b.dataset.del); if (list.length > 1 && confirm(`¿Borrar "${x.name}" de la biblioteca? La podés recuperar desde el Editor → Abrir.`)) { toTrash('strat', x); list = list.filter(y => y.id !== x.id); persist(); if (cur === x.id) use(list[0].id, true); } }   // en pantalla quedan los valores de la que pasa a estar en uso
     render();
   });
   function addSnap(snap, name) {
     const x = { id: uid(), name, updated: Date.now(), mode: snap.mode, strat: JSON.parse(JSON.stringify(snap.strat || {})), cfg: { ...(snap.cfg || {}) }, code: snap.code || DEF_CODE };
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
-  return { render, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
+  return { render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
 })();
 
 
@@ -7278,8 +7394,8 @@ const Opt = (() => {
       });
       return out;
     }
-    return SF.filter(f => (f.type === 'num' || f.type === 'bool') && (!f.when || f.when(S.strat)) && (!f.dep || S.strat[f.dep]))
-      .map(f => ({ key: f.k, label: f.l, type: f.type === 'bool' ? 'bool' : 'num', cur: S.strat[f.k] }));
+    return SF.filter(f => f.s !== 'cfg' && (f.type === 'num' || f.type === 'bool') && (!f.when || f.when(S.strat, S.cfg)) && (!f.dep || S.strat[f.dep]))
+      .map(f => ({ key: f.k, label: f.lo || f.l, type: f.type === 'bool' ? 'bool' : 'num', cur: S.strat[f.k] }));
   }
   function suggest(p) {
     if (p.type === 'bool') return 'sí, no';
@@ -7316,11 +7432,12 @@ const Opt = (() => {
     const B = bars.slice(0, to), r = runBacktest(B, sig, S.cfg), T = r.trades.filter(t => t.entryIdx >= from);
     const size = S.cfg.sizePct / 100, L = T.filter(t => t.side === 1), Sh = T.filter(t => t.side === -1);
     const o = r.openTrade && r.openTrade.entryIdx >= from ? r.openTrade : null;
-    const closedPct = T.reduce((a, t) => a + t.pnlPct * size, 0), openPct = o ? (B[B.length - 1].c / o.entry - 1) * 100 * o.side * size : 0;
+    const cerradas = T.reduce((a, t) => a * (1 + t.pnlPct * size / 100), 1), openPct = o ? ((B[B.length - 1].c / o.entry - 1) * 100 * o.side - S.cfg.commissionPct) * size : 0;
     const gw = T.filter(t => t.pnl > 0).reduce((a, t) => a + t.pnl, 0), gl = -T.filter(t => t.pnl <= 0).reduce((a, t) => a + t.pnl, 0);
     let peak = -Infinity, dd = 0; for (const p of r.equityCurve.slice(from)) { if (p.v > peak) peak = p.v; dd = Math.max(dd, (peak - p.v) / peak * 100); }
     const wr = (A) => A.length ? A.filter(t => t.pnl > 0).length / A.length * 100 : null;
-    return { n: T.length, nl: L.length, ns: Sh.length, wr: wr(T), wrl: wr(L), wrs: wr(Sh), real: closedPct + openPct, open: !!o, openPct, dd, pf: gl > 0 ? gw / gl : (gw > 0 ? 99 : 0), worst: T.length ? Math.min(...T.map(t => t.mae)) : 0 };
+    return { n: T.length, nl: L.length, ns: Sh.length, wr: wr(T), wrl: wr(L), wrs: wr(Sh), real: (cerradas * (1 + openPct / 100) - 1) * 100,   // reinvirtiendo, igual que el Resumen
+      open: !!o, openPct, dd, pf: gl > 0 ? gw / gl : (gw > 0 ? 99 : 0), worst: T.length ? Math.min(...T.map(t => t.mae)) : 0 };
   }
   function score(m) {
     if (m.n < C.minTrades) return -Infinity;
@@ -7567,7 +7684,7 @@ const IndUI = (() => {
       throw new Error('Esto es Pine Script de TradingView: la app no lo ejecuta directamente. Pasámelo y te lo convierto al formato del laboratorio.');
     } else { const m = text.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); name = m && m[1].trim(); code = text; }
     const def = { id: uid(), name: name || fallback || 'Indicador propio', code, updated: Date.now() };
-    if (/longEntry\s*:/.test(code)) throw new Error('Esto es una ESTRATEGIA, no un indicador. Pegalo en Estrategia → Biblioteca → Insertar estrategia.');
+    if (/longEntry\s*:/.test(code)) throw new Error('Esto es una ESTRATEGIA, no un indicador. Pegalo en Estrategia → Mis estrategias → Pegar una.');
     if (D && D.c.length) { try { const { r } = runUser(def, {}, D); if (!r || typeof r !== 'object') throw new Error('el código tiene que devolver un objeto { plots, markers, … }'); } catch (e) { throw new Error('El código tiene un error: ' + e.message); } }
     IndLib.unshift(def); saveIndLib(); paste = false; addToChart(def);
     Alerts.toast('Indicador insertado', def.name + ' quedó en el gráfico y en "Mis indicadores".', '');

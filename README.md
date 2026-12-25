@@ -51,6 +51,10 @@ En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del b
 
 El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.
 
+## Estrategia
+
+El panel explica la estrategia en una frase y la ordena en cuatro pasos: cuándo entrar, qué señales descartar, cuándo salir y cuánto arriesgar. Cada paso muestra sólo lo que usa la señal elegida; lo menos común está en **Más opciones**. **Nueva** ofrece plantillas para empezar y **Mis estrategias** es la biblioteca. Los campos se declaran en `SF` (paso a paso) y `CF` (con código) de `index.html`, y la frase la arma `palabras()`: una opción nueva va en los dos lados.
+
 ## Dibujos
 
 La barra de dibujo agrupa unas 57 herramientas: tendencia y tridentes, Gann y Fibonacci, patrones (XABCD, Elliott, ciclos y otros), formas, anotaciones, posiciones, medición y borrador. Los patrones se marcan punto por punto: el primer tramo se arrastra y los demás puntos se tocan. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
