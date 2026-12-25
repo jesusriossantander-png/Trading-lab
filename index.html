@@ -3473,6 +3473,8 @@ function cruzPaneles(idx, t, salvo) {
     try { p.chart.setCrosshairPosition(it.out.data[idx] ?? 0, t, it.series); } catch {}   // un panel recién armado todavía no tiene escala
   });
 }
+// altura de la línea horizontal de la cruz en cada gráfico principal, o null si no está a la vista
+const cruzY = new WeakMap();
 function hookSync(ch) {
   const v = VISTA;
   ch.timeScale().subscribeVisibleLogicalRangeChange(r => conVista(v, () => {
@@ -3484,6 +3486,7 @@ function hookSync(ch) {
   ch.subscribeCrosshairMove(param => conVista(v, () => {
     if (syncing) return; syncing = true;
     const t = param.time, idx = t !== undefined ? idxByTime.get(t) : undefined;
+    cruzY.set(main, ch !== main ? (t === undefined ? null : candle.priceToCoordinate(D.c[idx] ?? 0)) : param.point ? param.point.y : null);
     if (ch !== main) { if (t === undefined) main.clearCrosshairPosition(); else main.setCrosshairPosition(D.c[idx] ?? 0, t, candle); }
     cruzPaneles(idx, t, ch);
     syncing = false;
@@ -5938,8 +5941,8 @@ const Multi = (() => {
       if (i < 0 || !q || i < q.from || i > q.to) quitarCruz(); else llevarCruz(i, precio !== null && sym === S.symbol ? precio : D.c[i]);
     });
   }
-  function llevarCruz(i, precio) { syncing = true; main.setCrosshairPosition(precio, D.T[i], candle); cruzPaneles(i, D.T[i]); syncing = false; renderLegends(i); }
-  function quitarCruz() { syncing = true; main.clearCrosshairPosition(); cruzPaneles(); syncing = false; renderLegends(null); }
+  function llevarCruz(i, precio) { syncing = true; main.setCrosshairPosition(precio, D.T[i], candle); cruzY.set(main, candle.priceToCoordinate(precio)); cruzPaneles(i, D.T[i]); syncing = false; renderLegends(i); }
+  function quitarCruz() { syncing = true; main.clearCrosshairPosition(); cruzY.set(main, null); cruzPaneles(); syncing = false; renderLegends(null); }
   // desplazamiento: con la misma temporalidad se ve el mismo tramo; con otra, se alinea el borde derecho
   function mover(v, r) {
     if (!sync.time || v !== lead || !cells.length || !r || !D || !D.t.length) return; const a = hora(D, r.from), b = hora(D, r.to), tf = S.tf;
@@ -6999,7 +7002,9 @@ const Ctx = (() => {
 
   const n = (v) => fp(v);
   function chartMenu(px, py, x, y) {
-    const price = candle.coordinateToPrice(py); if (price === null) return;
+    // en el celular la cruz queda donde se la dejó aunque se apoye el dedo en otro lado: el precio es el que marca la cruz
+    const cy = cruzY.get(main) ?? py, lejos = Math.abs(cy - py) > 16;
+    const price = candle.coordinateToPrice(cy); if (price === null) return;
     // 1) un dibujo debajo del dedo
     const did = Draw.visible() ? Draw.hitAt({ x: px, y: py }, coarse()) : null;
     if (did) {
@@ -7019,7 +7024,7 @@ const Ctx = (() => {
     }
     // 3) la línea de un indicador sobre el precio
     const li = Math.round(main.timeScale().coordinateToLogical(px) ?? -1);
-    if (li >= 0) for (const o of overlaySeries) {
+    if (li >= 0 && !lejos) for (const o of overlaySeries) {
       if (o.out.noLegend) continue; const v = o.out.data[li]; if (!TA.isNum(v)) continue;
       const yy = candle.priceToCoordinate(v); if (yy !== null && Math.abs(yy - py) < (coarse() ? 16 : 8)) return indMenu(o.inst, x, y);
     }
@@ -7083,7 +7088,8 @@ const Ctx = (() => {
   }, { capture: true, passive: true });
   // en window: los arrastres de líneas cortan el evento antes de que llegue al gráfico
   window.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
-  charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
+  // no se corta: si al gráfico no le llega el final del toque, después hacen falta dos para sacar la cruz
+  charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
   return { indMenu, hide, show };
 })();
