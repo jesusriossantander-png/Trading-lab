@@ -615,6 +615,9 @@ body.cel.solo .celflot:not([hidden]){position:absolute;z-index:7;display:flex;al
 .celflot svg{width:22px;height:22px}
 #celX{right:8px;top:6px} #celUndo{left:8px;bottom:80px} #charts:has(.psplit) #celUndo{bottom:34px}
 body.cel:has(#multiTabs:not([hidden])) #celX{display:none!important}
+/* con dos gráficos la ✕ va al lado de agrandar, sin tapar los precios de la escala */
+body.cel.solo #grid:not(.l1) #celX{right:122px;top:5px;width:36px;height:36px;border-radius:6px;background:var(--panel2)}
+body.cel.solo #grid:not(.l1):not(.max) #mainLegend .ttl{max-width:calc(100% - 76px)}
 /* símbolo y temporalidad se cambian deslizando de costado: la tira muestra los vecinos y queda el del medio */
 .celbar{position:relative}
 .celbar :is([data-cb=sim],[data-cb=tf]){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3319,7 +3322,6 @@ function buildIndicators() {
   try { finishUser(); } catch (e) { reportErr('indicadores propios', e); }
   applyMarkers();
   afterBuild();
-  if (VISTA === principal) Multi.revisar();
 }
 function buildOne(inst, def) {
   {
@@ -3527,10 +3529,10 @@ function finishUser() {
 const principal = {};
 let VISTA = principal;
 const sacarVista = (v) => Object.assign(v, { main, candle, CAJA, D, PDP, idxByTime, overlaySeries, volItems, panes, bgSeries, indMarkers, stratMarkers, manualMarkers, autoMarkers, built, notes, userLines, userTables, userBarColors, candleColored, ZONES, SHAPES,
-  symbol: S.symbol, tf: S.tf, src: S.src, bars: S.bars, plots: S.plots });
+  stratSeries, priceLines, symbol: S.symbol, tf: S.tf, src: S.src, bars: S.bars, plots: S.plots, inds: S.inds, stratOn: S.stratOn });
 function ponerVista(v) {
-  ({ main, candle, CAJA, D, PDP, idxByTime, overlaySeries, volItems, panes, bgSeries, indMarkers, stratMarkers, manualMarkers, autoMarkers, built, notes, userLines, userTables, userBarColors, candleColored, ZONES, SHAPES } = v);
-  S.symbol = v.symbol; S.tf = v.tf; S.src = v.src; S.bars = v.bars; S.plots = v.plots; VISTA = v;
+  ({ main, candle, CAJA, D, PDP, idxByTime, overlaySeries, volItems, panes, bgSeries, indMarkers, stratMarkers, manualMarkers, autoMarkers, built, notes, userLines, userTables, userBarColors, candleColored, ZONES, SHAPES, stratSeries, priceLines } = v);
+  S.symbol = v.symbol; S.tf = v.tf; S.src = v.src; S.bars = v.bars; S.plots = v.plots; S.inds = v.inds; S.stratOn = v.stratOn; VISTA = v;
 }
 function conVista(v, f) {
   if (v === VISTA) return f();
@@ -3609,7 +3611,7 @@ function renderLegends(idx) {
     const nm = inst.type === 'user' ? ((IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio') + (inst.err ? ' ⚠' : '') : inst.type === 'cmp' ? inst.p.sym : def.short;
     h += `<div class="row ind"><span>${esc(nm)} ${params}</span> ${vals}${indRowActions(inst)}</div>`;
   }
-  if (S.plots.length) h += `<div class="row"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}</div>`;
+  if (S.stratOn && S.plots.length) h += `<div class="row"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}</div>`;
   CAJA.leg.innerHTML = h + pie;
   for (const p of panes) {
     const def = IND[p.inst.type], st = p.inst.st || {};
@@ -3995,8 +3997,15 @@ function compileCode(code = S.code, bars = null) {
   if (!r || typeof r.longEntry !== 'function' || typeof r.shortEntry !== 'function') throw new Error('El código tiene que devolver { longEntry, shortEntry } como funciones.');
   return r;
 }
-function runStrategy() {
+const lineasDe = (sig) => S.mode === 'code' && Array.isArray(sig.plots) ? sig.plots.filter(p => Array.isArray(p.data)).map(p => ({ color: '#ffffff', ...p })) : [];
+// la estrategia en un gráfico que no está activo: sólo se dibuja; el resultado y los avisos de error son del activo
+function estrategiaEnVista() {
   clearStrategyDrawing();
+  if (!S.stratOn || !D || D.c.length < 30) return;
+  try { const sig = S.mode === 'code' ? compileCode() : buildStrategy(S.bars, S.strat), r = runBacktest(S.bars, sig, S.cfg); S.plots = lineasDe(sig); drawStrategy(r); } catch { clearStrategyDrawing(); }
+}
+function runStrategy() {
+  clearStrategyDrawing(); Multi.estrategia();
   $('#codeErr').textContent = '';
   if (!D || D.c.length < 30) return;
   let sig;
@@ -4005,13 +4014,13 @@ function runStrategy() {
   S.sig = sig;
   try { S.result = runBacktest(S.bars, sig, S.cfg); }
   catch (e) { $('#codeErr').textContent = 'Error al ejecutar: ' + e.message; S.result = null; renderTester(); return; }
-  if (S.mode === 'code' && Array.isArray(sig.plots)) S.plots = sig.plots.filter(p => Array.isArray(p.data)).map(p => ({ color: '#ffffff', ...p }));
-  if (S.stratOn) drawStrategy();
+  S.plots = lineasDe(sig);
+  if (S.stratOn) drawStrategy(S.result);
   try { Auto.chartChanged(); } catch {}
   renderTester(); renderLegends(null);
 }
-function drawStrategy() {
-  const r = S.result; if (!r) return;
+function drawStrategy(r) {
+  if (!r) return;
   for (const p of S.plots) {
     const s = main.addLineSeries({ color: p.color, lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
     s.setData(lineData(p, D.T)); stratSeries.push(s);
@@ -4238,7 +4247,7 @@ const IndDlg = (() => {
       const own = indDef(it.key);
       S.inds.push({ id: 'i' + Date.now().toString(36), type: it.type, p: { ...p, ...own.p }, color: own.color || PALETTE.find(c => !used.has(c)) || PALETTE[0], ...freshStyle(it.type), ...clean({ x: own.x, st: own.st, tfs: own.tfs }) });
     }
-    save(); buildIndicators(); try { Multi.redraw(); } catch {}
+    save(); buildIndicators();
     just = it.key; render(); setTimeout(() => { if (just === it.key) { just = null; if (!$('#indDlg').hidden) list(); } }, 1500);
   }
   $('#indDlg').addEventListener('click', (e) => {
@@ -4248,7 +4257,7 @@ const IndDlg = (() => {
     const f = e.target.closest('[data-fav]'); if (f) { const k = f.dataset.fav; favs = favs.includes(k) ? favs.filter(x => x !== k) : [...favs, k]; store.set('indFavs', favs); render(); return; }
     const hd = e.target.closest('[data-ihide]'); if (hd) { const inst = S.inds.find(i => i.id === hd.dataset.ihide); inst.hidden = !inst.hidden; save(); buildIndicators(); render(); return; }
     const st = e.target.closest('[data-iset]'); if (st) { openSettings(st.dataset.iset); return; }
-    const rm = e.target.closest('[data-irm]'); if (rm) { S.inds = S.inds.filter(i => i.id !== rm.dataset.irm); save(); buildIndicators(); try { Multi.redraw(); } catch {} render(); return; }
+    const rm = e.target.closest('[data-irm]'); if (rm) { S.inds = S.inds.filter(i => i.id !== rm.dataset.irm); save(); buildIndicators(); render(); return; }
     if (e.target.closest('#indLib button')) return;   // ⧉, 🗑 e Insertar los maneja la biblioteca
     const r = e.target.closest('[data-ikey]'); if (r) { const it = items().find(x => x.key === r.dataset.ikey); if (it) add(it); }
   });
@@ -4272,7 +4281,7 @@ function openSettings(id) {
   renderInstList(); $('#instList').parentElement.scrollTop = 0; $('#setDlg').hidden = false;
 }
 function setAll(inst, o) { OPTK.forEach(k => { if (o[k] === undefined) delete inst[k]; else inst[k] = o[k]; }); }
-function applyInd() { save(); buildIndicators(); try { Multi.redraw(); } catch {} }
+function applyInd() { save(); buildIndicators(); }
 function closeSettings(cancel) {
   const inst = setInst();
   if (cancel && inst && setSnap) { const now = JSON.stringify(Object.fromEntries(OPTK.map(k => [k, inst[k]]))); if (now !== setSnap) { setAll(inst, JSON.parse(setSnap)); applyInd(); } }
@@ -5881,7 +5890,8 @@ const Auto = (() => {
 /* ---------- Varios gráficos en pantalla ----------
    El gráfico activo es siempre el principal (#charts), con todas las herramientas. Los demás son celdas que se arman con
    el mismo código (ver conVista). Al tocar una celda se intercambian el contenido y el lugar en la grilla, así que en
-   pantalla nada se mueve: sólo cambia cuál está activo. */
+   pantalla nada se mueve: sólo cambia cuál está activo. Cada gráfico tiene sus indicadores y su estrategia a la vista o
+   no (slot.inds y slot.stratOn; los del activo son S.inds y S.stratOn). */
 const Multi = (() => {
   // cada texto es una fila de la grilla y cada letra un gráfico
   const DISP = { l1: ['1 gráfico', ['a']], l2h: ['2 lado a lado', ['ab']], l2v: ['2 apilados', ['a', 'b']], l3: ['1 grande y 2 a la derecha', ['ab', 'ac'], [2, 1]], l3h: ['3 lado a lado', ['abc']], l3v: ['3 apilados', ['a', 'b', 'c']], l3t: ['1 arriba y 2 abajo', ['aa', 'bc']],
@@ -5914,7 +5924,8 @@ const Multi = (() => {
     grid.className = 'grid ' + d; grid.style.setProperty('--disp', filas.map(f => `"${[...f].join(' ')}" minmax(0,1fr)`).join(' ') + '/' + (cols || [...filas[0]]).map(c => `minmax(0,${+c || 1}fr)`).join(' '));
     $('#layout').value = d; $('#multiBt').innerHTML = icono(d);
     const libres = [...Array(n).keys()].filter(p => p !== mainPos);
-    libres.forEach((pos, k) => cells.push(celda(slots[k] = { ...(slots[k] || DEF_SLOTS[k]) }, pos)));
+    // un gráfico nuevo arranca con una copia de los indicadores del activo; después cada uno sigue por su lado
+    libres.forEach((pos, k) => cells.push(celda(slots[k] = { stratOn: S.stratOn, ...(slots[k] || DEF_SLOTS[k]), inds: slots[k]?.inds || JSON.parse(JSON.stringify(S.inds)) }, pos)));
     persist(); ubicar(); seguir(); cells.forEach(c => fill(c, true)); Feed.connect();
   }
   function celda(slot, pos) {
@@ -5923,7 +5934,7 @@ const Multi = (() => {
     grid.appendChild(el);
     const c = { el, slot, pos, key: '' }, chart = LW.createChart($('.chartbox', el), chartOpts(true)), serie = chart.addCandlestickSeries(VELAS); mismaBase(chart, serie);
     const v = c.vista = { main: chart, candle: serie, CAJA: { charts: el, pane: $('.cpane', el), leg: $('.legend', el) }, D: null, PDP: 2, idxByTime: new Map(), overlaySeries: [], volItems: [], panes: [], bgSeries: null, indMarkers: [], stratMarkers: [], manualMarkers: [], autoMarkers: [],
-      built: new Map(), notes: new Map(), userLines: [], userTables: [], userBarColors: null, candleColored: false, ZONES: nuevasZonas(), SHAPES: nuevasFiguras(() => v), symbol: slot.sym, tf: slot.tf, src: 'binance', bars: [], plots: [] };
+      built: new Map(), notes: new Map(), userLines: [], userTables: [], userBarColors: null, candleColored: false, ZONES: nuevasZonas(), SHAPES: nuevasFiguras(() => v), symbol: slot.sym, tf: slot.tf, src: 'binance', bars: [], plots: [], stratSeries: [], priceLines: [], inds: slot.inds, stratOn: slot.stratOn };
     c.dib = Draw.espejo(() => v); [v.ZONES, v.SHAPES, c.dib].forEach(p => serie.attachPrimitive(p));
     conVista(v, () => hookSync(chart));
     // un toque o un clic sin arrastrar activa el gráfico; arrastrar o usar la rueda sólo lo mueve
@@ -5931,6 +5942,8 @@ const Multi = (() => {
     el.addEventListener('pointerdown', (e) => { p0 = e.isPrimary && e.button === 0 && !e.target.closest('.legend button, .maxbt') ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
     el.addEventListener('pointerup', (e) => { if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) < 8 && Date.now() - p0.t < 500) activate(c); p0 = null; });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); activate(c); });
+    // los botones de un indicador actúan sobre el gráfico activo: primero se activa éste
+    el.addEventListener('click', (e) => { if (e.target.closest('.legend button:not([data-legtoggle])')) activate(c); }, true);
     return c;
   }
   function ubicar() {
@@ -5942,23 +5955,22 @@ const Multi = (() => {
   }
 
   /* ---- velas ---- */
-  // un indicador puede fallar con un símbolo y con otro no: el aviso que queda guardado es el del gráfico activo
-  const enCelda = (c, f) => { const err = S.inds.map(i => i.err); try { conVista(c.vista, f); } finally { S.inds.forEach((i, k) => { i.err = err[k]; }); } };
+  const enCelda = (c, f) => conVista(c.vista, () => { S.symbol = c.slot.sym; S.tf = c.slot.tf; S.inds = c.slot.inds; S.stratOn = c.slot.stratOn; f(); });
   async function fill(c, fit) {
     const key = c.key = keyOf(c.slot), msg = $('.cmsg', c.el), listo = Feed.get(key)?.bars.length;
     if (fit && !listo) { msg.hidden = false; msg.textContent = `Cargando ${c.slot.sym}…`; }
     const d = await Feed.ensure(key, VELAS_MIN).catch(() => null);
     if (c.key !== key || !cells.includes(c)) return;
     if (!d || !d.bars.length) {
-      enCelda(c, () => { S.symbol = c.slot.sym; S.tf = c.slot.tf; ponerVacio(); });
+      enCelda(c, ponerVacio);
       msg.hidden = false; msg.textContent = /Invalid symbol/i.test(d?.err || '') ? `${c.slot.sym} no existe en ${srcName(c.slot.sym)}` : 'No se pudieron cargar las velas'; return;
     }
     msg.hidden = true; poner(c, d.bars, fit);
   }
-  function ponerVacio() { S.bars = []; clearIndicators(); D = null; idxByTime.clear(); candle.setData([]); renderLegends(null); }
+  function ponerVacio() { S.bars = []; clearIndicators(); clearStrategyDrawing(); D = null; idxByTime.clear(); candle.setData([]); renderLegends(null); }
   function poner(c, bars, fit) {
     enCelda(c, () => {
-      S.symbol = c.slot.sym; S.tf = c.slot.tf; ponerVelas(bars); buildIndicators();
+      ponerVelas(bars); buildIndicators(); estrategiaEnVista(); renderLegends(null);
       if (fit) { const n = bars.length; rango({ a: n - Math.max(50, Math.min(160, Math.round(c.el.clientWidth / 6))), b: n + 8 }, 0); }
     });
   }
@@ -5970,11 +5982,12 @@ const Multi = (() => {
   // los símbolos "TV:…" sólo se ven en el gráfico incrustado de TradingView: no hay velas para una celda, que se queda con el suyo
   function activate(c) {
     if (!cells.includes(c)) return;
-    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = isTV(S.symbol) ? { ...c.slot } : { sym: S.symbol, tf: S.tf };
+    if (!$('#setDlg').hidden) closeSettings(false);   // la ventana es de un indicador del gráfico que se deja
+    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = { ...(isTV(S.symbol) ? c.slot : { sym: S.symbol, tf: S.tf }), inds: S.inds, stratOn: S.stratOn };
     if (!eraCsv && S.bars.length) {   // las velas que ya están en pantalla sirven para el gráfico que deja de ser activo
       const k = keyOf(previo), d = Feed.get(k); if (!d || (!d.live && !d.loading)) Feed.data[k] = { bars: S.bars.slice(-1500), loading: null, err: null, live: false };
     }
-    S.symbol = c.slot.sym; S.tf = c.slot.tf; c.slot = previo; [mainPos, c.pos] = [c.pos, mainPos];
+    S.symbol = c.slot.sym; S.tf = c.slot.tf; S.inds = c.slot.inds; S.stratOn = c.slot.stratOn; $('#stratOn').checked = S.stratOn; c.slot = previo; [mainPos, c.pos] = [c.pos, mainPos];
     $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === S.tf));
     sinCruz(); ubicar(); save(); persist(); lead = principal;
     const clave = keyOf({ sym: S.symbol, tf: S.tf }), d = Feed.get(clave), listo = !!(d && d.bars.length);
@@ -6011,7 +6024,7 @@ const Multi = (() => {
     if (solo) ubicar();
     if (!sync.sym && !sync.tf) return; let hubo = false;
     for (const c of cells) {
-      const q = { sym: sync.sym && !isTV(S.symbol) ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
+      const q = { ...c.slot, sym: sync.sym && !isTV(S.symbol) ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
       c.slot = q; hubo = true; fill(c, true);
     }
     if (hubo) { persist(); Feed.connect(); }
@@ -6055,14 +6068,19 @@ const Multi = (() => {
       c.cerro = c.cerro || closed; if (c.timer) continue;
       c.timer = setTimeout(() => { // los indicadores, como mucho una vez por segundo
         c.timer = null; const nueva = c.cerro; c.cerro = false; if (!cells.includes(c) || c.key !== key || !c.vista.D) return;
-        enCelda(c, () => { S.bars = d.bars; D = columns(d.bars); D.T.slice(-3).forEach((t, i, a) => idxByTime.set(t, D.T.length - a.length + i)); pulso(nueva); });
+        enCelda(c, () => { S.bars = d.bars; D = columns(d.bars); D.T.slice(-3).forEach((t, i, a) => idxByTime.set(t, D.T.length - a.length + i)); pulso(nueva); if (nueva) { estrategiaEnVista(); renderLegends(null); } });
       }, closed ? 0 : 1000);
     }
   }
   const refresh = () => cells.forEach(c => fill(c, false));
   const redraw = debounce(refresh, 60);
-  // si cambió la lista de indicadores o su configuración, las celdas se rearman
-  function revisar() { const f = JSON.stringify(S.inds, (k, v) => k === 'err' ? undefined : v); if (f !== firma) { firma = f; if (cells.length) redraw(); } }
+  // si cambió la estrategia, también se redibuja en los gráficos que la muestran
+  function estrategia() {
+    const f = JSON.stringify([S.mode, S.mode === 'code' ? S.code : S.strat, S.cfg]); if (f === firma) return; firma = f;
+    cells.forEach(c => { if (c.slot.stratOn && c.vista.D) enCelda(c, () => { estrategiaEnVista(); renderLegends(null); }); });
+  }
+  // un indicador propio borrado se quita de todos los gráficos
+  const quitarPropio = (id) => { cells.forEach(c => { c.slot.inds = c.slot.inds.filter(i => i.def !== id); }); slots.forEach(s => { if (s.inds) s.inds = s.inds.filter(i => i.def !== id); }); persist(); redraw(); };
   const leyendas = () => cells.forEach(c => conVista(c.vista, () => renderLegends(null)));
   const pintar = () => cells.forEach(c => c.dib._p?.requestUpdate());
   const altos = () => cells.forEach(c => c.vista.panes.forEach(p => sizePane(p.el, p.el.dataset.key)));
@@ -6097,7 +6115,7 @@ const Multi = (() => {
 
   setTimeout(build, 200);
   mqCel.addEventListener('change', () => { cerrar(); setTimeout(build, 0); });
-  return { keys: () => cells.map(c => keyOf(c.slot)), onFeed, refresh, redraw, revisar, leyendas, pintar, altos, vistas, seguir, cruz, mover, max, sincronizar, sync: () => sync, SYNC, varios: () => cells.length > 0 };
+  return { keys: () => cells.map(c => keyOf(c.slot)), onFeed, refresh, redraw, estrategia, quitarPropio, leyendas, pintar, altos, vistas, seguir, cruz, mover, max, sincronizar, sync: () => sync, SYNC, varios: () => cells.length > 0 };
 })();
 
 /* ---------- Dibujo: líneas, Fibonacci, formas, posiciones y regla ---------- */
@@ -6891,7 +6909,7 @@ const Draw = (() => {
   }
   // el lugar se guarda como proporción, así la barra nunca queda afuera si cambia el tamaño de la pantalla
   const libre = () => ({ w: Math.max(0, charts.clientWidth - favBar.offsetWidth - 8), h: Math.max(0, charts.clientHeight - favBar.offsetHeight - 8) });
-  function ubicar() { if (favBar.hidden) return; const q = libre(), f = favPos || { x: .5, y: esCel() ? .25 : .12 }; favBar.style.left = 4 + q.w * f.x + 'px'; favBar.style.top = 4 + q.h * f.y + 'px'; }
+  function ubicar() { if (favBar.hidden) return; const q = libre(), f = favPos || { x: .5, y: esCel() ? .25 : .12 }; favBar.style.left = 4 + q.w * f.x + 'px'; favBar.style.top = Math.max(esCel() ? 56 : 0, 4 + q.h * f.y) + 'px'; }   // en el celular, por debajo del símbolo y su precio
   new ResizeObserver(ubicar).observe(charts);
   favBar.addEventListener('pointerdown', (e) => { const g = e.target.closest('.fgrip'); if (!g || e.button) return; g.setPointerCapture(e.pointerId); fdrag = { x: e.clientX, y: e.clientY, l: favBar.offsetLeft, t: favBar.offsetTop }; });
   favBar.addEventListener('pointermove', (e) => {
@@ -7452,7 +7470,7 @@ const IndUI = (() => {
   function addToChart(def) {
     const used = new Set(S.inds.map(i => i.color));
     S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: def.id, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0], ...indDef('u:' + def.id) });
-    save(); buildIndicators(); try { Multi.redraw(); } catch {} try { IndDlg.render(); } catch {}
+    save(); buildIndicators(); try { IndDlg.render(); } catch {}
   }
   function insert(text, fallback) {
     text = (text || '').trim(); if (!text) throw new Error('No hay nada para insertar.');
@@ -7492,7 +7510,7 @@ const IndUI = (() => {
     const d = IndLib.find(x => x.id === (b.dataset.uadd || b.dataset.uexp || b.dataset.udel)); if (!d) return;
     if (b.dataset.uadd) addToChart(d);
     if (b.dataset.uexp) { const t = JSON.stringify({ app: 'laboratorio-estrategias', tipo: 'indicador', version: 1, nombre: d.name, codigo: d.code }); try { await navigator.clipboard.writeText(t); Alerts.toast('Copiado', 'Pegalo en otro dispositivo con Insertar indicador.', ''); } catch { prompt('Copiá este texto:', t); } }
-    if (b.dataset.udel && confirm(`¿Borrar "${d.name}"? También se quita del gráfico. Lo podés recuperar desde el Editor → Abrir.`)) { toTrash('ind', d); IndLib = IndLib.filter(x => x !== d); saveIndLib(); S.inds = S.inds.filter(i => i.def !== d.id); save(); buildIndicators(); try { IndDlg.render(); Editor.follow(); } catch {} }
+    if (b.dataset.udel && confirm(`¿Borrar "${d.name}"? También se quita del gráfico. Lo podés recuperar desde el Editor → Abrir.`)) { toTrash('ind', d); IndLib = IndLib.filter(x => x !== d); saveIndLib(); S.inds = S.inds.filter(i => i.def !== d.id); save(); buildIndicators(); Multi.quitarPropio(d.id); try { IndDlg.render(); Editor.follow(); } catch {} }
   });
   return { render, addToChart };
 })();
@@ -7527,7 +7545,7 @@ const Tpl = (() => {
     const x = list.find(t => t.id === id); if (!x) return;
     const lost = x.inds.filter(i => i.type === 'user' && !IndLib.some(u => u.id === i.def)).length;
     S.inds = clone(x.inds).filter(i => IND[i.type] && (i.type !== 'user' || IndLib.some(u => u.id === i.def)));
-    save(); buildIndicators(); try { Multi.redraw(); } catch {} IndDlg.render();
+    save(); buildIndicators(); IndDlg.render();
     Alerts.toast('Plantilla aplicada', x.name + (lost ? ` · ${lost} indicador${lost > 1 ? 'es propios ya no existen' : ' propio ya no existe'}` : ''), '');
   }
   function menu(btn) {
@@ -7779,7 +7797,7 @@ return {
       delete drafts[old];
       store.set('edDrafts', drafts);
       doc = { kind: doc.kind, id: nid, key: doc.kind + ':' + nid, name }; store.set('edCur', { key: doc.key, kind: doc.kind, id: nid });
-      if (doc.kind === 'ind' && onChart()) { save(); buildIndicators(); }
+      if (doc.kind === 'ind') { if (onChart()) { save(); buildIndicators(); } Multi.redraw(); }
       if (used && !copy) Lib.use(nid, true);
       say(r.note || (r.st ? result(r.st) : 'Guardado, sin errores.'), 'good'); bar(); return true;
     } finally { saving = false; }
@@ -7836,7 +7854,7 @@ return {
     ...(x ? [{ label: 'Versiones anteriores…', run: versions }, { label: 'Renombrar…', run: rename }, { label: 'Guardar una copia…', run: () => saveDoc(true) }] : []),
     { label: 'Copiar el código', run: () => navigator.clipboard.writeText(T.value).then(() => Alerts.toast('Copiado', 'El código está en el portapapeles.', ''), () => Alerts.toast('No se pudo copiar', 'Seleccioná el código y usá Ctrl+C.', 'sell')) },
     ...(x && dirty() ? [{ sep: true }, { label: 'Descartar los cambios', danger: true, run: () => { if (!confirm('¿Volver a la última versión guardada?')) return; if (inUse()) Lib.use(doc.id, true); T.value = saved(); badLine = 0; paint(); keepDraft(); bar(); say(''); } }] : [])]); };
-  async function rename() { const x = item(), n = await ask('Renombrar', { value: x.name }); if (!n) return; if (doc.kind === 'ind') { x.name = n; x.updated = Date.now(); saveIndLib(); buildIndicators(); } else Lib.rename(x.id, n); doc.name = n; keepDraft(); bar(); }
+  async function rename() { const x = item(), n = await ask('Renombrar', { value: x.name }); if (!n) return; if (doc.kind === 'ind') { x.name = n; x.updated = Date.now(); saveIndLib(); buildIndicators(); Multi.leyendas(); } else Lib.rename(x.id, n); doc.name = n; keepDraft(); bar(); }
   $('#edSave').onclick = () => saveDoc(); $('#edAdd').onclick = add;
   function help(on) { store.set('edHelp', on); $('#edHelp').hidden = !on; $('#edHelpBt').setAttribute('aria-pressed', on); }
   $('#edHelp').innerHTML = HELP.map(([g, r]) => `<div class="tvgrp">${g}</div>` + r.map(([s, d, ins]) => `<button data-ins="${esc(ins)}"><code>${esc(s)}</code>${esc(d)}</button>`).join('')).join('');
@@ -8582,7 +8600,7 @@ symIn.addEventListener('focus', () => symIn.select());
   LabSync.live('lab:symbol', ver, libre); LabSync.live('lab:tf', ver, libre);
   LabSync.live('lab:inds', () => {
     const v = store.get('inds', S.inds); if (JSON.stringify(v) === JSON.stringify(S.inds)) return;
-    S.inds = v; if (S.bars.length) buildIndicators(); try { Multi.redraw(); } catch {}
+    S.inds = v; if (S.bars.length) buildIndicators();
   // un indicador propio que acá todavía no está espera a "Actualizar"
   }, (v) => !$('.drawer.open') && $$('.tvdlg').every(d => d.hidden) && JSON.parse(v || '[]').every(i => i.type !== 'user' || IndLib.some(u => u.id === i.def)));
 })();
