@@ -397,13 +397,14 @@ function buildStrategy(bars, s) {
       return reached ? { price: pos.entry * (1 + pos.side * 0.002), label: 'Breakeven' } : null;
     } : null;
     return {
-      trail: be,
+      trail: be, soloBE: !!be && !(s.btfUseSl && s.btfSlPct > 0),   // el breakeven solo no limita la pérdida
       longEntry: (i) => r.buyStudy[i], shortEntry: shorts ? (i) => r.sellStudy[i] : () => false,
       longExit: s.btfExitSell && !shorts ? (i) => r.sellStudy[i] : null,
       tpPct: s.btfUseTp ? s.btfTpPct : null, slPct: s.btfUseSl ? s.btfSlPct : null,
       longOnly: !shorts, direction: shorts ? 'both' : 'long', warmup: s.btfUseMA ? s.btfMaLen : s.btfPvt * 2 + 1,
     };
   }
+  const enPct = s.exitIn === 'pct';   // stop y objetivo en % de la entrada, o en veces el ATR
   const fast = TA.ema(c, s.fastLen), slow = TA.ema(c, s.slowLen);
   const r = TA.rsi(c, s.rsiLen), a = TA.atr(h, l, c, s.atrLen);
   const dm = TA.dmi(h, l, c, s.adxLen, s.adxLen);
@@ -436,8 +437,9 @@ function buildStrategy(bars, s) {
   return {
     longEntry: (i) => !!longTrig(i) && filt(i, 1),
     shortEntry: (i) => !!shortTrig(i) && filt(i, -1),
-    stopDist: s.useSl ? (i) => a[i] === null ? null : a[i] * s.slMult : null,
-    tpDist: s.useTp ? (i) => a[i] === null ? null : a[i] * s.tpMult : null,
+    stopDist: s.useSl && !enPct && s.slMult > 0 ? (i) => a[i] === null ? null : a[i] * s.slMult : null,
+    tpDist: s.useTp && !enPct && s.tpMult > 0 ? (i) => a[i] === null ? null : a[i] * s.tpMult : null,
+    slPct: s.useSl && enPct ? s.slPc : null, tpPct: s.useTp && enPct ? s.tpPc : null,
     warmup: Math.max(s.slowLen, s.adxLen * 2, s.rsiLen),
   };
 }
