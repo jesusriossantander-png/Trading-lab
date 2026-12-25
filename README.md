@@ -23,7 +23,12 @@ En el gráfico de TradingView no se aplican los indicadores propios, los dibujos
 
 ## En el celular
 
-Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, la barra del gráfico: símbolo, temporalidad, indicadores, dibujo, alertas y ••• con el resto. Operar y Estrategia suben sobre el gráfico y se estiran o se cierran con la manija. El botón Atrás cierra lo que esté abierto. Con el celular acostado las pestañas pasan al costado.
+El gráfico ocupa toda la pantalla, organizado como la app de TradingView. Abajo hay dos cápsulas:
+
+- **Símbolo y temporalidad.** Un toque abre la lista completa. Manteniendo apretado aparece una tira con la lista de seguimiento (o las temporalidades): se desliza y se suelta en la que se quiere, o se suelta y se toca una. La hoja de la temporalidad trae también rangos de fechas y favoritos.
+- **Dibujos, Operar y •••.** El lápiz abre el panel Dibujos, con buscador, categorías y estrellas para la barra flotante. Con una herramienta puesta, el mismo botón la suelta. ••• abre el Centro de análisis, con todo lo demás.
+
+La ✕ de arriba lleva a la lista, donde están las pestañas: Lista, Gráfico, Estrategia, Operar y Perfil. Tocar el nombre de un indicador muestra ocultar, configurar, quitar y ••• en su misma línea. Las hojas se cierran deslizándolas hacia abajo o con el botón Atrás. Con el celular acostado las pestañas pasan al costado.
 
 ## Varios gráficos en pantalla
 
@@ -46,7 +51,7 @@ El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpo
 
 ## Dibujos
 
-La barra de dibujo agrupa 25 herramientas: líneas y canales, Fibonacci, formas, texto, posiciones y medición. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
+La barra de dibujo agrupa unas 57 herramientas: tendencia y tridentes, Gann y Fibonacci, patrones (XABCD, Elliott, ciclos y otros), formas, anotaciones, posiciones, medición y borrador. Los patrones se marcan punto por punto: el primer tramo se arrastra y los demás puntos se tocan. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
 
 ## Opciones de los indicadores
 
