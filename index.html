@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Laboratorio de estrategias cripto</title>
+<!-- Versiones publicadas, la más nueva primero. Con cada cambio que vayan a notar los usuarios hay que agregar una arriba:
+     quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
+<script type="application/json" id="novedades">
+[
+  {"v": 1, "dia": "2026-12-25", "cambios": ["Aviso cuando hay una versión nueva, con lo que cambió"]}
+]
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131722">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -569,6 +576,10 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 .inst{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:47;width:400px;max-width:calc(100% - 24px);display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .inst[hidden]{display:none} .inst img{width:44px;height:44px;border-radius:10px;flex:none} .inst>div{flex:1;min-width:0} .inst b{font-size:14px}
 .inst p{margin:4px 0 0;color:var(--muted);font-size:13px} .inst p b{color:var(--text);font-size:13px} .inst .datarow{margin:12px 0 0}
+body:not(.cel) #novBox{bottom:92px}   /* arriba de las pestañas de abajo */
+#novBox ul{margin:6px 0 0;padding-left:16px;max-height:30vh;overflow:auto;color:var(--muted);font-size:13px} #novBox li+li{margin-top:3px}
+/* de a una tarjeta por vez, y la de versión nueva espera a que se cierre lo que esté abierto */
+body:has(#novBox:not([hidden])) :is(#instBox,#notiBox),body:has(:is(.drawer.open,.tvdlg:not([hidden]),#pick:not([hidden]))) #novBox,body.escribe #novBox{display:none}
 @media (min-width:701px){.resetview{right:auto;left:50%;transform:translateX(-50%)}}
 @media (max-width:700px){.resetview{right:110px}}
 @media (min-width:701px) and (hover:hover){.resetview{opacity:0;transition:opacity .15s}#mainPane:hover .resetview,.resetview:focus-visible{opacity:1}}
@@ -792,7 +803,7 @@ body.cel .tvnav{border:0} body.cel .tvnav button{border:0;background:var(--panel
 body.cel .prow{min-height:56px;border:0;padding:6px 16px} body.cel .prow.on{background:none} body.cel .pmain b,body.cel .irow .nm b{font-size:16px}
 body.cel .addlist button,body.cel .txt,body.cel .f input[type=number],body.cel .f select{background:var(--panel)}
 body.cel #tester :is(.f input[type=number],.f select,.card,.scard,.autohead){background:var(--bg)}
-body.cel :is(.stale,.inst#instBox,.inst#notiBox){bottom:calc(var(--pie) + 10px)}
+body.cel :is(.stale,.inst#instBox,.inst#notiBox,.inst#novBox){bottom:calc(var(--pie) + 10px)}
 body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 /* celular acostado: las pestañas van al costado y el gráfico usa todo el alto */
 @media (min-width:701px){
@@ -1089,6 +1100,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <div class="tvdlg" id="askDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="askT"><b id="askT"></b><p id="askP"></p><input class="txt" id="askIn" autocomplete="off" aria-labelledby="askT"><div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button class="btn" id="askOk">Aceptar</button></div></form></div>
 <section class="inst" id="instBox" aria-labelledby="instT" hidden></section>
 <section class="inst" id="notiBox" aria-labelledby="notiT" hidden></section>
+<section class="inst" id="novBox" role="status" aria-labelledby="novT" hidden></section>
 <div class="stale" id="stale" hidden><span>Hay cambios guardados desde otro dispositivo.</span><button class="btn" id="staleGo">Actualizar</button></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="pick" id="pick" hidden>
@@ -2134,6 +2146,60 @@ window.LabSync = (() => {
     async refresh() { await push(); location.reload(); },
     async restore(k, v) { frozen = true; if (base[k]) base[k].keep = 1; localStorage.setItem(k, v); held.delete(k); await push({ force: true }); location.reload(); },
   };
+})();
+</script>
+<script>
+/* ===== Aviso de versión nueva =====
+   Compara la lista "novedades" de esta página con la de la publicada. Nunca recarga sola: puede haber alguien dibujando u operando. */
+(() => {
+  if (!/^http/.test(location.protocol)) return;
+  const CADA = 5 * 60000, caja = document.querySelector('#novBox');
+  const mia = Math.max(0, ...JSON.parse(document.querySelector('#novedades').textContent).map(x => x.v));
+  let ultima = Date.now(), toque = 0, vista = mia, espera = 0;
+  // lee sólo el principio de la página publicada, hasta el final de la lista. Si no está, la publicada es una copia anterior: null
+  async function publicada() {
+    const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const lector = r.body.getReader(), dec = new TextDecoder(); let t = '';
+    try {
+      while (t.length < 65536) {
+        const { done, value } = await lector.read(); if (value) t += dec.decode(value, { stream: true });
+        const m = /<script type="application\/json" id="novedades">([\s\S]*?)<\/script>/.exec(t); if (m) return JSON.parse(m[1]);
+        if (done) break;
+      }
+    } finally { lector.cancel().catch(() => {}); }
+    return null;
+  }
+  async function revisar() {
+    if (document.visibilityState !== 'visible') return; ultima = Date.now();
+    try {
+      const nuevas = (await publicada() || []).filter(x => x.v > mia).sort((a, b) => b.v - a.v);
+      if (nuevas.length && nuevas[0].v > vista) { clearTimeout(espera); mostrar(nuevas); }
+    } catch {}   // sin conexión: queda para la próxima
+  }
+  function mostrar(nuevas) {
+    // no aparece debajo del dedo o del mouse: espera a que pasen unos segundos sin tocar nada
+    const falta = toque + 4000 - Date.now(); if (falta > 0) { espera = setTimeout(mostrar, falta, nuevas); return; }
+    vista = nuevas[0].v;
+    const todo = nuevas.flatMap(x => x.cambios), lista = todo.length > 5 ? [...todo.slice(0, 4), `Y ${todo.length - 4} cambios más`] : todo;
+    caja.innerHTML = `<img src="iconos/icono-192.png" alt=""><div><b id="novT">Hay una versión nueva</b><ul></ul><p hidden></p>
+      <div class="datarow"><button class="btn ghost" data-nov="no">Después</button><button class="btn" data-nov="si">Actualizar</button></div></div>`;
+    caja.querySelector('ul').append(...lista.map(x => { const li = document.createElement('li'); li.textContent = x; return li; }));
+    caja.hidden = false;
+  }
+  async function actualizar(b) {
+    const p = caja.querySelector('p'); b.disabled = true; b.textContent = 'Actualizando…'; p.hidden = true;
+    // sin conexión, recargar dejaría la app en blanco
+    try { await publicada(); } catch { b.disabled = false; b.textContent = 'Actualizar'; p.textContent = 'No hay conexión. Probá de nuevo en un rato.'; p.hidden = false; return; }
+    try { await Promise.race([LabSync.now(), new Promise(r => setTimeout(r, 4000))]); } catch {}   // lo que falte copiar a la nube
+    location.reload();
+  }
+  caja.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nov]'); if (!b) return;
+    if (b.dataset.nov === 'si') actualizar(b); else caja.hidden = true;   // vuelve a aparecer con la versión siguiente
+  });
+  ['pointerdown', 'pointerup', 'keydown'].forEach(n => window.addEventListener(n, () => { toque = Date.now(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (Date.now() - ultima > 60000) revisar(); });
+  setInterval(revisar, CADA);
 })();
 </script>
 <script>
