@@ -587,25 +587,48 @@ body.cel .txt,body.cel #pq,body.cel #indQ{font-size:16px}
 body.cel .celtabs{flex:none;display:flex;height:var(--tabs);border-top:1px solid var(--line);background:var(--bg)}
 .celtabs button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:0;color:var(--muted);font-size:11px}
 .celtabs button[aria-current="page"]{color:var(--text);font-weight:600}
+#celYo{display:flex}
 .celtabs svg{width:24px;height:24px}
 .celtabs .badge{position:absolute;top:4px;left:calc(50% + 6px)}
-/* barra del gráfico */
-body.cel .celtools{flex:none;display:block;border-top:1px solid var(--line);background:var(--bg)}
+.celtabs i{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font:600 12px var(--font)}
+.celtabs [aria-current="page"] i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.500px var(--text)}
+/* gráfico solo: sin pestañas, con dos cápsulas abajo y la ✕ para volver a la lista */
+body.cel.solo{--pie:calc(66px + env(safe-area-inset-bottom,0px));background:#1f1f1f}
+body.cel.solo .celtabs{display:none}
+body.cel.solo #mid{border-radius:0 0 18px 18px;overflow:hidden}
+body.cel .celtools{flex:none;display:block;background:#1f1f1f;padding-bottom:env(safe-area-inset-bottom,0px)}
 body.cel:has(>#tester:not(.collapsed)) .celtools{display:none}
-.celbar{display:flex;align-items:center;height:46px;padding:0 6px}
-.celbar button{position:relative;flex:1;height:46px;min-width:0;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:15px;font-weight:600}
-.celbar button[aria-pressed="true"]{color:var(--blue)}
-.celbar .celsim{flex:0 1 auto;gap:7px;padding:0 10px;font-size:16px}
+.celbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:66px;padding:0 12px}
+.celcap{display:flex;align-items:center;min-width:0;height:48px;padding:0 6px;border-radius:24px;background:#000}
+.celcap+.celcap{flex:none}
+.celcap button{position:relative;flex:none;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:15px;font-weight:600}
+.celcap button[aria-pressed="true"]{color:var(--blue)}
+.celcap .celsim{flex:0 1 auto;min-width:0;gap:9px;padding:0 6px 0 0}
 .celsim span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.celsim i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.celsim i.live{background:var(--up)} .celsim i.err{background:var(--down)}
-.celbar .badge{position:absolute;top:6px;left:calc(50% + 4px)}
-/* herramientas de dibujo: una tira que se desliza, sin tapar el gráfico */
-body.cel .celtools .drawbar{position:static;display:flex;flex-wrap:nowrap;width:100%;max-width:none;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);padding:4px 6px;gap:4px;overflow:auto hidden}
-body.cel .celtools .drawbar[hidden]{display:none}
-body.cel .celtools .drawbar button{width:42px;height:40px}
-body.cel .celtools .drawbar button[aria-pressed="true"]{background:var(--panel2);color:var(--blue)}
-body.cel .celtools .drawbar .dsep{display:block;width:1px;height:auto;margin:8px 2px}
+.celava{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px var(--font);color:#fff}
+.celsim .celava{position:relative}
+.celsim .celava::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;border:2px solid #000;background:var(--muted)}
+.celsim.live .celava::after{background:var(--up)} .celsim.err .celava::after{background:var(--down)}
+.celcap .punto{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--down)}
+.celcap .punto[hidden],.celflot{display:none}
+body.cel.solo .celflot:not([hidden]){position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(31,31,31,.88);color:var(--text)}
+.celflot svg{width:22px;height:22px}
+#celX{right:8px;top:6px} #celUndo{left:8px;bottom:80px} #charts:has(.psplit) #celUndo{bottom:34px}
+body.cel:has(#multiTabs:not([hidden])) #celX{display:none!important}
+/* símbolo y temporalidad se cambian deslizando de costado: la tira muestra los vecinos y queda el del medio */
+.celbar{position:relative}
+.celbar :is([data-cb=sim],[data-cb=tf]){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.cel.solo .celtools{position:relative;z-index:8}
+.celrueda{position:absolute;left:12px;right:12px;bottom:calc(100% + 2px);height:50px;overflow:hidden;border-radius:25px;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.celrueda[hidden]{display:none}
+.celrueda::before{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:var(--paso);transform:translateX(-50%);border-radius:22px;background:#3d3d3d}
+.celrueda div{position:absolute;left:50%;top:0;height:100%;display:flex;will-change:transform}
+.celrueda span{flex:none;width:var(--paso);padding:0 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.celrueda span b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.celrueda span.on{color:var(--text)}
+.celrueda .celava{width:28px;height:28px;font-size:13px}
+/* en el celular las herramientas de dibujo están en su hoja */
+body.cel .drawbar{display:none!important}
 body.cel .drawsel{top:auto;bottom:34px}
 body.cel .resetview{left:auto;right:84px;bottom:36px;transform:none;opacity:1;background:var(--panel)}
 body.cel .drawsel:not([hidden])~.resetview{display:none}
@@ -613,6 +636,10 @@ body.cel .drawsel:not([hidden])~.resetview{display:none}
 body.cel .legend .ttl{font-size:14px;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.cel .legend .ohlc{flex:1 0 100%;font-size:12px}
 body.cel:not(.cruz) .legend .ohlc span:nth-child(-n+3),body.cel:not(.cruz) .legend .ohlc b{display:none}
+body.cel .legend .ttl .celava{display:inline-flex;width:20px;height:20px;margin-right:7px;font-size:11px;vertical-align:-4px}
+.acts svg{width:20px;height:20px}
+body.cel .legend .lg.pie{display:flex;align-items:center;justify-content:center;width:34px;height:28px;margin-top:4px;border:1px solid var(--line);border-radius:5px;background:rgba(15,15,15,.6)}
+body.cel .cell .legend .lg.pie{display:none}
 /* paneles de operar y estrategia: suben desde abajo y se estiran con la manija */
 body.cel #tester{flex:none;height:60%;min-height:0;border-top:0;background:var(--panel)}
 body.cel #tester.collapsed,body.cel>.splitter:has(+#tester.collapsed){display:none}
@@ -634,6 +661,10 @@ body.cel .drawhint{top:44px;max-width:calc(100% - 90px);width:max-content;white-
 /* configurar un indicador: media pantalla, con el gráfico a la vista para ir viendo el cambio */
 body.cel{--paneH:140px}
 body.cel .legend .ind{min-height:28px;padding:0 6px;margin-left:-6px} body.cel .legend .ind .acts{display:none}
+body.cel .legend .ind.tap{width:calc(100vw - 92px);max-width:none;height:38px;flex-wrap:nowrap;background:#000;border:1px solid var(--blue);border-radius:6px}
+body.cel .legend .ind.tap>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cel .legend .ind.tap .val{display:none} body.cel .legend .ind.tap .acts{display:flex;flex:none;gap:0}
+body.cel .legend .ind.tap .acts button{width:42px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;color:var(--text);pointer-events:auto}
 .celnum{display:flex;border-radius:8px;overflow:hidden;background:var(--panel2)}
 .celnum button{width:44px;height:42px;background:none;border:0;font-size:22px;line-height:1}
 .celnum button:active{background:#444}
@@ -662,7 +693,6 @@ body.cel .celaj.lapiz{display:flex;align-items:center;justify-content:center}
 body.cel .celaj.lapiz[aria-pressed="true"]{color:var(--blue)}
 .wcel{display:flex;align-items:center;gap:12px;padding:0 16px;height:64px;cursor:pointer;font-variant-numeric:tabular-nums}
 .wcel:active,.wcel.on{background:var(--panel)}
-.wcel>i{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px var(--font);color:#fff}
 .wcel>div{flex:1;min-width:0;display:flex;flex-direction:column}
 .wcel>div+div{flex:none;text-align:right}
 .wcel b{font-size:16px;font-weight:600} .wcel span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -677,6 +707,9 @@ body.cel .celaj.lapiz[aria-pressed="true"]{color:var(--blue)}
 .celfila:active{background:var(--panel)}
 .celfila svg{flex:none;width:24px;height:24px;color:var(--muted)}
 .celfila span{flex:1} .celfila em{font-style:normal;color:var(--muted);font-size:13px}
+.celplan{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 12px;padding:12px 14px;background:none;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:14px}
+.celplan svg{flex:none;width:22px;height:22px;color:var(--muted)} .celplan span{flex:1} .celplan b{font-weight:600}
+.celsalir{display:block;width:calc(100% - 32px);height:46px;margin:20px 16px 8px;background:var(--panel);border:0;border-radius:10px;color:var(--down);font-size:16px}
 .celpag hr{border:0;border-top:1px solid var(--line);margin:8px 16px}
 /* hojas que suben */
 body.cel .hojafondo:not([hidden]){display:block;position:fixed;inset:0;z-index:23;background:rgba(0,0,0,.5)}
@@ -691,6 +724,41 @@ body.cel .hoja:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:
 .celgrilla button[aria-pressed="true"]{background:var(--text);color:#0f0f0f;font-weight:600}
 .celgrilla.gr button{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
 .celgrilla.gr svg{width:24px;height:24px}
+.hoja .cab{position:sticky;top:-22px;z-index:2;margin:-22px -16px 0;padding:22px 16px 6px;background:var(--panel)}
+.hoja .cab::before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;border-radius:2px;background:#5a5a5a}
+.hoja h2{font-size:20px;margin:8px 0 14px}
+.hoja h4{font-size:12px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+.hoja hr{border:0;border-top:1px solid var(--line);margin:16px -16px}
+.celfl{display:flex;gap:8px;margin:0 -16px;padding:0 16px;overflow:auto hidden;scrollbar-width:none}
+.celfl button{flex:none;height:44px;min-width:66px;padding:0 12px;background:var(--panel2);border:0;border-radius:10px;font-size:15px}
+.celcats button{min-width:0;height:36px;background:none;color:var(--muted);font-size:14px;font-weight:600}
+.celcats button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
+.celbus{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:12px;padding:0 14px;border-radius:12px;background:var(--panel2)}
+.celbus input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-size:16px}
+.celbus svg{width:20px;height:20px;color:var(--muted)}
+.celmos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.celmos>*{position:relative;grid-column:span 2;min-width:0}
+.celmos>.m{grid-column:span 3} .celmos>.g{grid-column:span 6}
+.celmos button:not(.est){width:100%;height:100%;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 6px;background:var(--panel2);border:0;border-radius:12px;font-size:13px;line-height:1.2}
+.celmos button:not(.est) svg{width:26px;height:26px}
+.celmos button[aria-pressed="true"]:not(.est){background:var(--text);color:#0f0f0f}
+.celmos button:disabled{opacity:.4}
+.celmos .llave button:not(.est){border:1px solid #4a4a4a} .celmos .llave button:not([aria-pressed="true"]){background:none}
+body.cel:has(:is(.hoja,.celrueda):not([hidden])) .inst{display:none}
+@media (max-width:359px){.celbar{gap:6px;padding:0 6px} .celcap button{min-width:42px} .celcap .celsim{gap:6px} .celcap .celsim .celava{width:28px;height:28px}}
+body.cel .hoja.alta:not([hidden]){height:82%}
+.celint{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;width:calc(100% + 32px);margin:16px -16px -18px;padding:14px 16px;background:var(--panel);border:0;border-top:1px solid var(--line);font-size:15px;text-align:left}
+.celint span{flex:1} .celint svg{width:24px;height:24px}
+.celint i{flex:none;width:52px;height:28px;padding:3px;border-radius:14px;background:#4a4a4a} .celint i::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#000;transition:transform .15s}
+.celint[aria-checked="true"] i{background:#fff} .celint[aria-checked="true"] i::after{transform:translateX(24px)}
+.celmos.borde button{min-height:62px;background:none;border:1px solid #4a4a4a;gap:5px;font-size:12px}
+.celmos .op button{border:1.500px solid transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(90deg,#e0567f,#a35ad0,#4a7bea) border-box}
+.celmos .punto{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--down)}
+.est{position:absolute;top:0;right:0;width:36px;height:34px;padding:0;background:none;border:0;color:#6a6a6a}
+.est svg{width:17px;height:17px;display:block;margin:auto} .est[aria-pressed="true"]{color:#f7a033} .est[aria-pressed="true"] path{fill:currentColor}
+.celtfs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.celtfs>div{position:relative} .celtfs>div>button:first-child{width:100%;height:50px;background:var(--panel2);border:0;border-radius:10px;font-size:15px}
+.celtfs>div>button:first-child[aria-pressed="true"]{background:var(--text);color:#0f0f0f;font-weight:600}
 /* lo que ya existía, a pantalla completa y con la forma de las hojas */
 body.cel .drawer{width:100%;box-shadow:none;background:var(--bg)}
 body.cel .dhead{border:0;padding:12px 8px 8px 16px} body.cel .dhead h2{font-size:22px} body.cel .dhead .x,body.cel .tvhead .x{font-size:26px;width:44px;height:44px}
@@ -711,7 +779,8 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   body.cel{padding-left:56px;--pie:0px}
   body.cel .celtabs{position:fixed;left:env(safe-area-inset-left,0px);top:0;bottom:0;width:56px;height:auto;flex-direction:column;border:0;border-right:1px solid var(--line)}
   .celtabs button{font-size:9px;gap:1px}
-  .celbar,.celbar button{height:38px}
+  .celbar{height:46px} .celcap,.celcap button{height:38px} .celsim .celava{width:28px;height:28px;font-size:13px}
+  body.cel.solo{padding-left:0;--pie:46px}
   body.cel #watch,body.cel .celpag:not([hidden]){left:56px}
   body.cel #mid:has(~#tester:not(.collapsed)){display:none}
   body.cel #tester{flex:1;height:auto!important}
@@ -847,6 +916,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <div id="grid" class="grid l1">
 <div id="multiTabs" hidden role="toolbar" aria-label="Gráficos"></div>
 <div id="charts">
+  <button class="celflot" id="celX" aria-label="Cerrar el gráfico e ir a la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="celflot" id="celUndo" aria-label="Deshacer el último cambio de los dibujos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 9h-2"/></svg></button>
   <div class="favbar" id="favBar" hidden role="toolbar" aria-label="Herramientas favoritas"></div>
   <div id="mainPane">
     <div class="chartbox" id="mainChart"></div>
@@ -1876,7 +1946,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -3504,7 +3574,11 @@ function hookSync(ch) {
 hookSync(main);
 
 /* leyendas al estilo TradingView */
+let indSel = null;   // celular: el indicador tocado en la leyenda
+const marcarInd = () => { if (esCel()) $$('.legend .ind').forEach(x => x.classList.toggle('tap', !!indSel && !!x.querySelector(`[data-edit="${indSel}"]`))); };
+document.addEventListener('pointerdown', (e) => { if (indSel && !e.target.closest('.legend .ind.tap')) { indSel = null; marcarInd(); } }, true);
 function indRowActions(inst) {
+  if (esCel()) return `<span class="acts"><button data-lhide="${inst.id}" aria-label="Ocultar">${Cel.IC.ojo}</button><button data-edit="${inst.id}" aria-label="Configuración">${Cel.IC.rueda}</button><button data-del="${inst.id}" aria-label="Quitar">${Cel.IC.borrar}</button><button data-indmas="${inst.id}" aria-label="Más opciones">${Cel.IC.mas}</button></span>`;
   return `<span class="acts"><button class="act" data-lhide="${inst.id}" title="Ocultar" aria-label="Ocultar">👁</button><button class="act" data-edit="${inst.id}" title="Configuración" aria-label="Configuración">⚙</button>${inst.type === 'user' ? `<button class="act" data-src="${esc(inst.def)}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="act" data-del="${inst.id}" title="Quitar" aria-label="Quitar">🗑</button></span>`;
 }
 // por qué un indicador no muestra datos (cargando, par sin futuros, etc.)
@@ -3514,10 +3588,12 @@ function renderLegends(idx) {
   const i = idx === null || idx === undefined ? D.c.length - 1 : idx;
   const up = D.c[i] >= D.o[i], cls = up ? 'pos' : 'neg';
   const prev = i > 0 ? D.c[i - 1] : D.o[i], ch = D.c[i] - prev, chp = ch / prev * 100;
-  let h = `<div class="row"><span class="ttl">${esc(S.symbol)} · ${esc(TFS.find(x => x[0] === S.tf)?.[1] || S.tf)} · ${S.src === 'csv' ? 'CSV' : srcName(S.symbol)}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
-    <button class="lg" data-legtoggle title="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores" aria-label="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores">${S.legendShow ? '▾' : '▸'}</button>
+  let h = `<div class="row"><span class="ttl">${esCel() ? Cel.ava(S.symbol) : ''}${esc(S.symbol)} · ${esc(TFS.find(x => x[0] === S.tf)?.[1] || S.tf)} · ${S.src === 'csv' ? 'CSV' : srcName(S.symbol)}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
+    ${esCel() ? '' : `<button class="lg" data-legtoggle title="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores" aria-label="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores">${S.legendShow ? '▾' : '▸'}</button>`}
     <span class="ohlc ${cls}"><span><b>A</b>${fp(D.o[i])}</span><span><b>M</b>${fp(D.h[i])}</span><span><b>m</b>${fp(D.l[i])}</span><span><b>C</b>${fp(D.c[i])}</span><span>${ch >= 0 ? '+' : ''}${fp(ch)} (${ch >= 0 ? '+' : ''}${chp.toFixed(2)}%)</span></span></div>`;
-  if (!S.legendShow) { CAJA.leg.innerHTML = h; panes.forEach(p => { p.legend.innerHTML = ''; }); return; }
+  // en el celular, la flecha que pliega los indicadores va debajo de ellos
+  const pie = esCel() && S.inds.length ? `<button class="lg pie" data-legtoggle aria-label="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${S.legendShow ? 'M2 9l5-5 5 5' : 'M2 5l5 5 5-5'}"/></svg></button>` : '';
+  if (!S.legendShow) { CAJA.leg.innerHTML = h + pie; panes.forEach(p => { p.legend.innerHTML = ''; }); return; }
   const byInst = new Map();
   overlaySeries.forEach(o => { if (!byInst.has(o.inst.id)) byInst.set(o.inst.id, { inst: o.inst, outs: [] }); byInst.get(o.inst.id).outs.push(o.out); });
   for (const inst of S.inds) {
@@ -3534,23 +3610,25 @@ function renderLegends(idx) {
     h += `<div class="row ind"><span>${esc(nm)} ${params}</span> ${vals}${indRowActions(inst)}</div>`;
   }
   if (S.plots.length) h += `<div class="row"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}</div>`;
-  CAJA.leg.innerHTML = h;
+  CAJA.leg.innerHTML = h + pie;
   for (const p of panes) {
     const def = IND[p.inst.type], st = p.inst.st || {};
     p.legend.innerHTML = `<div class="row ind"><span>${esc(p.label || p.inst.type === 'cmp' && p.inst.p.sym || def.short + (st.si === false ? '' : ' ' + instText(p.inst)))}</span> ${p.items.filter(x => !x.out.noLegend && st.sv !== false).map(x => `<span class="val" style="color:${x.out.colorAt && x.out.colorAt(i) || x.out.color}">${outVal(x.out, i)}</span>`).join(' ')}${indNote(p.inst, def)}${indRowActions(p.inst)}</div>`;
   }
+  if (indSel) marcarInd();
 }
 function setLegend(v) { S.legendShow = v; store.set('legendShow', v); const c = $('#legendShow'); if (c) c.checked = v; renderLegends(null); Multi.leyendas(); }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-legtoggle]')) { setLegend(!S.legendShow); return; }
   const uh = e.target.closest('[data-unhide]'); if (uh) { const inst = S.inds.find(x => x.id === uh.dataset.unhide); if (inst) { inst.hidden = false; save(); buildIndicators(); } return; }
   const src = e.target.closest('[data-src]'); if (src) { Editor.openDoc('ind', src.dataset.src); return; }
+  const im = e.target.closest('[data-indmas]'); if (im) { const inst = S.inds.find(x => x.id === im.dataset.indmas); if (inst) Ctx.indMenu(inst, 0, 0); return; }
   const del = e.target.closest('[data-del]'), edit = e.target.closest('[data-edit]');
   if (del) { S.inds = S.inds.filter(x => x.id !== del.dataset.del); save(); buildIndicators(); renderInstList(); return; }
   if (edit) { openSettings(edit.dataset.edit); return; }
   const hd = e.target.closest('[data-lhide]'); if (hd) { const inst = S.inds.find(i => i.id === hd.dataset.lhide); if (inst) { inst.hidden = true; save(); buildIndicators(); } return; }
   // celular: tocar el nombre del indicador en la leyenda muestra sus botones (como TradingView)
-  const lr = e.target.closest('.legend .ind'); if (lr && esCel()) { const k = lr.querySelector('[data-edit],[data-unhide]'), inst = k && S.inds.find(i => i.id === (k.dataset.edit || k.dataset.unhide)); if (inst) Ctx.indMenu(inst, 0, 0); return; }
+  const lr = e.target.closest('.legend .ind'); if (lr && esCel()) { const k = lr.querySelector('[data-edit],[data-unhide]'), inst = k && S.inds.find(i => i.id === (k.dataset.edit || k.dataset.unhide)); if (!inst) return; if (k.dataset.unhide) { Ctx.indMenu(inst, 0, 0); return; } indSel = inst.id; marcarInd(); return; }
   if (lr) { const on = lr.classList.contains('tap'); $$('.legend .ind.tap').forEach(x => x.classList.remove('tap')); if (!on) lr.classList.add('tap'); }
 });
 
@@ -6038,27 +6116,62 @@ const Draw = (() => {
     hray: ['Rayo horizontal', I('<path d="M4 10h14"/><circle cx="4" cy="10" r="1.6"/>'), 'hline', 1, { ray: true }],
     vline: ['Línea vertical', I('<path d="M10 2v16"/><circle cx="10" cy="10" r="1.6"/>'), 'vline', 1],
     cross: ['Líneas cruzadas', I('<path d="M10 2v16M2 10h16"/>'), 'cross', 1],
+    angle: ['Ángulo de tendencia', I('<path d="M3 16L15 4M3 16h13M10 9a9 9 0 012.500 7"/><circle cx="3" cy="16" r="1.4"/><circle cx="15" cy="4" r="1.4"/>'), 'trend', 2, { angle: true }],
     channel: ['Canal paralelo', I('<path d="M2 12L13 3M7 17L18 8"/><path d="M4.5 14.5L15.500 5.500" stroke-dasharray="2 2"/>'), 'channel', 3],
     pitch: ['Tridente de Andrews', I('<path d="M3 15L17 5M6 6l8-4M10 16l8-5M6 6l4 10"/>'), 'pitch', 3],
+    regr: ['Tendencia de regresión', I('<path d="M4 7l12-5v11L4 18zM4 12.500L16 7.500"/>'), 'regr', 2],
+    flat: ['Plano superior/inferior', I('<path d="M4 9l12-5M4 16h12"/><circle cx="4" cy="9" r="1.4"/><circle cx="16" cy="4" r="1.4"/><circle cx="4" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/>'), 'flat', 3],
+    disj: ['Canal disjunto', I('<path d="M4 8l12-5M4 12l12 5"/><circle cx="4" cy="8" r="1.4"/><circle cx="16" cy="3" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="16" cy="17" r="1.4"/>'), 'disj', 3],
+    schiff: ['Tridente de Schiff', I('<path d="M3 16h9M5 7l7 9M5 7l6-5M8 12l7-6M12 16l6-5"/><circle cx="3" cy="16" r="1.3"/>'), 'pitch', 3, { vr: 'schiff' }],
+    schiffm: ['Tridente de Schiff modificado', I('<path d="M3 16h9M6 7l6 9M6 7l6-5M7.500 14L15 6M12 16l6-5"/><circle cx="3" cy="16" r="1.3"/>'), 'pitch', 3, { vr: 'mod' }],
+    pitchin: ['Tridente interno', I('<path d="M3 16h12M7 9l8 7M6 16L11 3M11 12l4-9M15 16l3-8"/><circle cx="3" cy="16" r="1.3"/>'), 'pitch', 3, { vr: 'inner' }],
     fib: ['Retroceso de Fibonacci', I('<path d="M3 4h14M3 8h14M3 11h14M3 16h14" /><path d="M4 16L16 4" stroke-dasharray="2 2"/>'), 'fib', 2],
     fibext: ['Extensión de Fibonacci', I('<path d="M3 15l4-7 4 5" stroke-dasharray="2 2"/><path d="M11 3h7M11 7h7M11 11h7"/>'), 'fibext', 3],
     fibchan: ['Canal de Fibonacci', I('<path d="M2 10L12 2M3 13L15 4M5 16L18 6"/>'), 'fibchan', 3],
     fibtime: ['Zonas temporales de Fibonacci', I('<path d="M3 3v14M6 3v14M10 3v14M17 3v14"/>'), 'fibtime', 2],
     fibfan: ['Abanico de Fibonacci', I('<path d="M3 17L17 3M3 17L17 8M3 17l14-4M3 17h14"/>'), 'fibfan', 2],
+    fibtx: ['Zona temporal de Fibonacci basada en tendencias', I('<path d="M3 5l4 11h5M12 3v14M15 3v14M18 3v14"/><circle cx="3" cy="5" r="1.4"/><circle cx="7" cy="16" r="1.4"/>'), 'fibtx', 3],
+    fibcirc: ['Círculos de Fibonacci', I('<circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="5.300"/><circle cx="10" cy="10" r="2.600"/>'), 'fibcirc', 2],
+    spiral: ['Espiral de Fibonacci', I('<path d="M10 10a1.500 1.500 0 012 1.500 2.800 2.800 0 01-3 2.500A4 4 0 015.500 10 5 5 0 0111 5a6.500 6.500 0 016 7"/><path d="M10 10l7-7"/>'), 'spiral', 2],
+    fibarc: ['Arcos de Fibonacci de resistencia de velocidad', I('<path d="M2 6a8 8 0 0016 0M5 6a5 5 0 0010 0M8 6a2 2 0 004 0"/>'), 'fibarc', 2],
+    fibwedge: ['Cuña de Fibonacci', I('<path d="M4 3v13h13M4 6a10 10 0 0110 10M4 9.500A6.500 6.500 0 0110.500 16M4 13a3 3 0 013 3"/>'), 'fibwedge', 3],
+    fibpfan: ['Tridente abanico', I('<path d="M3 17L6 3M3 17L11 3M3 17L17 5M3 17l14-6M3 17l14-2M7 7l7 8"/>'), 'fibpfan', 3],
+    fibgbox: ['Cuadrícula de Gann', I('<path d="M3 3h14v14H3zM7.700 3v14M12.300 3v14M3 7.700h14M3 12.300h14"/>'), 'fibgbox', 2],
+    gsqf: ['Cuadrado de Gann fijo', I('<path d="M3 3h14v14H3zM3 10h14M10 3v14M3 17L17 3M3 17L10 3M3 17l14-7M3 6a11 11 0 0111 11"/>'), 'gsq', 2, { fijo: true }],
+    gsq: ['Cuadrado de Gann', I('<path d="M3 3h14v14H3zM3 7.700h14M3 12.300h14M7.700 3v14M12.300 3v14M3 17L17 3M3 17L10 3M3 17l14-7"/>'), 'gsq', 2],
+    gfan: ['Abanico de Gann', I('<path d="M3 17L6 3M3 17L11 3M3 17L17 3M3 17l14-7M3 17l14-3"/>'), 'gfan', 2],
+    xabcd: ['Patrón XABCD', I('<path d="M3 17L6 3l4 7 5-6 2 12-7-6-7 7z"/>'), 'pat', 5, { pat: 'xabcd' }],
+    cypher: ['Patrón Cypher', I('<path d="M3 15L6 3l4 6 5-6 2 11-7-5-7 6z"/><path d="M12 14.500a2 2 0 100 2.500"/>'), 'pat', 5, { pat: 'cypher' }],
+    hs: ['Cabeza y hombros', I('<path d="M2 16l2.500-7L7 13l3-10 3 10 2.500-4L18 16M2 13h16"/>'), 'pat', 7, { pat: 'hs' }],
+    abcd: ['Patrón ABCD', I('<path d="M3 16L6 5l8 9 3-11M3 16l11-2M6 5l11-2"/>'), 'pat', 4, { pat: 'abcd' }],
+    tripat: ['Patrón de triángulo', I('<path d="M3 3l15 7L3 16zM3 16L8 5.500l2.500 7.500L14 8"/>'), 'pat', 4, { pat: 'tri' }],
+    drives: ['Patrón de tres impulsos', I('<path d="M2 16l3-6 2 3 4-6 2 3 4-7M5 10l6-3M7 13l6-3"/>'), 'pat', 7, { pat: 'drives' }],
+    ell5: ['Onda de impulso de Elliott (1·2·3·4·5)', I('<path d="M2 17l4-6 3 3 4-6 4 4"/><path d="M4 3.500L5.500 2.500V7M17 2.500h-2.500V4.500h1.500a1.300 1.300 0 010 2.600h-1.500" stroke-width="1.200"/>'), 'pat', 6, { pat: 'ell5' }],
+    ellabc: ['Onda de corrección de Elliott (A·B·C)', I('<path d="M2 17l4-6 4 5 6-6"/><path d="M4 7l1.500-4.500L7 7M4.500 5.500h2M17 3.200a2 2 0 100 3.200" stroke-width="1.200"/>'), 'pat', 4, { pat: 'ellabc' }],
+    elltri: ['Onda triangular de Elliott (A·B·C·D·E)', I('<path d="M2 17l4-7 3 6 3-4.500 3 3 2-2"/><path d="M4 7l1.500-4.500L7 7M4.500 5.500h2M17 2.500h-2.500V7H17M14.500 4.700h2" stroke-width="1.200"/>'), 'pat', 6, { pat: 'elltri' }],
+    ellwxy: ['Onda doble combinada de Elliott (W·X·Y)', I('<path d="M2 17l4-6 4 5 6-6"/><path d="M3 2.500L4 7l1.300-3L6.600 7l1-4.500M14 2.500l1.500 2.200L17 2.500M15.500 4.700V7" stroke-width="1.200"/>'), 'pat', 4, { pat: 'ellwxy' }],
+    ellwxz: ['Onda triple combinada de Elliott (W·X·Y·X·Z)', I('<path d="M2 17l4-6 3 4 3-5 3 4 2-3"/><path d="M3 2.500L4 7l1.300-3L6.600 7l1-4.500M14 2.500h3L14 7h3" stroke-width="1.200"/>'), 'pat', 6, { pat: 'ellwxz' }],
+    cyc: ['Líneas cíclicas', I('<path d="M3 3v14M8 3v14M13 3v14M18 3v14"/><circle cx="3" cy="10" r="1.4"/><circle cx="8" cy="10" r="1.4"/>'), 'cyc', 2],
+    tcyc: ['Ciclos de tiempo', I('<path d="M1.500 9a4 4 0 014 4 4.500 4.500 0 019 0 4 4 0 014-4"/><circle cx="5.500" cy="13" r="1.4"/><circle cx="14.500" cy="13" r="1.4"/>'), 'tcyc', 2],
+    sine: ['Línea del seno', I('<path d="M2 11C4 2 7 2 10 10s6 8 8-1"/>'), 'sine', 2],
     rect: ['Rectángulo', I('<rect x="3" y="5" width="14" height="10"/>'), 'rect', 2],
     ellipse: ['Elipse', I('<ellipse cx="10" cy="10" rx="7.500" ry="5"/>'), 'ellipse', 2],
     tri: ['Triángulo', I('<path d="M10 3l7 13H3z"/>'), 'tri', 3],
     brush: ['Pincel', I('<path d="M3 15c3-8 5 2 8-4s3-6 6-7"/>'), 'brush', 0],
     text: ['Texto', I('<path d="M4 5V3.500h12V5M10 3.500v13M7.500 16.500h5"/>'), 'text', 1],
+    plabel: ['Etiqueta de precios', I('<path d="M4 17V4h13v9H8z"/>'), 'plabel', 1],
+    eraser: ['Borrador', I('<path d="M7.500 16L3 11.500 11.500 3 17 8.500 9.500 16zM7 7.500l5.500 5.500M7 16h10"/>'), null, 0],
     long: ['Posición larga', I('<rect x="3" y="3" width="14" height="8"/><path d="M3 11v5h14v-5M10 9V5M8 7l2-2 2 2"/>'), 'long', 1],
     short: ['Posición corta', I('<rect x="3" y="9" width="14" height="8"/><path d="M3 9V4h14v5M10 11v4M8 13l2 2 2-2"/>'), 'short', 1],
     range: ['Rango de precio y fecha', I('<rect x="3" y="3" width="14" height="14" stroke-dasharray="2 2"/><path d="M10 14V6M8 8l2-2 2 2M6 11h8"/>'), 'range', 2],
     ruler: ['Medir', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>'), 'ruler', 2],
   };
   const GROUPS = [
-    ['lines', 'Líneas y canales', ['trend', 'ray', 'extended', 'info', 'arrow', 'hline', 'hray', 'vline', 'cross', 'channel', 'pitch']],
-    ['fibs', 'Fibonacci', ['fib', 'fibext', 'fibchan', 'fibtime', 'fibfan']],
-    ['shapes', 'Formas', ['rect', 'ellipse', 'tri', 'brush']],
+    ['lines', 'Herramientas de tendencia', ['trend', 'ray', 'info', 'extended', 'angle', 'arrow', 'hline', 'hray', 'vline', 'cross', 'channel', 'regr', 'flat', 'disj', 'pitch', 'schiff', 'schiffm', 'pitchin']],
+    ['fibs', 'Gann y Fibonacci', ['fib', 'fibext', 'fibchan', 'fibtime', 'fibfan', 'fibtx', 'fibcirc', 'spiral', 'fibarc', 'fibwedge', 'fibpfan', 'fibgbox', 'gsqf', 'gsq', 'gfan']],
+    ['pats', 'Patrones', ['xabcd', 'cypher', 'hs', 'abcd', 'tripat', 'drives', 'ell5', 'ellabc', 'elltri', 'ellwxy', 'ellwxz', 'cyc', 'tcyc', 'sine']],
+    ['shapes', 'Formas geométricas', ['rect', 'ellipse', 'tri', 'brush']],
+    ['notes', 'Anotación', ['text', 'plabel']],
     ['pos', 'Posiciones y rangos', ['long', 'short', 'range']],
   ];
   const lvs = (a) => a.map(([v, c, off]) => ({ v, c, on: !off }));
@@ -6067,6 +6180,14 @@ const Draw = (() => {
   const FIBC = lvs([[0, '#787b86'], [0.236, '#f23645', 1], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.786, '#00bcd4', 1], [1, '#787b86'], [1.618, '#2962ff'], [2.618, '#9c27b0', 1]]);
   const FIBT = lvs([[0, '#787b86'], [1, '#2962ff'], [2, '#2962ff'], [3, '#2962ff'], [5, '#2962ff'], [8, '#2962ff'], [13, '#2962ff'], [21, '#2962ff'], [34, '#2962ff'], [55, '#2962ff', 1]]);
   const FIBF = lvs([[0, '#787b86'], [0.25, '#ff9800', 1], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.75, '#00bcd4', 1], [1, '#787b86']]);
+  const FIBTX = lvs([[0, '#787b86'], [.382, '#f23645'], [.618, '#4caf50'], [1, '#089981'], [1.382, '#00bcd4'], [1.618, '#2962ff'], [2, '#9c27b0'], [2.382, '#e91e63'], [2.618, '#ff9800'], [3, '#787b86']]);
+  const FIBR = lvs([[.236, '#f23645'], [.382, '#ff9800'], [.5, '#4caf50'], [.618, '#089981'], [.786, '#00bcd4'], [1, '#787b86'], [1.618, '#2962ff', 1], [2.618, '#9c27b0', 1]]);
+  const FIBP = lvs([[.25, '#ff9800', 1], [.382, '#4caf50'], [.5, '#089981'], [.618, '#00bcd4', 1], [.75, '#2962ff', 1], [1, '#787b86'], [1.5, '#9c27b0', 1], [2, '#e91e63', 1]]);
+  const GBOX = lvs([[0, '#787b86'], [.25, '#ff9800'], [.382, '#00bcd4'], [.5, '#4caf50'], [.618, '#089981'], [.75, '#2962ff'], [1, '#787b86']]);
+  const GFAN = [[8, '#ff9800'], [4, '#089981'], [3, '#4caf50'], [2, '#00bcd4'], [1, '#2962ff'], [1 / 2, '#9c27b0'], [1 / 3, '#e91e63'], [1 / 4, '#f23645'], [1 / 8, '#787b86']];
+  // patrones: letras de cada punto y qué piden al marcarlo
+  const PAT = { xabcd: ['X', 'A', 'B', 'C', 'D'], cypher: ['X', 'A', 'B', 'C', 'D'], abcd: ['A', 'B', 'C', 'D'], tri: ['A', 'B', 'C', 'D'], hs: ['', 'Hombro izquierdo', '', 'Cabeza', '', 'Hombro derecho', ''], drives: ['', '1', '', '2', '', '3', ''],
+    ell5: ['0', '1', '2', '3', '4', '5'], ellabc: ['0', 'A', 'B', 'C'], elltri: ['0', 'A', 'B', 'C', 'D', 'E'], ellwxy: ['0', 'W', 'X', 'Y'], ellwxz: ['0', 'W', 'X', 'Y', 'X', 'Z'] };
   const line = { color: '#2962ff', w: 2, style: 'solid' }, thin = { ...line, w: 1.5 }, area = { ...line, fill: true, fa: 15 };
   const fibo = { w: 1, style: 'solid', one: false, color: '#2962ff', fill: true, fa: 10, tl: true, prices: true, vals: 'v', pos: 'left', size: 11 };
   const posn = { up: '#089981', down: '#f23645', fa: 20, acct: 1000, risk: 1, size: 11, stats: true };
@@ -6074,17 +6195,20 @@ const Draw = (() => {
     trend: line, hline: { ...thin, price: true }, vline: thin, cross: { ...thin, price: true }, channel: { ...area, fa: 12, mid: true }, pitch: { ...area, fa: 8 },
     rect: area, ellipse: area, tri: area, brush: line, text: { color: '#ffffff', size: 14, bg: false, bgc: '#2962ff' },
     fib: { ...fibo, lv: FIB }, fibext: { ...fibo, lv: FIBX }, fibchan: { ...fibo, prices: false, tl: false, lv: FIBC }, fibtime: { ...fibo, fill: false, tl: true, lv: FIBT }, fibfan: { ...fibo, prices: false, tl: false, lv: FIBF },
+    regr: { ...area, fa: 12, dev: 2 }, flat: { ...area, fa: 12 }, disj: { ...area, fa: 12 }, spiral: thin, gfan: { ...thin, one: false, fill: true, fa: 8 }, gsq: { ...thin, w: 1, fill: true, fa: 5, arcs: true, fans: true },
+    fibtx: { ...fibo, lv: FIBTX, fill: false }, fibcirc: { ...fibo, lv: FIBR, prices: false }, fibarc: { ...fibo, lv: FIBR, prices: false, full: false }, fibwedge: { ...fibo, lv: FIBR, prices: false }, fibpfan: { ...fibo, lv: FIBP, prices: false }, fibgbox: { ...fibo, lv: GBOX, prices: false, tl: false },
+    pat: { ...area, fa: 12, nums: true }, cyc: thin, tcyc: { ...thin, fill: true, fa: 8 }, sine: line, plabel: { color: '#2962ff', size: 13 },
     long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: {},
   };
   const opt = (d) => ({ ...BASE[d.type], ...d });
   const kOf = (d) => d.k && TOOLS[d.k] && TOOLS[d.k][2] === d.type ? d.k : d.type;
   const nameOf = (d) => (TOOLS[kOf(d)] || ['Dibujo'])[0];
   const isFib = (d) => d.type.startsWith('fib'), isPos = (d) => d.type === 'long' || d.type === 'short';
-  const KEEP_KEYS = ['id', 'type', 'k', 'pts', 'text', 'lock', 'tfs'];
+  const KEEP_KEYS = ['id', 'type', 'k', 'pts', 'pat', 'vr', 'fijo', 'text', 'lock', 'tfs'];
   const clone = (x) => JSON.parse(JSON.stringify(x));
   let list = [], tool = 'cursor', sel = null, ruler = null, cruz = null, toque = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
   let magnet = store.get('drawMagnet', true), keep = store.get('drawKeep', false), lockAll = store.get('drawLock', false);
-  const last = { lines: 'trend', fibs: 'fib', shapes: 'rect', pos: 'long', ...store.get('drawLast', {}) };
+  const last = { lines: 'trend', fibs: 'fib', shapes: 'rect', pats: 'xabcd', notes: 'text', pos: 'long', ...store.get('drawLast', {}) };
   let undo = [], redo = [];
   const snap = (s) => { undo.push(s || JSON.stringify(list)); if (undo.length > 50) undo.shift(); redo = []; };
   const COLORS = ['#2962ff', '#f23645', '#089981', '#f7a600', '#e040fb', '#ffffff'];
@@ -6130,14 +6254,20 @@ const Draw = (() => {
     pitch: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'], tri: ['Arrastrá el primer lado', 'Tocá el segundo punto', 'Tocá el tercer punto'],
     fibtime: ['Arrastrá para marcar la primera zona', 'Tocá el final de la primera zona'], range: ['Arrastrá para medir', 'Tocá el punto final'],
     hline: ['Tocá el precio de la línea'], vline: ['Tocá la vela de la línea'], cross: ['Tocá el punto donde se cruzan'], brush: ['Dibujá arrastrando'], text: ['Tocá dónde va el texto'],
+    plabel: ['Tocá el precio que querés señalar'], regr: ['Arrastrá desde la primera hasta la última vela del tramo', 'Tocá la última vela'],
+    flat: ['Arrastrá la línea inclinada', 'Tocá el segundo punto', 'Tocá dónde va la línea horizontal'], disj: ['Arrastrá la primera línea', 'Tocá el segundo punto', 'Tocá dónde termina la otra línea'],
+    fibtx: ['Arrastrá el primer movimiento', 'Tocá el final del movimiento', 'Tocá desde dónde contar'], fibwedge: ['Arrastrá el primer lado desde el vértice', 'Tocá el final del primer lado', 'Tocá hacia dónde va el otro lado'], fibpfan: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'],
+    cyc: ['Arrastrá la distancia entre dos líneas', 'Tocá la segunda línea'], tcyc: ['Arrastrá el ancho de un ciclo', 'Tocá el final del ciclo'], sine: ['Arrastrá desde un máximo hasta el mínimo siguiente', 'Tocá el mínimo siguiente'],
     long: ['Tocá el precio de entrada'], short: ['Tocá el precio de entrada'] };
   function hint() {
     const el = $('#drawHint'), h = (t) => HINTS[t] || H2;
     let t = '';
-    if (cruz) t = creating ? 'Deslizá hasta el final y tocá para terminar' : 'Deslizá para mover la cruz y tocá para marcar el inicio';
+    const pide = (i) => { const n = TOOLS[creating ? kOf(creating) : tool][3], N = PAT[creating ? creating.pat : (TOOLS[tool][4] || {}).pat]; return n > 3 && (i > 1 || !creating) ? (i ? `Tocá el punto ${i + 1} de ${n}` : `Arrastrá el primer tramo. Son ${n} puntos`) + (i && N && N[i] ? `: ${N[i]}` : '') : ''; };
+    if (tool === 'eraser') t = 'Tocá un dibujo para borrarlo';
+    else if (cruz) t = creating ? 'Deslizá hasta el final y tocá para terminar' : 'Deslizá para mover la cruz y tocá para marcar el inicio';
     else if (tool === 'ruler') t = creating ? 'Hacé clic en el final' : 'Hacé clic en el inicio';
-    else if (creating) t = h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
-    else if (tool !== 'cursor') t = h(TOOLS[tool][2])[0];
+    else if (creating) t = pide(creating.stage) || h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
+    else if (tool !== 'cursor') t = pide(0) || h(TOOLS[tool][2])[0];
     else if (ruler) t = 'Tocá el gráfico para quitar la medición';
     el.textContent = t; el.hidden = !t;
     renderSel();
@@ -6204,11 +6334,14 @@ const Draw = (() => {
         prev = y;
       }
     };
+    const poly = (pts, q = st) => G.push({ k: 'p', pts, ...q });
+    const arco = (o0, rx, ry, a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return { x: o0.x + rx * Math.cos(t), y: o0.y + ry * Math.sin(t) }; });
     const note = (x, y, al = 'left') => { if (d.text) T(d.text, x, y, col, { al, size: 12 }); };
     switch (d.type) {
       case 'trend': {
         const [a, b] = two(P[0], P[1]); L(a, b);
         if (o.arrow) { const e = P[1], g = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x), n = 9 + o.w * 2; for (const s of [2.6, -2.6]) L(e, { x: e.x + n * Math.cos(g + s), y: e.y + n * Math.sin(g + s) }, { ...st, s: 'solid' }); }
+        if (o.angle) { const q = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x), R = Math.min(40, Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y)); L(P[0], { x: P[0].x + R + 14, y: P[0].y }, guide); poly(arco(P[0], R, R, 0, q), { ...st, w: 1, s: 'solid' }); T(nf(-q * 180 / Math.PI, 1) + '°', P[0].x + R + 18, P[0].y, col, { bl: 'middle', size: 12 }); }
         if (o.info) G.push({ k: 'b', x: P[1].x + 12, y: P[1].y - 20, lines: delta(d.pts[0], d.pts[1]), c: '#363a45' });
         note((P[0].x + P[1].x) / 2, (P[0].y + P[1].y) / 2 - 6, 'center'); break;
       }
@@ -6228,9 +6361,10 @@ const Draw = (() => {
         break;
       }
       case 'pitch': {
-        const m = { x: (P[1].x + P[2].x) / 2, y: (P[1].y + P[2].y) / 2 }, v = { x: m.x - P[0].x, y: m.y - P[0].y }, go = (p) => reach(p, { x: p.x + v.x, y: p.y + v.y }, W, H);
-        if (v.x || v.y) { const b = go(P[1]), c = go(P[2]); if (o.fill) F([P[1], b, c, P[2]], col, o.fa); L(P[0], go(P[0])); L(P[1], b); L(P[2], c); }
-        L(P[1], P[2]); break;
+        // las variantes corren el origen a la mitad del primer tramo; en el interno, la dirección la da ese punto con el tercero
+        const m = { x: (P[1].x + P[2].x) / 2, y: (P[1].y + P[2].y) / 2 }, O = o.vr ? { x: o.vr === 'schiff' ? P[0].x : (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 } : P[0], hacia = o.vr === 'inner' ? P[2] : m, v = { x: hacia.x - O.x, y: hacia.y - O.y }, go = (p) => reach(p, { x: p.x + v.x, y: p.y + v.y }, W, H);
+        if (v.x || v.y) { const b = go(P[1]), c = go(P[2]); if (o.fill) F([P[1], b, c, P[2]], col, o.fa); if (o.vr === 'inner') { L(m, go(m)); L(O, P[2], { ...st, w: 1, s: 'dash' }); } else L(O, go(O)); L(P[1], b); L(P[2], c); }
+        if (o.vr) L(P[0], P[1], { ...st, w: 1, s: 'dash' }); L(P[1], P[2]); break;
       }
       case 'fib': {
         const x1 = Math.min(P[0].x, P[1].x), x2 = Math.max(P[0].x, P[1].x, x1 + 30), A = d.pts[o.rev ? 1 : 0].p, B = d.pts[o.rev ? 0 : 1].p;
@@ -6255,6 +6389,91 @@ const Draw = (() => {
         }
         break;
       }
+      case 'regr': { // recta de mínimos cuadrados sobre los cierres del tramo, con bandas a tantos desvíos
+        const n = D.t.length, i0 = Math.max(0, Math.min(n - 1, Math.round(Math.min(tToL(d.pts[0].t), tToL(d.pts[1].t))))), i1 = Math.max(0, Math.min(n - 1, Math.round(Math.max(tToL(d.pts[0].t), tToL(d.pts[1].t))))), k = i1 - i0 + 1;
+        if (k < 2) { L(P[0], P[1]); break; }
+        let sx = 0, sy = 0, sxy = 0, sxx = 0; for (let i = 0; i < k; i++) { const c = D.c[i0 + i]; sx += i; sy += c; sxy += i * c; sxx += i * i; }
+        const m = (k * sxy - sx * sy) / (k * sxx - sx * sx), b = (sy - m * sx) / k; let e = 0; for (let i = 0; i < k; i++) e += (D.c[i0 + i] - b - m * i) ** 2;
+        const sd = Math.sqrt(e / k) * o.dev, x0 = ts().logicalToCoordinate(i0), x1 = ts().logicalToCoordinate(i1), at = (s) => [{ x: x0, y: yOf(b + s * sd) }, { x: x1, y: yOf(b + m * (k - 1) + s * sd) }];
+        if (x0 === null || x1 === null || [...at(-1), ...at(0), ...at(1)].some(p => p.y === null)) break;
+        const A = two(...at(1)), M = two(...at(0)), B = two(...at(-1)); if (o.fill) F([A[0], A[1], B[1], B[0]], col, o.fa); L(...A); L(...B); L(...M, { ...st, s: 'dash' });
+        const ce = at(0), inv = P[0].x > P[1].x; P[inv ? 1 : 0] = ce[0]; P[inv ? 0 : 1] = ce[1]; break;
+      }
+      case 'flat': case 'disj': { // la segunda línea: horizontal, o con la pendiente opuesta
+        const c1 = { x: P[1].x, y: P[2].y }, c0 = { x: P[0].x, y: d.type === 'flat' ? P[2].y : P[2].y + P[1].y - P[0].y }, A = two(P[0], P[1]), B = two(c0, c1);
+        if (o.fill) F([A[0], A[1], B[1], B[0]], col, o.fa); L(...A); L(...B); break;
+      }
+      case 'fibtx': {
+        const u = tToL(d.pts[1].t) - tToL(d.pts[0].t), l0 = tToL(d.pts[2].t); let prev = null;
+        if (d.stage === undefined || d.stage > 1) for (const l of lv) { const x = ts().logicalToCoordinate(l0 + u * l.v), c = lc(l); if (x === null) continue; if (prev !== null && o.fill) F([{ x: prev, y: 0 }, { x, y: 0 }, { x, y: H }, { x: prev, y: H }], c, o.fa); L({ x, y: 0 }, { x, y: H }, { ...st, c }); if (o.vals !== 'n') T(String(l.v), x + 4, H - 6, c, { size: o.size }); prev = x; }
+        if (o.tl) { L(P[0], P[1], guide); L(P[1], P[2], guide); } break;
+      }
+      case 'fibcirc': case 'fibarc': {
+        const cir = d.type === 'fibcirc', O = cir ? { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 } : P[1], R = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y) / (cir ? 2 : 1), todo = cir || o.full, ab = P[0].y >= P[1].y ? 1 : -1;
+        for (const l of [...lv].reverse()) { const r0 = R * l.v, q = todo ? arco(O, r0, r0, 0, Math.PI * 2, 72) : arco(O, r0, r0, 0, ab * Math.PI), c = lc(l), s = lbl(l); if (o.fill) F(q, c, o.fa); poly(q, { ...st, c }); if (s) T(s, O.x, O.y + (todo ? 1 : ab) * r0 - 2, c, { al: 'center', size: o.size }); }
+        if (o.tl) L(P[0], P[1], guide); break;
+      }
+      case 'fibwedge': {
+        const R = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y), a = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x); let q = Math.atan2(P[2].y - P[0].y, P[2].x - P[0].x) - a; q = Math.atan2(Math.sin(q), Math.cos(q));
+        for (const l of [...lv].reverse()) { const c = lc(l), s = lbl(l), k = arco(P[0], R * l.v, R * l.v, a, a + q); if (o.fill) F([P[0], ...k], c, o.fa); poly(k, { ...st, c }); if (s) T(s, k[20].x, k[20].y - 2, c, { al: 'center', size: o.size }); }
+        const e = { x: P[0].x + R * Math.cos(a + q), y: P[0].y + R * Math.sin(a + q) }; L(P[0], P[1], { ...st, c: '#787b86' }); L(P[0], e, { ...st, c: '#787b86' }); if (d.stage === undefined) P[2] = e; break;
+      }
+      case 'fibpfan': {
+        const m = { x: (P[1].x + P[2].x) / 2, y: (P[1].y + P[2].y) / 2 }, ray = (p) => p.x === P[0].x && p.y === P[0].y ? p : reach(P[0], p, W, H); let prev = null;
+        for (const l of lv) { const c = lc(l), e = [1, -1].map(k => ({ x: m.x + (P[1].x - m.x) * l.v * k, y: m.y + (P[1].y - m.y) * l.v * k })), b = e.map(ray); if (o.fill) b.forEach((p, i) => F([P[0], prev ? prev[i] : ray(m), p], c, o.fa)); b.forEach(p => L(P[0], p, { ...st, c })); const s = lbl(l); if (s) T(s, e[0].x + 4, e[0].y - 2, c, { size: o.size }); prev = b; }
+        L(P[0], ray(m), { ...st, c: '#f23645' }); L(P[1], P[2], guide); break;
+      }
+      case 'fibgbox': {
+        const [a, b] = P, X = (v) => a.x + (b.x - a.x) * v, Y = (v) => a.y + (b.y - a.y) * v; let prev = null;
+        for (const l of lv) {
+          const c = lc(l), s = lbl(l); if (prev !== null && o.fill) { F([{ x: X(prev), y: a.y }, { x: X(l.v), y: a.y }, { x: X(l.v), y: b.y }, { x: X(prev), y: b.y }], c, o.fa); F([{ x: a.x, y: Y(prev) }, { x: b.x, y: Y(prev) }, { x: b.x, y: Y(l.v) }, { x: a.x, y: Y(l.v) }], c, o.fa); }
+          L({ x: X(l.v), y: a.y }, { x: X(l.v), y: b.y }, { ...st, c }); L({ x: a.x, y: Y(l.v) }, { x: b.x, y: Y(l.v) }, { ...st, c });
+          if (s) { T(s, Math.min(a.x, b.x) - 4, Y(l.v), c, { al: 'right', bl: 'middle', size: o.size }); T(s, X(l.v), Math.max(a.y, b.y) + o.size + 5, c, { al: 'center', size: o.size }); } prev = l.v;
+        }
+        break;
+      }
+      case 'spiral': { // espiral áurea: cada cuarto de vuelta el radio crece 1,618 veces; pasa por el segundo punto
+        const R = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y), a = Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x), s = o.rev ? -1 : 1, q = [];
+        for (let t = -6 * Math.PI; t <= 3 * Math.PI; t += Math.PI / 24) { const r0 = R * 1.618034 ** (t / (Math.PI / 2)); q.push({ x: P[0].x + r0 * Math.cos(a + s * t), y: P[0].y + r0 * Math.sin(a + s * t) }); }
+        poly(q); L(P[0], P[1], guide); break;
+      }
+      case 'gfan': { // abanico: la línea 1/1 pasa por el segundo punto
+        const dx = P[1].x - P[0].x, dy = P[1].y - P[0].y; if (!dx && !dy) break; let prev = null;
+        for (const [k, c0] of GFAN) { const c = o.one ? col : c0, u = k > 1 ? { x: P[0].x + dx / k, y: P[0].y + dy } : { x: P[0].x + dx, y: P[0].y + dy * k }, e = reach(P[0], u, W, H); if (prev && o.fill) F([P[0], prev, e], c, o.fa); L(P[0], e, { ...st, c }); T(k >= 1 ? `${k}/1` : `1/${Math.round(1 / k)}`, u.x + 4, u.y - 2, c); prev = e; }
+        break;
+      }
+      case 'gsq': {
+        const a = P[0], w = P[1].x - a.x, h = o.fijo ? (Math.sign(P[1].y - a.y) || -1) * Math.abs(w) : P[1].y - a.y, at = (u, v) => ({ x: a.x + w * u, y: a.y + h * v });
+        if (o.fill) F([at(0, 0), at(1, 0), at(1, 1), at(0, 1)], col, o.fa);
+        for (let i = 0; i <= 5; i++) { L(at(i / 5, 0), at(i / 5, 1), { ...st, c: '#787b86' }); L(at(0, i / 5), at(1, i / 5), { ...st, c: '#787b86' }); T(String(i), at(i / 5, 0).x, a.y + (h < 0 ? 14 : -3), '#787b86', { al: 'center' }); }
+        if (o.fans) for (const [k, c] of GFAN) L(a, k > 1 ? at(1 / k, 1) : at(1, k), { ...st, c });
+        if (o.arcs) for (let i = 1; i <= 5; i++) poly(arco(a, w * i / 5, h * i / 5, 0, Math.PI / 2), { ...st, c: GFAN[i][1] });
+        if (o.fijo && d.stage === undefined) P[1] = at(1, 1); break;
+      }
+      case 'pat': {
+        const N = PAT[o.pat], Q = d.pts, n = d.stage === undefined ? P.length : Math.min(P.length, d.stage + 1), ok = (i) => i < n, ln = { ...st, w: 1, s: 'dash' };
+        const ra = (a, b, c, e) => { const x = Math.abs(Q[b].p - Q[a].p); return x ? nf(Math.abs(Q[e].p - Q[c].p) / x, 3) : ''; };   // tramo c→e sobre tramo a→b
+        const cruza = (i, j, s) => { if (!ok(i) || !ok(j)) return; L(P[i], P[j], ln); if (s && o.nums) G.push({ k: 'b', x: (P[i].x + P[j].x) / 2, y: (P[i].y + P[j].y) / 2 - 9, cx: true, lines: [s], c: col, size: 11 }); };
+        const tri3 = (i, j, k) => { if (o.fill && ok(k)) F([P[i], P[j], P[k]], col, o.fa, true); };
+        for (let i = 1; i < n; i++) L(P[i - 1], P[i]);
+        if (o.pat === 'xabcd') { tri3(0, 1, 2); tri3(2, 3, 4); if (ok(4)) { cruza(0, 2, ra(0, 1, 1, 2)); cruza(1, 3, ra(1, 2, 2, 3)); cruza(2, 4, ra(2, 3, 3, 4)); cruza(0, 4, ra(0, 1, 1, 4)); } }
+        if (o.pat === 'cypher') { tri3(0, 1, 2); tri3(2, 3, 4); if (ok(4)) { cruza(0, 2, ra(0, 1, 1, 2)); cruza(1, 3, ra(0, 1, 0, 3)); cruza(2, 4); cruza(0, 4, ra(0, 3, 3, 4)); } }
+        if (o.pat === 'abcd' && ok(3)) { cruza(0, 2, ra(0, 1, 1, 2)); cruza(1, 3, ra(1, 2, 2, 3)); }
+        if (o.pat === 'drives' && ok(5)) { cruza(1, 3, ra(1, 2, 2, 3)); cruza(3, 5, ra(3, 4, 4, 5)); if (ok(4)) cruza(2, 4, ra(2, 3, 3, 4)); }
+        const corte = (a, b, c, e) => { const x1 = b.x - a.x, y1 = b.y - a.y, x2 = e.x - c.x, y2 = e.y - c.y, k = x1 * y2 - y1 * x2; if (Math.abs(k) < 1e-6) return null; const t = ((c.x - a.x) * y2 - (c.y - a.y) * x2) / k; return { x: a.x + x1 * t, y: a.y + y1 * t }; };
+        if (o.pat === 'tri' && ok(3)) { // los dos lados se prolongan hasta donde se juntan, si es hacia adelante
+          const v = corte(P[0], P[2], P[1], P[3]), lejos = v && v.x > Math.max(P[2].x, P[3].x) && v.x < P[3].x + W * 2; if (lejos) { L(P[0], v, ln); L(P[1], v, ln); if (o.fill) F([P[0], P[1], v], col, o.fa, true); } else { L(P[0], P[2], ln); L(P[1], P[3], ln); }
+        }
+        if (o.pat === 'hs' && ok(4)) { // línea del cuello por los dos mínimos, hasta cortar los hombros
+          const a = corte(P[2], P[4], P[0], P[1]) || P[2], b = ok(6) ? corte(P[2], P[4], P[5], P[6]) || P[4] : P[4]; L(a, b, ln); if (o.fill) { F([a, P[1], P[2]], col, o.fa, true); F([P[2], P[3], P[4]], col, o.fa, true); if (ok(6)) F([P[4], P[5], b], col, o.fa, true); }
+        }
+        for (let i = 0; i < n; i++) if (N[i]) { const v = [P[i - 1], i + 1 < n ? P[i + 1] : null].filter(Boolean), ar = v.every(p => p.y >= P[i].y); T(o.pat.startsWith('ell') ? `(${N[i]})` : N[i], P[i].x, P[i].y + (ar ? -10 : 24), col, { al: 'center', size: 13 }); }
+        break;
+      }
+      case 'cyc': { const w = Math.abs(P[1].x - P[0].x); if (w < 3) { L({ x: P[0].x, y: 0 }, { x: P[0].x, y: H }); break; } const s = Math.sign(P[1].x - P[0].x); for (let x = P[0].x, i = 0; (s > 0 ? x <= W : x >= 0) && i < 500; i++, x += s * w) if (x >= 0 && x <= W) L({ x, y: 0 }, { x, y: H }); break; }
+      case 'tcyc': { const w = Math.abs(P[1].x - P[0].x); if (w < 6) break; const x0 = Math.min(P[0].x, P[1].x); P[1].y = P[0].y; for (let i = Math.floor(-x0 / w) - 1, n = 0; x0 + i * w < W && n < 300; i++, n++) { const q = arco({ x: x0 + (i + .5) * w, y: P[0].y }, w / 2, w / 2, Math.PI, 2 * Math.PI, 24); if (o.fill) F(q, col, o.fa); poly(q); } break; }
+      case 'sine': { const w = P[1].x - P[0].x, my = (P[0].y + P[1].y) / 2, am = (P[0].y - P[1].y) / 2; if (Math.abs(w) < 3) break; const q = []; for (let x = 0; x <= W; x += Math.max(2, Math.min(6, Math.abs(w) / 12))) q.push({ x, y: my + am * Math.cos(Math.PI * (x - P[0].x) / w) }); poly(q); break; }
+      case 'plabel': { const s = o.size, b = { x: P[0].x + 12, y: P[0].y - s * 1.4 - 22 }; F([P[0], { x: b.x, y: P[0].y - 18 }, { x: b.x + 16, y: P[0].y - 18 }], col, 100); G.push({ k: 'b', ...b, lines: [fp(d.pts[0].p)], c: col, size: s, hit: true }); break; }
       case 'rect': { const [a, b] = P, x1 = o.extL ? 0 : Math.min(a.x, b.x), x2 = o.ext ? W : Math.max(a.x, b.x), q = [{ x: x1, y: a.y }, { x: x2, y: a.y }, { x: x2, y: b.y }, { x: x1, y: b.y }];
         if (o.fill) F(q, col, o.fa); q.forEach((p, i) => L(p, q[(i + 1) % 4])); note(x1 + 6, Math.min(a.y, b.y) + 18); break; }
       case 'ellipse': { const cx = (P[0].x + P[1].x) / 2, cy = (P[0].y + P[1].y) / 2, rx = Math.abs(P[1].x - P[0].x) / 2, ry = Math.abs(P[1].y - P[0].y) / 2, q = Array.from({ length: 60 }, (_, i) => ({ x: cx + rx * Math.cos(i * Math.PI / 30), y: cy + ry * Math.sin(i * Math.PI / 30) }));
@@ -6301,7 +6520,8 @@ const Draw = (() => {
     if (d.type === 'channel' || d.type === 'fibchan') { // el tercer punto se agarra desde el medio de la paralela
       const dx = P[1].x - P[0].x, off = dx ? P[2].y - (P[0].y + (P[1].y - P[0].y) * (P[2].x - P[0].x) / dx) : 0; all[2].x = (P[0].x + P[1].x) / 2; all[2].y = (P[0].y + P[1].y) / 2 + off;
     }
-    if (d.type === 'rect' || d.type === 'ellipse' || d.type === 'range') all.push({ x: P[0].x, y: P[1].y, set: (c) => { d.pts[0].t = c.t; d.pts[1].p = c.p; } }, { x: P[1].x, y: P[0].y, set: (c) => { d.pts[1].t = c.t; d.pts[0].p = c.p; } });
+    if (d.type === 'flat' || d.type === 'disj') all[2].x = P[1].x;
+    if (d.type === 'rect' || d.type === 'fibgbox' || d.type === 'ellipse' || d.type === 'range') all.push({ x: P[0].x, y: P[1].y, set: (c) => { d.pts[0].t = c.t; d.pts[1].p = c.p; } }, { x: P[1].x, y: P[0].y, set: (c) => { d.pts[1].t = c.t; d.pts[0].p = c.p; } });
     if (isPos(d)) {
       const s = d.type === 'long' ? 1 : -1, [E, T, X] = d.pts, over = (a, b) => (a - b) * s > 0 ? a : b, under = (a, b) => (a - b) * s < 0 ? a : b;
       return [{ ...P[0], set: (c) => { E.t = Math.min(c.t, T.t); E.p = under(over(c.p, X.p), T.p); } }, { x: P[0].x, y: P[1].y, set: (c) => { T.p = over(c.p, E.p); } }, { x: P[0].x, y: P[2].y, set: (c) => { X.p = under(c.p, E.p); } },
@@ -6345,7 +6565,7 @@ const Draw = (() => {
       if (!on || !P.length || d.type === 'ruler') continue;
       if (!locked(d)) for (const p of handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
       // dibujo seleccionado: precio de cada punto pegado al eje (como TradingView)
-      if (!['vline', 'ruler', 'brush', 'text', 'fibtime'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
+      if (d.pts.length < 4 && !['vline', 'ruler', 'brush', 'text', 'fibtime', 'regr', 'fibtx', 'fibwedge', 'cyc', 'tcyc', 'sine', 'plabel', 'gsq'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
         c.fillStyle = '#2962ff'; c.fillRect((W - tw) * hr, (p.y - 9) * vr, tw * hr, 18 * vr); T(txt, W - tw + 5, p.y, '#fff', 'left', 'middle'); });
     }
   }
@@ -6409,7 +6629,7 @@ const Draw = (() => {
     for (const d of order) {
       const { G, P } = geom(d, W, H);
       let best = null, bd = tol + (touch ? 10 : 4);
-      if (!['hline', 'vline', 'cross', 'text'].includes(d.type) && !locked(d)) handles(d, P).forEach((h, k) => { const q = Math.hypot(h.x - p.x, h.y - p.y); if (q < bd) { bd = q; best = k; } });
+      if (!['hline', 'vline', 'cross', 'text', 'plabel'].includes(d.type) && !locked(d)) handles(d, P).forEach((h, k) => { const q = Math.hypot(h.x - p.x, h.y - p.y); if (q < bd) { bd = q; best = k; } });
       if (best !== null) return { d, idx: best };
       for (const g of G) {
         if (g.k === 'l' && segDist(p, g.a, g.b) < tol) return { d, idx: -1 };
@@ -6441,6 +6661,7 @@ const Draw = (() => {
     }
     if (tool === 'cursor' && e.shiftKey && !e.touches) setTool('ruler');
     if (tool === 'ruler' && e.touches) { block(e); if (!cruz) cruz = { ...p }; drag = { cruz: true, at: p, de: { ...cruz } }; freeze(true); req(); return; }
+    if (tool === 'eraser') { block(e); const h = hitTest(p, !!e.touches); if (h && !locked(h.d)) { snap(); list = list.filter(x => x !== h.d); persist(); renderBar(); req(); } drag = { tap: true }; freeze(true); return; }
     if (tool === 'cursor') {
       const h = hitTest(p, !!e.touches);
       if (!h) { if (sel) { sel = null; req(); renderBar(); } return; }
@@ -6536,7 +6757,7 @@ const Draw = (() => {
     POS = ['pos', 'Posición de los textos', 'select', [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']]], SIZE = ['size', 'Tamaño del texto', 'num'];
   const POSN = [['Colores', [['up', 'Objetivo', 'color'], ['down', 'Stop', 'color'], ['fa', 'Opacidad del relleno', 'pct']]], ['Cálculo', [['acct', 'Tamaño de la cuenta', 'num'], ['risk', 'Riesgo por operación (%)', 'num'], ['stats', 'Mostrar los datos', 'bool'], SIZE]]];
   const FORM = {
-    trend: [['Línea', [...LINE, ...EXT, ['arrow', 'Flecha al final', 'bool'], ['info', 'Mostrar diferencia, velas y tiempo', 'bool']]], ['Texto', TXT]],
+    trend: [['Línea', [...LINE, ...EXT, ['arrow', 'Flecha al final', 'bool'], ['angle', 'Mostrar el ángulo', 'bool'], ['info', 'Mostrar diferencia, velas y tiempo', 'bool']]], ['Texto', TXT]],
     hline: [['Línea', [...LINE, ['ray', 'Sólo hacia la derecha', 'bool'], ['price', 'Mostrar el precio', 'bool']]], ['Texto', TXT]],
     vline: [['Línea', LINE], ['Texto', TXT]], cross: [['Línea', [...LINE, ['price', 'Mostrar el precio', 'bool']]]],
     channel: [['Canal', [...LINE, ['mid', 'Línea del medio', 'bool'], ...EXT, ...FILL]], ['Texto', TXT]], pitch: [['Tridente', [...LINE, ...FILL]]],
@@ -6548,6 +6769,12 @@ const Draw = (() => {
     rect: [['Rectángulo', [...LINE, ...FILL, ...EXTH]], ['Texto', TXT]], ellipse: [['Elipse', [...LINE, ...FILL]], ['Texto', TXT]], tri: [['Triángulo', [...LINE, ...FILL]]], brush: [['Trazo', LINE]],
     text: [['Texto', [...TXT, ['color', 'Color', 'color'], ['size', 'Tamaño', 'num'], ['bg', 'Fondo', 'bool'], ['bgc', 'Color del fondo', 'color']]]],
     long: POSN, short: POSN,
+    regr: [['Regresión', [...LINE, ['dev', 'Desvíos de las bandas', 'num'], ...EXT, ...FILL]]], flat: [['Canal', [...LINE, ...EXT, ...FILL]]], disj: [['Canal', [...LINE, ...EXT, ...FILL]]],
+    fibtx: [['Zonas', FL], ['Líneas', [...FC, ['tl', 'Mostrar la línea de tendencia', 'bool']]], ['Textos', [['vals', 'Mostrar números', 'select', [['v', 'Sí'], ['n', 'No']]], SIZE]]],
+    fibcirc: [['Niveles', FL], ['Líneas', [...FC, ['tl', 'Mostrar la línea de tendencia', 'bool']]], ['Textos', [VALS, SIZE]]], fibarc: [['Niveles', FL], ['Líneas', [...FC, ['full', 'Círculos completos', 'bool'], ['tl', 'Mostrar la línea de tendencia', 'bool']]], ['Textos', [VALS, SIZE]]],
+    fibwedge: [['Niveles', FL], ['Líneas', FC], ['Textos', [VALS, SIZE]]], fibpfan: [['Niveles', FL], ['Líneas', FC], ['Textos', [VALS, SIZE]]], fibgbox: [['Niveles', FL], ['Líneas', FC], ['Textos', [VALS, SIZE]]],
+    spiral: [['Espiral', [...LINE, ['rev', 'Girar al revés', 'bool']]]], gfan: [['Abanico', [['one', 'Usar un solo color', 'bool'], ...LINE, ...FILL]]], gsq: [['Cuadrado', [['w', 'Grosor', 'width'], ['style', 'Tipo de línea', 'style'], ['fans', 'Abanico', 'bool'], ['arcs', 'Arcos', 'bool'], ['color', 'Color del fondo', 'color'], ...FILL]]],
+    pat: [['Patrón', [...LINE, ['nums', 'Mostrar las proporciones', 'bool'], ...FILL]]], cyc: [['Líneas', LINE]], tcyc: [['Ciclos', [...LINE, ...FILL]]], sine: [['Línea', LINE]], plabel: [['Etiqueta', [['color', 'Color', 'color'], SIZE]]],
     range: [['Medición', [['dprice', 'Mostrar el cambio de precio', 'bool'], ['dtime', 'Mostrar velas y tiempo', 'bool'], ['auto', 'Color según suba o baje', 'bool'], ['color', 'Color fijo', 'color'], ...FILL]]],
   };
   const PNAMES = (d) => isPos(d) ? ['Entrada', 'Objetivo', 'Stop'] : d.pts.map((_, i) => d.pts.length > 1 ? 'Punto ' + (i + 1) : 'Punto');
@@ -6655,7 +6882,7 @@ const Draw = (() => {
   const opcion = (k) => ({ icon: TOOLS[k][1], label: TOOLS[k][0], on: tool === k, run: () => setTool(k), fav: favs.includes(k), marcar: () => marcar(k) });
   function menuFav(x, y) {
     Ctx.show(x, y, 'Tocá la estrella para sumar o quitar', [...(favs.length ? [{ icon: '', label: favOn ? 'Ocultar la barra flotante' : 'Mostrar la barra flotante', run: () => verFavs(!favOn) }] : []),
-      { head: 'Medir y escribir' }, ...['ruler', 'text'].map(opcion), ...GROUPS.flatMap(([, l, ks]) => [{ head: l }, ...ks.map(opcion)])]);
+      { head: 'Herramientas' }, ...['ruler', 'eraser'].map(opcion), ...GROUPS.flatMap(([, l, ks]) => [{ head: l }, ...ks.map(opcion)])]);
   }
   function renderFav() {
     favBar.hidden = !favOn || !favs.length; if (favBar.hidden) return;
@@ -6680,13 +6907,14 @@ const Draw = (() => {
   function showBar() { if (!barOpen) { barOpen = true; store.set('drawBar', true); renderBar(); } }
   function renderBar() {
     $('#hUndo').disabled = !undo.length; $('#hRedo').disabled = !redo.length;
+    document.dispatchEvent(new Event('dibujos'));
     renderFav();
     const bar = $('#drawBar'); bar.hidden = !barOpen; $('#toggleDraw').setAttribute('aria-pressed', barOpen);
     if (!barOpen) return;
     const one = (k) => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k || (k === 'ruler' && !!ruler)}">${TOOLS[k][1]}</button>`;
     const grp = ([g, l, ks]) => { const on = ks.includes(tool), k = on ? tool : ks.includes(last[g]) ? last[g] : ks[0]; return `<button class="grp" data-grp="${g}" title="${l}" aria-label="${l}" aria-haspopup="menu" aria-pressed="${on}">${TOOLS[k][1]}</button>`; };
     const tog = (k, on, l, ic, dis) => `<button data-dact="${k}" title="${l}" aria-label="${l}" ${on === null ? '' : `aria-pressed="${on}"`} ${dis ? 'disabled' : ''}>${I(ic)}</button>`;
-    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('text') + one('ruler')
+    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('ruler') + one('eraser')
       + `<button data-dact="favs" title="Herramientas favoritas" aria-label="Herramientas favoritas" aria-haspopup="menu">${STAR}</button>`
       + tog('magnet', magnet, 'Imán: pegar a máximos, mínimos, aperturas y cierres', '<path d="M5 3v7a5 5 0 0010 0V3h-3v7a2 2 0 01-4 0V3z"/><path d="M5 6h3M12 6h3"/>')
       + `<span class="dsep"></span>`
@@ -6701,7 +6929,9 @@ const Draw = (() => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tool) usar(b.dataset.tool);
     if (b.dataset.grp) { const [, l, ks] = GROUPS.find(g => g[0] === b.dataset.grp), r = b.getBoundingClientRect(); Ctx.show(r.right + 6, r.top, l, ks.map(opcion)); }
-    const a = b.dataset.dact;
+    accion(b.dataset.dact, b);
+  });
+  function accion(a, b) {
     if (a === 'favs') { const r = b.getBoundingClientRect(); menuFav(r.right + 6, r.top); }
     if (a === 'magnet') { magnet = !magnet; store.set('drawMagnet', magnet); renderBar(); }
     if (a === 'keep') { keep = !keep; store.set('drawKeep', keep); renderBar(); }
@@ -6710,6 +6940,11 @@ const Draw = (() => {
     if (a === 'undo') doUndo();
     if (a === 'redo') doRedo();
     if (a === 'clear' && list.length && confirm(`¿Borrar todos los dibujos de ${S.symbol}?`)) { snap(); list = []; sel = null; persist(); renderBar(); req(); }
+  }
+  // lo que muestra la hoja de dibujos del celular
+  const catalogo = () => ({
+    grupos: GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => [k, TOOLS[k][0], TOOLS[k][1]])]), sueltas: ['ruler', 'eraser'].map(k => [k, TOOLS[k][0], TOOLS[k][1]]),
+    favs, favOn, magnet, keep, lockAll, visible, undo: undo.length, redo: redo.length, hay: list.length,
   });
   $('#drawBar').addEventListener('mousedown', (e) => e.stopPropagation(), true);
   $('#drawBar').addEventListener('touchstart', (e) => e.stopPropagation(), { capture: true, passive: true });
@@ -6735,7 +6970,7 @@ const Draw = (() => {
     it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => act(id, 'rm') });
     return [nameOf(d) + (d.type === 'hline' ? ' ' + fp(d.pts[0].p) : ''), it];
   }
-  return { espejo, undo: () => doUndo(), redo: () => doRedo(), load, resetAll, hitAt, selectId, addH, cancel, toggleVisible, menu, setTool: (t) => { showBar(); setTool(t); }, tool: () => tool, visible: () => visible };
+  return { espejo, undo: () => doUndo(), redo: () => doRedo(), load, resetAll, hitAt, selectId, addH, cancel, toggleVisible, menu, setTool: (t) => { showBar(); setTool(t); }, tool: () => tool, visible: () => visible, catalogo, marcar, accion, verFavs };
 })();
 
 
@@ -7726,15 +7961,18 @@ const Cel = (() => {
   const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = {
     lista: I('<path d="M4 6h16M4 12h16M4 18h10"/>'), grafico: I('<path d="M7 4v3M7 15v4M17 3v4M17 14v5"/><rect x="4.500" y="7" width="5" height="8" rx="1"/><rect x="14.500" y="7" width="5" height="7" rx="1"/>'),
-    estrategia: I('<path d="M4 20V11M10 20V5M16 20v-7M21 20V8"/>'), operar: I('<path d="M7 20V5M3.500 8.500L7 5l3.500 3.500M17 4v15M13.500 15.500L17 19l3.500-3.500"/>'), menu: I('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    estrategia: I('<path d="M4 20V11M10 20V5M16 20v-7M21 20V8"/>'), operar: I('<path d="M7 20V5M3.500 8.500L7 5l3.500 3.500M17 4v15M13.500 15.500L17 19l3.500-3.500"/>'), menu: I('<circle cx="12" cy="8.500" r="4"/><path d="M4 20.500c.6-4 4-6 8-6s7.400 2 8 6"/>'),
     ind: I('<path d="M4 18c3-9 5-12 8-8s5 2 8-6"/>'), lapiz: I('<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/>'), alerta: I('<path d="M7 16v-5a5 5 0 0110 0v5l1.500 2h-13L7 16zM10.500 20.500a1.500 1.500 0 003 0"/>'),
     mas: I('<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/>'), plantilla: I('<rect x="4" y="4" width="6.500" height="6.500" rx="1"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1"/><path d="M16.800 13.500V20M13.500 16.800H20"/>'),
     regla: I('<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>'), ojo: I('<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.600"/>'),
     noojo: I('<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><path d="M4 20L20 4"/>'), borrar: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+    comparar: I('<circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/>'), diseno: I('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/>'), rueda: I('<path d="M8 4h8l4.500 8L16 20H8l-4.500-8z"/><circle cx="12" cy="12" r="2.800"/>'),
+    lupa: I('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'), estrella: I('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/>'), iman: I('<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4zM6 8h4M14 8h4"/>'),
+    candado: I('<rect x="5.500" y="11" width="13" height="9" rx="1.500"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/>'), repetir: I('<path d="M4 20l1-4L15 6l3 3L8 19l-4 1zM14 20h6"/>'), deshacer: I('<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 9h-2"/>'), rehacer: I('<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h2"/>'),
     zoom: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), codigo: I('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'), ajustes: I('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'),
     archivo: I('<path d="M12 4v10M8 10l4 4 4-4M4 17v3h16v-3"/>'), auto: I('<path d="M20 12a8 8 0 11-2.500-5.800M20 3v4h-4"/>'), datos: I('<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800V6M4.500 12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800"/>'),
   };
-  const TABS = [['lista', 'Lista'], ['grafico', 'Gráfico'], ['estrategia', 'Estrategia'], ['operar', 'Operar'], ['menu', 'Menú']];
+  const TABS = [['lista', 'Lista'], ['grafico', 'Gráfico'], ['estrategia', 'Estrategia'], ['operar', 'Operar'], ['menu', 'Perfil']];
   const tester = $('#tester'), menu = $('#celMenu'), hoja = $('#hoja'), fondo = $('#hojaFondo');
   const tab = () => $('.tab[aria-selected="true"]').dataset.tab;
   const grupo = () => ['manual', 'auto'].includes(tab()) ? 'operar' : 'estrategia';
@@ -7753,61 +7991,155 @@ const Cel = (() => {
 
   /* ---- lista de seguimiento ---- */
   const TONOS = ['#f7931a', '#627eea', '#089981', '#9c27b0', '#e91e63', '#00838f', '#5d6d7e', '#c62828', '#3949ab'];
+  function ava(s) {
+    const base = baseSym(s).replace(/(USDT|USDC|FDUSD)$/, '') || s, tono = TONOS[[...base].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % TONOS.length];
+    return `<i class="celava" style="background:${tono}" aria-hidden="true">${esc(base[0])}</i>`;
+  }
   function fila(s, q) {
-    const base = baseSym(s).replace(/(USDT|USDC|FDUSD)$/, '') || s, tono = TONOS[[...base].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % TONOS.length], up = q && q.chg >= 0;
+    const up = q && q.chg >= 0;
     const dec = q ? Math.max(2, (String(q.last).split('.')[1] || '').length) : 2, dif = q ? Math.abs(q.last - q.last / (1 + q.chg / 100)).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: dec }) : '';
-    return `<div class="wcel ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0"><i style="background:${tono}" aria-hidden="true">${esc(base[0])}</i><div><b>${esc(s)}</b><span>${esc(Picker.name(s) || srcName(s))}</span></div>
+    return `<div class="wcel ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0">${ava(s)}<div><b>${esc(s)}</b><span>${esc(Picker.name(s) || srcName(s))}</span></div>
       <div><b>${q ? Picker.fmtP(q.last) : '—'}</b><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? `${up ? '+' : '−'}${dif} (${up ? '+' : '−'}${Math.abs(q.chg).toFixed(2)}%)` : ''}</span></div><button data-wrm="${esc(s)}" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`;
   }
 
-  /* ---- menú ---- */
-  const FILAS = [['alertas', 'alerta', 'Alertas'], ['ind', 'ind', 'Indicadores'], ['tpl', 'plantilla', 'Plantillas de indicadores'], ['edit', 'codigo', 'Editor de indicadores y estrategias'], null,
-    ['ajustes', 'ajustes', 'Ajustes de la estrategia'], ['auto', 'auto', 'Operación automática'], null, ['csv', 'archivo', 'Importar velas (CSV)'], ['datos', 'datos', 'Ajustes, datos e instalación']];
+  /* ---- perfil: la cuenta arriba, después la lista y al final cerrar sesión ---- */
+  const quien = () => { const s = LabSync.status(); return s.on && s.dueno ? (s.dueno === 'admin' ? 'Administrador' : s.dueno) : ''; };
+  const NUBE = { ok: 'al día', sync: 'guardando…', wait: 'pendiente, se reintenta solo', stop: 'detenida' };
   function pintarMenu() {
-    const s = LabSync.status(), n = s.on && s.dueno ? (s.dueno === 'admin' ? 'Administrador' : s.dueno) : '';
-    const b = $('#alertBadge');
-    menu.innerHTML = `<div class="celcab"><b>Menú</b></div><div class="cuerpo"><button class="celusu" data-m="datos"><i>${esc((n || '?')[0].toUpperCase())}</i><div><b>${esc(n || (s.on ? 'Tu usuario' : 'Entrar con tu usuario'))}</b><span>${s.fuera ? 'Volvé a entrar para seguir guardando' : s.on ? (s.dueno === 'admin' ? 'Tu cuenta, invitaciones y copia en la nube' : 'Tu cuenta y copia en la nube') : 'Para ver lo mismo en la PC y el celular'}</span></div></button>`
-      + FILAS.map(f => f ? `<button class="celfila" data-m="${f[0]}">${IC[f[1]]}<span>${f[2]}</span>${f[0] === 'alertas' && !b.hidden ? `<span class="badge" style="flex:none">${b.textContent}</span>` : ''}</button>` : '<hr>').join('') + `<hr><p class="hint" style="padding:0 16px">Precios: ${esc($('#statusTxt').textContent)}</p></div>`;
+    const s = LabSync.status(), n = quien(), b = $('#alertBadge');
+    const f = (k, ic, l, extra = '') => `<button class="celfila" data-m="${k}">${IC[ic]}<span>${l}</span>${extra}</button>`;
+    menu.innerHTML = `<div class="celcab"><b>Perfil</b></div><div class="cuerpo"><button class="celusu" data-m="datos"><i>${esc((n || '?')[0].toUpperCase())}</i><div><b>${esc(n || (s.on ? 'Tu usuario' : 'Entrar con tu usuario'))}</b><span>${s.fuera ? 'Volvé a entrar para seguir guardando' : s.on ? 'Tu cuenta y contraseña' : 'Para ver lo mismo en la PC y el celular'}</span></div></button>`
+      + `<button class="celplan" data-m="datos">${IC.datos}<span>Copia en la nube</span><b>${s.fuera ? 'detenida' : s.on ? NUBE[s.state] || '' : 'sin activar'}</b></button>`
+      + f('alertas', 'alerta', 'Alertas', b.hidden ? '' : `<span class="badge" style="flex:none">${b.textContent}</span>`)
+      + (s.on && s.dueno === 'admin' ? f('personas', 'menu', 'Personas con acceso') : '') + f('datos', 'ajustes', 'Ajustes, datos e instalación')
+      + (s.on ? '<button class="celsalir" data-m="salir">Cerrar sesión</button>' : '') + `<p class="hint" style="padding:8px 16px 0">Precios: ${esc($('#statusTxt').textContent)}</p></div>`;
   }
   const HACER = {
     alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
     edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
-    dibujar: () => { if ($('#drawBar').hidden) $('#toggleDraw').click(); }, regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
+    dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
+    salir: () => { HACER.datos(); const b = $('#dataBody [data-cl="off"]'); if (b) b.click(); closeDrawers(); },   // pregunta antes, igual que desde Ajustes
+    personas: () => { HACER.datos(); setTimeout(() => $('#dataBody [data-cl="invitar"]')?.scrollIntoView({ block: 'center' }), 600); },   // la lista llega de la nube
     valores: () => setLegend(!S.legendShow), comparar: () => Compare.open(),
   };
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) HACER[b.dataset.m](); });
 
   /* ---- hojas ---- */
-  function abrirHoja(html) { hoja.innerHTML = html; hoja.hidden = fondo.hidden = false; hoja.scrollTop = 0; }
+  function abrirHoja(html) { hoja.innerHTML = html; hoja.classList.remove('alta'); hoja.hidden = fondo.hidden = false; hoja.scrollTop = 0; }
   function cerrarHoja() { hoja.hidden = fondo.hidden = true; }
   const sel = (id, k, ops) => `<div class="celgrilla">${ops.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${$(id).value === v}">${l}</button>`).join('')}</div>`;
+  const cab = (t, extra = '') => `<div class="cab"><h2>${t}</h2>${extra}</div>`;
+  const est = (k, v, on, l) => `<button class="est" data-${k}="${v}" aria-pressed="${on}" aria-label="${on ? 'Quitar' : 'Poner'} ${esc(l)} ${on ? 'de' : 'en'} favoritos">${IC.estrella}</button>`;
+  const tfFavs = () => { const v = store.get('tfFavs', ['15m', '1h', '4h', '1d']); return Array.isArray(v) ? v : []; };
   function hojaTf() {
-    const g = (t, re) => `<h3>${t}</h3><div class="celgrilla">${TFS.filter(x => re.test(x[0])).map(([v, l]) => `<button data-ht="${v}" aria-pressed="${v === S.tf}">${l}</button>`).join('')}</div>`;
-    abrirHoja(`<h2>Temporalidad</h2>${g('Minutos', /m$/)}${g('Horas', /h$/)}${g('Días y semanas', /[dw]$/)}`);
+    const F = tfFavs(), g = (t, L) => L.length ? `<h4>${t}</h4><div class="celtfs">${L.map(([v, l]) => `<div><button data-ht="${v}" aria-pressed="${v === S.tf}">${l}</button>${est('tfe', v, F.includes(v), l)}</div>`).join('')}</div>` : '', de = (re) => TFS.filter(x => re.test(x[0]));
+    abrirHoja(`${cab('Rango de fechas')}<div class="celfl">${$$('#ranges [data-rg]').map(b => `<button data-hr="${b.dataset.rg}" aria-label="${b.title}">${b.dataset.rg}</button>`).join('')}</div><hr><h2>Intervalo</h2>`
+      + g('Favoritos', TFS.filter(x => F.includes(x[0]))) + g('Minutos', de(/m$/)) + g('Horas', de(/h$/)) + g('Días y semanas', de(/[dw]$/)));
   }
+  const mos = (k, ic, l, c = '', extra = '') => `<div class="${c}"><button data-hm="${k}">${IC[ic]}${l}</button>${extra}</div>`;
   function hojaMas() {
-    const b = (k, ic, l) => `<button data-hm="${k}">${IC[ic]}${l}</button>`;
-    abrirHoja(`<h2>${esc(S.symbol)}</h2><div class="celgrilla gr">${b('ind', 'ind', 'Indicadores')}${b('comparar', 'grafico', 'Comparar')}${b('tpl', 'plantilla', 'Plantillas')}${b('alertas', 'alerta', 'Alertas')}${b('ajustes', 'ajustes', 'Estrategia')}${b('dibujar', 'lapiz', 'Dibujar')}${b('regla', 'regla', 'Medir')}${b('ojo', 'ojo', Draw.visible() ? 'Ocultar dib.' : 'Mostrar dib.')}${b('zoom', 'zoom', 'Ver todo')}</div>
-      <h3>Gráficos en pantalla</h3>${sel('#layout', 'hl', [['l1', '1'], ['l2v', '2']])}${Multi.varios() ? `<h3>Sincronizar los dos gráficos</h3><div class="celgrilla celsync">${Multi.SYNC.map(([k, l]) => `<button data-hs="${k}" aria-pressed="${!!Multi.sync()[k]}">${l}</button>`).join('')}</div>` : ''}<h3>Velas que se descargan</h3>${sel('#barsN', 'hv', [['1000', '1.000'], ['3000', '3.000'], ['5000', '5.000'], ['10000', '10.000']])}
-      <h3>Nombres y valores de indicadores</h3><div class="celgrilla"><button data-hm="valores" aria-pressed="${!!S.legendShow}">${S.legendShow ? 'Visibles' : 'Ocultos'}</button></div>`);
+    const punto = $('#alertBadge').hidden ? '' : '<span class="punto"></span>';
+    abrirHoja(`${cab('Centro de análisis')}<div class="celmos borde">${mos('diseno', 'diseno', 'Gráficos en pantalla')}${mos('config', 'rueda', 'Configuración del gráfico')}${mos('zoom', 'zoom', 'Ver todo')}</div><hr>
+      <div class="celmos">${mos('operar', 'operar', 'Operar en la cuenta simulada', 'g op')}</div>
+      <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}</div>
+      <h4>Más</h4><div class="celmos">${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>`);
+  }
+  function hojaDiseno() {
+    abrirHoja(`${cab('Gráficos en pantalla')}${sel('#layout', 'hl', [['l1', '1'], ['l2v', '2']])}${Multi.varios() ? `<h3>Sincronizar los dos gráficos</h3><div class="celgrilla celsync">${Multi.SYNC.map(([k, l]) => `<button data-hs="${k}" aria-pressed="${!!Multi.sync()[k]}">${l}</button>`).join('')}</div>` : ''}`);
+  }
+  function hojaConfig() {
+    abrirHoja(`${cab('Configuración del gráfico')}<h3>Escala del precio</h3><div class="celgrilla celsync">${Compare.MODES.map(([m, l]) => `<button data-smode="${m}" aria-pressed="${m === Compare.mode()}">${l}</button>`).join('')}</div>
+      <h3>Velas que se descargan</h3>${sel('#barsN', 'hv', [['1000', '1.000'], ['3000', '3.000'], ['5000', '5.000'], ['10000', '10.000']])}
+      <h3>Se ven en el gráfico</h3><div class="celgrilla celsync"><button data-hm="valores" aria-pressed="${!!S.legendShow}">Nombres y valores</button><button data-hm="ojo" aria-pressed="${Draw.visible()}">Dibujos</button></div>`);
+  }
+  /* ---- hoja de dibujos: buscador, categorías y la estrella que lleva la herramienta a la barra flotante ---- */
+  let cat = store.get('drawCat', 'lines');
+  const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function hojaDibujos() {
+    abrirHoja(cab('Dibujos', `<label class="celbus">${IC.lupa}<input id="celDibQ" placeholder="Buscar" autocomplete="off" spellcheck="false" aria-label="Buscar una herramienta"></label><div class="celfl celcats" id="celCats"></div>`) + '<div id="celDib"></div>');
+    hoja.classList.add('alta'); pintarDibujos(); $('#celDibQ').oninput = pintarDibujos; const b = $('#celCats [aria-pressed="true"]'); if (b) $('#celCats').scrollLeft = b.offsetLeft - 60;
+  }
+  function pintarDibujos() {
+    const c = Draw.catalogo(), q = sinTilde($('#celDibQ').value.trim()), t = ([k, l, ic]) => `<div><button data-hd="${k}">${ic}${esc(l)}</button>${est('hf', k, c.favs.includes(k), l)}</div>`;
+    const a = (k, ic, l, on, no) => `<div class="llave"><button data-ha="${k}" ${on === undefined ? '' : `aria-pressed="${on}"`} ${no ? 'disabled' : ''}>${IC[ic]}${l}</button></div>`;
+    const G = [['her', 'Herramientas', c.sueltas], ...c.grupos], mosaico = (L, mas = '') => `<div class="celmos">${L.map(t).join('')}${mas}</div>`;
+    const cats = [['fav', 'Favoritos'], ...G], hay = cats.some(g => g[0] === cat) ? cat : 'lines';
+    $('#celCats').innerHTML = cats.map(([k, l]) => `<button data-hc="${k}" aria-pressed="${!q && k === hay}">${l}</button>`).join('');
+    let h;
+    if (q) { const R = G.flatMap(g => g[2]).filter(x => sinTilde(x[1]).includes(q)); h = R.length ? mosaico(R) : '<p class="hint">No hay ninguna herramienta con ese nombre.</p>'; }
+    else if (hay === 'fav') h = (G.map(([, l, L]) => { const F = L.filter(x => c.favs.includes(x[0])); return F.length ? `<h4>${l}</h4>${mosaico(F)}` : ''; }).join('') || '<p class="hint">Todavía no hay favoritas. Tocá la estrella de una herramienta para tenerla acá y en la barra flotante del gráfico.</p>')
+      + `<button class="celint" data-ha="barra" role="switch" aria-checked="${c.favOn}">${IC.lapiz}<span>Mostrar favoritos en el gráfico</span><i></i></button>`;
+    else h = mosaico(G.find(g => g[0] === hay)[2], hay !== 'her' ? '' : a('keep', 'repetir', 'Seguir dibujando', c.keep) + a('eye', c.visible ? 'ojo' : 'noojo', 'Ocultar dibujos', !c.visible) + a('lockall', 'candado', 'Bloquear todos los dibujos', c.lockAll)
+      + a('magnet', 'iman', 'Imán', c.magnet) + a('undo', 'deshacer', 'Deshacer', undefined, !c.undo) + a('redo', 'rehacer', 'Rehacer', undefined, !c.redo) + a('clear', 'borrar', 'Eliminar todos los dibujos', undefined, !c.hay));
+    $('#celDib').innerHTML = h;
   }
   const cambiar = (id, v) => { const x = $(id); if (x.value === v) return; x.value = v; x.dispatchEvent(new Event('change', { bubbles: true })); };
   hoja.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.hs) { Multi.sincronizar(d.hs); b.setAttribute('aria-pressed', !!Multi.sync()[d.hs]); return; } cerrarHoja();
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.hs) { Multi.sincronizar(d.hs); b.setAttribute('aria-pressed', !!Multi.sync()[d.hs]); return; }
+    if (d.hc) { cat = d.hc; store.set('drawCat', cat); $('#celDibQ').value = ''; pintarDibujos(); return; }
+    if (d.hf) { Draw.marcar(d.hf); pintarDibujos(); return; }
+    if (d.ha) { if (d.ha === 'barra') Draw.verFavs(!Draw.catalogo().favOn); else Draw.accion(d.ha); pintarDibujos(); return; }
+    if (d.tfe) { const F = tfFavs(), y = hoja.scrollTop; store.set('tfFavs', F.includes(d.tfe) ? F.filter(x => x !== d.tfe) : [...F, d.tfe]); hojaTf(); hoja.scrollTop = y; return; }
+    if (d.smode) return;   // lo cambia Comparar, que también marca el botón
+    cerrarHoja();
+    if (d.hd) Draw.setTool(d.hd);
+    if (d.hr) $(`#ranges [data-rg="${d.hr}"]`).click();
     if (d.ht) $(`#tfs [data-tf="${d.ht}"]`).click();
     if (d.hl) cambiar('#layout', d.hl);
     if (d.hv) cambiar('#barsN', d.hv);
     if (d.hm) HACER[d.hm]();
   });
   fondo.onclick = cerrarHoja;
+  // la hoja se cierra deslizándola hacia abajo
+  let y0 = null;
+  hoja.addEventListener('touchstart', (e) => { y0 = hoja.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest('.celfl') ? e.touches[0].clientY : null; }, { passive: true });
+  hoja.addEventListener('touchmove', (e) => { if (y0 === null) return; const d = e.touches[0].clientY - y0; if (d <= 0) { y0 = null; hoja.style.transform = ''; return; } if (e.cancelable) e.preventDefault(); hoja.style.transform = `translateY(${d}px)`; }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(ev => hoja.addEventListener(ev, (e) => { const d = y0 === null ? 0 : e.changedTouches[0].clientY - y0; y0 = null; hoja.style.transform = ''; if (ev === 'touchend' && d > 80) cerrarHoja(); }));
 
   /* ---- barras ---- */
-  $('#celTabs').innerHTML = TABS.map(([k, l]) => `<button data-ct="${k}">${IC[k]}${l}</button>`).join('');
+  $('#celTabs').innerHTML = TABS.map(([k, l]) => `<button data-ct="${k}">${k === 'menu' ? '<span id="celYo"></span>' : IC[k]}${l}</button>`).join('');
   $('#celTabs').onclick = (e) => { const b = e.target.closest('[data-ct]'); if (b) ir(b.dataset.ct); };
-  $('#celBar').innerHTML = `<button class="celsim" data-cb="sim" aria-label="Cambiar de símbolo"><span></span><i></i></button><button data-cb="tf" aria-label="Temporalidad"></button><button data-cb="ind" aria-label="Indicadores">${IC.ind}</button><button data-cb="draw" aria-label="Herramientas de dibujo">${IC.lapiz}</button><button data-cb="alertas" aria-label="Alertas">${IC.alerta}<span class="badge" hidden></span></button><button data-cb="mas" aria-label="Más herramientas">${IC.mas}</button>`;
+  $('#celBar').innerHTML = `<div class="celcap"><button class="celsim" data-cb="sim" aria-label="Cambiar de símbolo"></button><button data-cb="tf" aria-label="Temporalidad"></button></div><div class="celcap"><button data-cb="draw" aria-label="Dibujos">${IC.lapiz}</button><button data-cb="operar" aria-label="Operar">${IC.operar}</button><button data-cb="mas" aria-label="Centro de análisis">${IC.mas}<span class="punto" hidden></span></button></div><div class="celrueda" id="celRueda" aria-hidden="true" hidden><div></div></div>`;
   $$('#celBar svg').forEach(x => { x.setAttribute('width', 24); x.setAttribute('height', 24); });
   const cb = (k) => $(`#celBar [data-cb="${k}"]`);
-  cb('sim').onclick = () => $('#symbol').click(); cb('tf').onclick = hojaTf; cb('ind').onclick = HACER.ind; cb('draw').onclick = () => $('#toggleDraw').click(); cb('alertas').onclick = HACER.alertas; cb('mas').onclick = hojaMas;
+  
+  /* Mantener apretado el símbolo o la temporalidad muestra una tira con los vecinos; el símbolo usa la lista de seguimiento.
+     Sin soltar, se desliza y queda el del medio. Si se suelta sin deslizar, la tira queda abierta para tocar uno. Un toque corto abre la lista completa. */
+  const caja = $('#celRueda'), tira = caja.firstChild; let G = null, cerrarTira = null;
+  const soltarTira = () => { clearTimeout(cerrarTira); G = null; caja.hidden = true; };
+  function pintarTira(x) {
+    const q = Math.max(0, Math.min(G.L.length - 1, G.i0 - x / G.avance)), i = Math.round(q);
+    tira.style.transform = `translateX(${-(q + .5) * G.paso}px)`;
+    if (i !== G.i) { if (G.i !== undefined) navigator.vibrate?.(5); G.i = i; [...tira.children].forEach((c, k) => c.classList.toggle('on', k === i)); }
+  }
+  function abrirTira(c) {
+    clearTimeout(cerrarTira); const L = c.ops(), a = c.actual(); G = { ...c, L, i0: Math.max(0, L.findIndex(o => o[0] === a)), a };
+    caja.style.setProperty('--paso', G.paso + 'px'); tira.innerHTML = L.map(o => `<span>${c.dibujo ? c.dibujo(o[0]) : ''}<b>${esc(o[1])}</b></span>`).join(''); caja.hidden = false; pintarTira(0);
+  }
+  function elegirTira(i) { const c = G, v = c.L[i][0]; soltarTira(); if (v !== c.a) c.elegir(v); }
+  const esperar = () => { clearTimeout(cerrarTira); cerrarTira = setTimeout(soltarTira, 5000); };
+  // el mismo gesto sirve en la cápsula y en la tira ya abierta
+  function gesto(el, abrir, tocar) {
+    let g = null, comio = false;
+    const abre = () => { if (!g || g.on) return; g.on = comio = true; navigator.vibrate?.(10); abrir(); g.x = g.ux; try { el.setPointerCapture(g.id); } catch {} };
+    el.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; comio = false; clearTimeout(cerrarTira); g = { x: e.clientX, ux: e.clientX, id: e.pointerId, on: !abrir }; if (abrir) g.t = setTimeout(abre, 300); else try { el.setPointerCapture(e.pointerId); } catch {} });
+    el.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return; g.ux = e.clientX;
+      if (!g.on) { if (Math.abs(g.ux - g.x) > 10) { clearTimeout(g.t); abre(); } return; }
+      if (G && (g.movio || Math.abs(g.ux - g.x) > 6)) { g.movio = true; pintarTira(g.ux - g.x); }
+    });
+    el.addEventListener('pointerup', (e) => { const h = g; g = null; if (!h) return; clearTimeout(h.t); if (!h.on || !G) return; if (h.movio) elegirTira(G.i); else if (abrir) esperar(); else tocar(e); });
+    el.addEventListener('pointercancel', () => { if (g) clearTimeout(g.t); g = null; soltarTira(); });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (abrir) el.onclick = () => { if (comio) { comio = false; return; } soltarTira(); tocar(); };
+  }
+  gesto(cb('sim'), () => abrirTira({ paso: 144, avance: 72, actual: () => S.symbol, dibujo: ava, elegir: (v) => { S.symbol = v; save(); load(); sync(); },
+    ops: () => [...new Set([...(Picker.favs().includes(S.symbol) ? [] : [S.symbol]), ...Picker.favs()])].map(v => [v, v]) }), () => $('#symbol').click());
+  gesto(cb('tf'), () => abrirTira({ paso: 64, avance: 40, actual: () => S.tf, elegir: (v) => $(`#tfs [data-tf="${v}"]`).click(), ops: () => TFS }), hojaTf);
+  gesto(caja, null, (e) => { const i = [...tira.children].findIndex(c => { const q = c.getBoundingClientRect(); return e.clientX >= q.left && e.clientX < q.right; }); if (i < 0) soltarTira(); else elegirTira(i); });
+  document.addEventListener('pointerdown', (e) => { if (!caja.hidden && !e.target.closest('#celRueda, .celcap')) soltarTira(); }, true);
+  cb('draw').onclick = () => { if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); else hojaDibujos(); };   // con una herramienta puesta, la suelta
+  cb('operar').onclick = HACER.operar; cb('mas').onclick = hojaMas; $('#celX').onclick = () => ir('lista'); $('#celUndo').onclick = () => Draw.undo();
   $('#celAjustes').onclick = HACER.ajustes; $('#wEdit').onclick = () => editar(!$('#watch').classList.contains('editar'));
   $('#edText').addEventListener('focus', () => document.body.classList.toggle('escribe', esCel()));
   $('#edText').addEventListener('blur', () => setTimeout(() => document.body.classList.remove('escribe'), 150));   // deja llegar el toque en Guardar antes de mover todo
@@ -7836,16 +8168,19 @@ const Cel = (() => {
     const d = donde(); $$('#celTabs button').forEach(b => { if (b.dataset.ct === d) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (!tester.classList.contains('collapsed')) ult[grupo()] = tab();
     tester.dataset.grupo = grupo();
-    cb('sim').firstChild.textContent = S.symbol; cb('sim').lastChild.className = $('#status').className.replace('status', '').trim();
+    document.body.classList.toggle('solo', d === 'grafico');
+    const cs = cb('sim'); if (cs.dataset.de !== S.symbol) { cs.dataset.de = S.symbol; cs.innerHTML = `${ava(S.symbol)}<span>${esc(S.symbol)}</span>`; }
+    cs.classList.remove('live', 'err'); const est = $('#status').className.replace('status', '').trim(); if (est) cs.classList.add(est);
     cb('tf').textContent = TFS.find(x => x[0] === S.tf)?.[1] || S.tf;
-    cb('draw').setAttribute('aria-pressed', !$('#drawBar').hidden);
-    const b = $('.badge', cb('alertas')), o = $('#alertBadge'); b.hidden = o.hidden; b.textContent = o.textContent;
+    cb('draw').setAttribute('aria-pressed', Draw.tool() !== 'cursor'); $('#celUndo').hidden = $('#hUndo').disabled;
+    const yo = quien(), av = yo ? `<i>${esc(yo[0].toUpperCase())}</i>` : IC.menu; if ($('#celYo').dataset.de !== yo) { $('#celYo').dataset.de = yo; $('#celYo').innerHTML = av; }
+    $('.punto', cb('mas')).hidden = $('#alertBadge').hidden;
     atras();
   }
 
   /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
   const CAPAS = [['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
-    ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja], ['#multiTabs', () => donde() === 'grafico' ? Multi.max(false) : ir('grafico')]];
+    ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja], ['#celRueda', () => soltarTira()], ['#multiTabs', () => donde() === 'grafico' ? Multi.max(false) : ir('grafico')]];
   const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
   const algo = () => !!abierta() || donde() !== 'grafico';
   let marca = false, propio = false;
@@ -7863,20 +8198,21 @@ const Cel = (() => {
 
   function iniciar() {
     const o = new MutationObserver(sync), at = (el, ...f) => o.observe(el, { attributes: true, attributeFilter: f });
-    at(tester, 'class'); $$('.tab').forEach(t => at(t, 'aria-selected')); at($('#drawBar'), 'hidden'); at($('#watch'), 'hidden'); at(menu, 'hidden');
+    at(tester, 'class'); $$('.tab').forEach(t => at(t, 'aria-selected')); document.addEventListener('dibujos', sync); at($('#watch'), 'hidden'); at(menu, 'hidden');
     o.observe($('#status'), { attributes: true, childList: true, subtree: true }); o.observe($('#tfs'), { attributes: true, subtree: true }); o.observe($('#alertBadge'), { attributes: true, childList: true });
     new MutationObserver(dedos).observe(lista, { childList: true });
+    LabSync.on(() => { sync(); if (!menu.hidden) pintarMenu(); });
     CAPAS.forEach(([s]) => { const x = $(s); if (x) at(x, 'hidden'); }); $$('.drawer').forEach(x => at(x, 'class'));
     main.subscribeCrosshairMove(p => document.body.classList.toggle('cruz', p.time !== undefined));
     const color = () => $('meta[name=theme-color]').setAttribute('content', esCel() ? '#0f0f0f' : '#131722'); color();
     mqCel.addEventListener('change', () => {
-      const c = esCel(); document.body.classList.toggle('cel', c); color(); cerrarHoja(); menu.hidden = true;
+      const c = esCel(); document.body.classList.toggle('cel', c); if (!c) document.body.classList.remove('solo'); color(); cerrarHoja(); menu.hidden = true;
       [main, ...panes.map(p => p.chart)].forEach(x => x.applyOptions({ layout: { background: chartOpts(true).layout.background } }));
       Watch.toggle(!c && store.get('watchOpen', innerWidth >= 1100)); sync();
     });
     sync();
   }
-  return { fila, ir, iniciar, IC };
+  return { fila, ava, ir, iniciar, IC };
 })();
 
 /* ---------- Lista de seguimiento, a la derecha del gráfico ---------- */
