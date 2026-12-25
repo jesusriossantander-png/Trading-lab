@@ -3424,6 +3424,8 @@ function finishUser() {
 /* sincronización de zoom y cruz entre paneles */
 let syncing = false;
 const allCharts = () => [main, ...panes.map(p => p.chart)];
+// altura de la línea horizontal de la cruz en cada gráfico principal, o null si no está a la vista
+const cruzY = new WeakMap();
 function hookSync(ch) {
   ch.timeScale().subscribeVisibleLogicalRangeChange(r => {
     if (syncing || !r) return; syncing = true;
@@ -3433,6 +3435,7 @@ function hookSync(ch) {
   ch.subscribeCrosshairMove(param => {
     if (syncing) return; syncing = true;
     const t = param.time, idx = t !== undefined ? idxByTime.get(t) : undefined;
+    cruzY.set(main, ch !== main ? (t === undefined ? null : candle.priceToCoordinate(D.c[idx] ?? 0)) : param.point ? param.point.y : null);
     if (ch !== main) { if (t === undefined) main.clearCrosshairPosition(); else main.setCrosshairPosition(D.c[idx] ?? 0, t, candle); }
     panes.forEach(p => {
       if (p.chart === ch) return;
@@ -6822,7 +6825,9 @@ const Ctx = (() => {
 
   const n = (v) => fp(v);
   function chartMenu(px, py, x, y) {
-    const price = candle.coordinateToPrice(py); if (price === null) return;
+    // en el celular la cruz queda donde se la dejó aunque se apoye el dedo en otro lado: el precio es el que marca la cruz
+    const cy = cruzY.get(main) ?? py, lejos = Math.abs(cy - py) > 16;
+    const price = candle.coordinateToPrice(cy); if (price === null) return;
     // 1) un dibujo debajo del dedo
     const did = Draw.visible() ? Draw.hitAt({ x: px, y: py }, coarse()) : null;
     if (did) {
@@ -6842,7 +6847,7 @@ const Ctx = (() => {
     }
     // 3) la línea de un indicador sobre el precio
     const li = Math.round(main.timeScale().coordinateToLogical(px) ?? -1);
-    if (li >= 0) for (const o of overlaySeries) {
+    if (li >= 0 && !lejos) for (const o of overlaySeries) {
       if (o.out.noLegend) continue; const v = o.out.data[li]; if (!TA.isNum(v)) continue;
       const yy = candle.priceToCoordinate(v); if (yy !== null && Math.abs(yy - py) < (coarse() ? 16 : 8)) return indMenu(o.inst, x, y);
     }
@@ -6906,7 +6911,8 @@ const Ctx = (() => {
   }, { capture: true, passive: true });
   // en window: los arrastres de líneas cortan el evento antes de que llegue al gráfico
   window.addEventListener('touchmove', (e) => { if (!start) return; const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) clearTimeout(timer); }, { capture: true, passive: true });
-  charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } start = null; }, { capture: true });
+  // no se corta: si al gráfico no le llega el final del toque, después hacen falta dos para sacar la cruz
+  charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
   return { indMenu, hide, show };
 })();
