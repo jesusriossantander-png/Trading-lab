@@ -27,6 +27,11 @@ Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, 
 
 En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del bloque `Cel` de `index.html`.
 
+## Medir y herramientas favoritas
+
+- **Medir:** tocá la regla en la barra de dibujo. En la PC, hacé clic en el inicio y en el final, o mantené Shift y hacé clic para empezar sin elegirla. En el celular aparece una cruz: deslizá el dedo para moverla y tocá para marcar cada punto. El cartel muestra la diferencia de precio, el porcentaje, los ticks, las velas, el tiempo y el volumen. Otro toque la quita.
+- **Favoritas:** en la barra de dibujo, la estrella abre la lista de herramientas. Las que marques quedan en una barra flotante, que se mueve desde los puntitos. Tocá los puntitos para ocultarla. Las favoritas se copian con tu usuario; el lugar de la barra es de cada dispositivo.
+
 ## Comparar activos
 
 El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.
