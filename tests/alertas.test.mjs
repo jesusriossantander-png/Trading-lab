@@ -88,3 +88,7 @@ test('el cifrado push se puede leer del otro lado (RFC 8291)', async () => {
   assert.equal(pl.at(-1), 2); assert.equal(new TextDecoder().decode(pl.slice(0, -1)), 'hola ñ 🔔'); assert.equal(deB64u(b64u(salt)).length, 16);
 });
 test('motor.js coincide con index.html', () => { execFileSync('node', [new URL('../scripts/motor.mjs', import.meta.url).pathname, '--check']); });
+test('el servidor sólo revisa pares de Binance al contado', () => {
+  const g = grupos(['BTCUSDT', 'TSLAUSDT.P', 'HL:SP500', 'KR:EURUSD', 'TD:AAPL'].map((sym, i) => ({ ...base, id: 'x' + i, sym })), now);
+  assert.deepEqual(g, ['BTCUSDT|1h']);
+});
