@@ -34,7 +34,7 @@ La ✕ de arriba lleva a la lista, donde están las pestañas: Lista, Gráfico, 
 
 En la PC, el botón con forma de grilla al lado de las temporalidades ofrece 12 disposiciones, de 1 a 8 gráficos. En el celular, ••• → Gráficos en pantalla pone dos, uno arriba del otro, o lado a lado con el teléfono acostado.
 
-- **Tocar un gráfico** lo activa sin moverlo de lugar: los dibujos, las alertas, la estrategia y operar trabajan sobre el que tiene el borde azul. Todos muestran los mismos indicadores, y cada uno los dibujos de su símbolo.
+- **Tocar un gráfico** lo activa sin moverlo de lugar: los dibujos, las alertas, la estrategia y operar trabajan sobre el que tiene el borde azul. Cada gráfico tiene sus propios indicadores, muestra u oculta la estrategia por su cuenta y muestra los dibujos de su símbolo. Un gráfico nuevo empieza con una copia de los indicadores del activo.
 - **El botón de agrandar**, arriba a la derecha de cada gráfico, lo deja solo; arriba quedan los demás para cambiar rápido. En la PC también sirven Alt+Enter y Alt+clic, y Tab pasa al siguiente con el puntero sobre los gráficos.
 - **Sincronizar** símbolo, temporalidad, cruz o desplazamiento es opcional, cada uno por separado, y se guarda en cada pantalla.
 
