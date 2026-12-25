@@ -260,6 +260,12 @@ body.cel .srow{min-height:50px;font-size:15px} body.cel .ssw{width:44px;height:4
 @media (max-width:700px){#drawDlg{padding:0;align-items:flex-end}#drawDlg .tvbox{width:100%;height:56vh;height:56dvh;border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}#drawDlg input:not([type=checkbox]):not([type=color]),#drawDlg select,#drawDlg textarea{font-size:16px}#drawDlg .dpt label{flex:1 0 100%}#drawDlg .dpt input[type=number]{flex:1}#drawDlg .tvfoot2{gap:6px;padding:8px 10px}}
 .drawsel .opt{gap:5px;padding:0 8px 0 4px;flex:none;white-space:nowrap}
 .drawbar .grp{position:relative}
+.favbar{position:absolute;z-index:5;display:flex;align-items:center;max-width:calc(100% - 8px);background:rgba(30,34,45,.97);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.4)} .favbar[hidden]{display:none}
+.favbar>div{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.favbar button{flex:none;padding:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:6px;color:var(--text)} .favbar button:hover{background:var(--panel2)} .favbar button[aria-pressed="true"]{background:var(--text);color:#131722}
+.favbar .fgrip{width:22px;color:var(--muted);cursor:grab;touch-action:none} .favbar .fgrip:active{cursor:grabbing}
+body.cel .favbar button{width:42px;height:40px} body.cel .favbar .fgrip{width:32px}
+.ctx-f{display:flex} .ctx-f .ctx-i{flex:1;min-width:0} .ctx-st{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--muted)} .ctx-st path{fill:none;stroke:currentColor;stroke-width:1.500;stroke-linejoin:round} .ctx-st:hover{background:var(--panel2)} .ctx-st[aria-pressed="true"]{color:var(--amber)} .ctx-st[aria-pressed="true"] path{fill:currentColor}
 .drawbar .grp::after{content:"";position:absolute;right:3px;bottom:3px;border:3px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;opacity:.6}
 .drawsel .sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
 .drawsel .sw[aria-pressed="true"]{border-color:#fff}
@@ -824,6 +830,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <div id="mid">
 <div id="grid" class="grid l1">
 <div id="charts">
+  <div class="favbar" id="favBar" hidden role="toolbar" aria-label="Herramientas favoritas"></div>
   <div id="mainPane">
     <div class="chartbox" id="mainChart"></div>
     <div class="legend" id="mainLegend"></div>
@@ -1851,7 +1858,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -5870,13 +5877,13 @@ const Draw = (() => {
     long: ['Posición larga', I('<rect x="3" y="3" width="14" height="8"/><path d="M3 11v5h14v-5M10 9V5M8 7l2-2 2 2"/>'), 'long', 1],
     short: ['Posición corta', I('<rect x="3" y="9" width="14" height="8"/><path d="M3 9V4h14v5M10 11v4M8 13l2 2 2-2"/>'), 'short', 1],
     range: ['Rango de precio y fecha', I('<rect x="3" y="3" width="14" height="14" stroke-dasharray="2 2"/><path d="M10 14V6M8 8l2-2 2 2M6 11h8"/>'), 'range', 2],
-    ruler: ['Regla (se borra al tocar)', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>'), 'ruler', 2],
+    ruler: ['Medir', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>'), 'ruler', 2],
   };
   const GROUPS = [
     ['lines', 'Líneas y canales', ['trend', 'ray', 'extended', 'info', 'arrow', 'hline', 'hray', 'vline', 'cross', 'channel', 'pitch']],
     ['fibs', 'Fibonacci', ['fib', 'fibext', 'fibchan', 'fibtime', 'fibfan']],
     ['shapes', 'Formas', ['rect', 'ellipse', 'tri', 'brush']],
-    ['pos', 'Posiciones y medición', ['long', 'short', 'range', 'ruler']],
+    ['pos', 'Posiciones y rangos', ['long', 'short', 'range']],
   ];
   const lvs = (a) => a.map(([v, c, off]) => ({ v, c, on: !off }));
   const FIB = lvs([[0, '#787b86'], [0.236, '#f23645'], [0.382, '#ff9800'], [0.5, '#4caf50'], [0.618, '#089981'], [0.786, '#00bcd4'], [1, '#787b86'], [1.272, '#ff9800', 1], [1.414, '#f23645', 1], [1.618, '#2962ff'], [2, '#089981', 1], [2.272, '#ff9800', 1], [2.414, '#4caf50', 1], [2.618, '#9c27b0'], [3.618, '#9c27b0', 1], [4.236, '#e91e63', 1], [4.618, '#e91e63', 1]]);
@@ -5891,7 +5898,7 @@ const Draw = (() => {
     trend: line, hline: { ...thin, price: true }, vline: thin, cross: { ...thin, price: true }, channel: { ...area, fa: 12, mid: true }, pitch: { ...area, fa: 8 },
     rect: area, ellipse: area, tri: area, brush: line, text: { color: '#ffffff', size: 14, bg: false, bgc: '#2962ff' },
     fib: { ...fibo, lv: FIB }, fibext: { ...fibo, lv: FIBX }, fibchan: { ...fibo, prices: false, tl: false, lv: FIBC }, fibtime: { ...fibo, fill: false, tl: true, lv: FIBT }, fibfan: { ...fibo, prices: false, tl: false, lv: FIBF },
-    long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true },
+    long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: {},
   };
   const opt = (d) => ({ ...BASE[d.type], ...d });
   const kOf = (d) => d.k && TOOLS[d.k] && TOOLS[d.k][2] === d.type ? d.k : d.type;
@@ -5899,7 +5906,7 @@ const Draw = (() => {
   const isFib = (d) => d.type.startsWith('fib'), isPos = (d) => d.type === 'long' || d.type === 'short';
   const KEEP_KEYS = ['id', 'type', 'k', 'pts', 'text', 'lock', 'tfs'];
   const clone = (x) => JSON.parse(JSON.stringify(x));
-  let list = [], tool = 'cursor', sel = null, ruler = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
+  let list = [], tool = 'cursor', sel = null, ruler = null, cruz = null, toque = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
   let magnet = store.get('drawMagnet', true), keep = store.get('drawKeep', false), lockAll = store.get('drawLock', false);
   const last = { lines: 'trend', fibs: 'fib', shapes: 'rect', pos: 'long', ...store.get('drawLast', {}) };
   let undo = [], redo = [];
@@ -5929,8 +5936,8 @@ const Draw = (() => {
   }
   const ts = () => main.timeScale(), yOf = (p) => candle.priceToCoordinate(p);
   function xy(pt) { const l = tToL(pt.t); const x = l === null ? null : ts().logicalToCoordinate(l); const y = yOf(pt.p); return x === null || y === null ? null : { x, y }; }
-  function pt(x, y, snap) {
-    const l = ts().coordinateToLogical(x), p = candle.coordinateToPrice(y); if (l === null || p === null) return null;
+  function pt(x, y, snap, entera) {   // entera: siempre sobre una vela, nunca entre dos
+    let l = ts().coordinateToLogical(x); const p = candle.coordinateToPrice(y); if (l === null || p === null) return null; if (entera) l = Math.round(l);
     if (snap && magnet && D) { // imán: pegar al máximo, mínimo, apertura o cierre más cercano
       const i = Math.round(l);
       if (i >= 0 && i < D.t.length) {
@@ -5945,15 +5952,17 @@ const Draw = (() => {
   const HINTS = { fib: ['Arrastrá desde el inicio hasta el final del movimiento', 'Tocá el final del movimiento'], fibext: ['Arrastrá el impulso: de A a B', 'Tocá el punto B', 'Tocá el punto C (el retroceso)'],
     channel: ['Arrastrá la primera línea del canal', 'Tocá el segundo punto', 'Tocá dónde va la línea paralela'], fibchan: ['Arrastrá la línea base del canal', 'Tocá el segundo punto', 'Tocá dónde va el nivel 1'],
     pitch: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'], tri: ['Arrastrá el primer lado', 'Tocá el segundo punto', 'Tocá el tercer punto'],
-    fibtime: ['Arrastrá para marcar la primera zona', 'Tocá el final de la primera zona'], ruler: ['Arrastrá para medir', 'Tocá el punto final'], range: ['Arrastrá para medir', 'Tocá el punto final'],
+    fibtime: ['Arrastrá para marcar la primera zona', 'Tocá el final de la primera zona'], range: ['Arrastrá para medir', 'Tocá el punto final'],
     hline: ['Tocá el precio de la línea'], vline: ['Tocá la vela de la línea'], cross: ['Tocá el punto donde se cruzan'], brush: ['Dibujá arrastrando'], text: ['Tocá dónde va el texto'],
     long: ['Tocá el precio de entrada'], short: ['Tocá el precio de entrada'] };
   function hint() {
     const el = $('#drawHint'), h = (t) => HINTS[t] || H2;
     let t = '';
-    if (creating) t = h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
+    if (cruz) t = creating ? 'Deslizá hasta el final y tocá para terminar' : 'Deslizá para mover la cruz y tocá para marcar el inicio';
+    else if (tool === 'ruler') t = creating ? 'Hacé clic en el final' : 'Hacé clic en el inicio';
+    else if (creating) t = h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
     else if (tool !== 'cursor') t = h(TOOLS[tool][2])[0];
-    else if (ruler) t = 'Tocá en cualquier lugar para quitar la regla';
+    else if (ruler) t = 'Tocá el gráfico para quitar la medición';
     el.textContent = t; el.hidden = !t;
     renderSel();
   }
@@ -5983,6 +5992,13 @@ const Draw = (() => {
   const nf = (v, d = 2) => isFinite(v) ? v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
   const sg = (v) => v >= 0 ? '+' : '−';
   const delta = (a, b) => { const dp = b.p - a.p, bars = Math.round(tToL(b.t) - tToL(a.t)); return [`${sg(dp)}${fp(Math.abs(dp))} (${sg(dp)}${nf(Math.abs(dp / a.p * 100))}%)`, `${bars} velas · ${fmtDur(Math.abs(bars) * step())}`]; };
+
+  function medida(a, b) {
+    const dp = b.p - a.p, m = dp < 0 ? '−' : '', i = Math.round(tToL(a.t)), j = Math.round(tToL(b.t)), n = j - i, s = n < 0 ? '−' : '';
+    let vol = 0; for (let k = Math.max(0, Math.min(i, j)); k <= Math.min(D.t.length - 1, Math.max(i, j)); k++) vol += D.v[k] || 0;
+    return [`${m}${fp(Math.abs(dp))} (${m}${nf(Math.abs(dp / a.p * 100))}%) ${m}${Math.round(Math.abs(dp) * 10 ** PDP).toLocaleString('es-AR')}`,
+      `${s}${Math.abs(n)} ${Math.abs(n) === 1 ? 'vela' : 'velas'}, ${s}${fmtDur(Math.abs(b.t - a.t))}`, ...(vol > 0 ? ['Vol ' + fvol(vol)] : [])];
+  }
 
   /* ---- geometría: cada dibujo se arma con piezas simples, que sirven para pintar y para saber qué se tocó ----
      l: línea · f: relleno · t: texto · b: cartel. "hit" en f y t indica que tocar adentro también selecciona. */
@@ -6083,7 +6099,16 @@ const Draw = (() => {
         }
         break;
       }
-      case 'range': case 'ruler': {
+      case 'ruler': { // como en TradingView: flechas hacia el final y un cartel con precio, porcentaje, ticks, velas, tiempo y volumen
+        const [a, b] = d.pts, c = b.p >= a.p ? '#2962ff' : '#f7525f', q = { c, w: 1, s: 'solid' }, mx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
+        F([P[0], { x: P[1].x, y: P[0].y }, P[1], { x: P[0].x, y: P[1].y }], c, 20);
+        const flecha = (de, en) => { const ux = Math.sign(en.x - de.x), uy = Math.sign(en.y - de.y); if (!ux && !uy) return; L(de, en, q); for (const k of [-5, 5]) L({ x: en.x - ux * 5 + (uy ? k : 0), y: en.y - uy * 5 + (ux ? k : 0) }, en, q); };
+        flecha({ x: mx, y: P[0].y }, { x: mx, y: P[1].y }); flecha({ x: P[0].x, y: my }, { x: P[1].x, y: my });
+        const ls = medida(a, b), top = Math.min(P[0].y, P[1].y), bot = Math.max(P[0].y, P[1].y), alto = ls.length * 18 + 12, abajo = b.p < a.p ? bot + 10 + alto <= H || top - 10 - alto < 0 : top - 10 - alto < 0 && bot + 10 + alto <= H;
+        G.push({ k: 'b', x: mx, y: abajo ? bot + 10 : top - 10 - alto, cx: true, lines: ls, c, size: 12, lh: 18, pad: 6, r: 4, clamp: Math.max(P[0].x, P[1].x) > 0 && Math.min(P[0].x, P[1].x) < W, top: bot > 0 && top < H });
+        break;
+      }
+      case 'range': {
         const a = d.pts[0], b = d.pts[1], up = b.p >= a.p, c = o.auto ? (up ? '#2962ff' : '#f23645') : o.color, q = { c, w: 1.5, s: 'solid' }, mx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
         if (o.fill) F([P[0], { x: P[1].x, y: P[0].y }, P[1], { x: P[0].x, y: P[1].y }], c, o.fa, true);
         if (o.dprice) L({ x: mx, y: P[0].y }, { x: mx, y: P[1].y }, q); if (o.dtime) L({ x: P[0].x, y: my }, { x: P[1].x, y: my }, q);
@@ -6113,17 +6138,20 @@ const Draw = (() => {
   const FF = getComputedStyle(document.body).fontFamily;
   const hex = (c) => /^#[0-9a-f]{6}$/i.test(c) ? c : '#2962ff', alpha = (c, a) => hex(c) + Math.round(Math.max(0, Math.min(1, a || 0)) * 255).toString(16).padStart(2, '0');
   let mctx = null;
-  const textW = (s, size) => { mctx = mctx || document.createElement('canvas').getContext('2d'); mctx.font = `${size}px ${FF}`; return mctx.measureText(s).width; };
+  // se mide con el lienzo del gráfico: ahí los números se dibujan todos del mismo ancho, y en uno suelto no
+  const textW = (s, size) => { const c = mctx || document.createElement('canvas').getContext('2d'); c.save(); c.font = `${size}px ${FF}`; const w = c.measureText(s).width; c.restore(); return w; };
   function bbox(g, W) { // cartel: posición y tamaño
-    const size = g.size || 11, w = Math.max(...g.lines.map(s => textW(s, size))) + 14, h = g.lines.length * size * 1.4 + 6;
+    const size = g.size || 11, w = Math.max(...g.lines.map(s => textW(s, size))) + 14, h = g.lines.length * (g.lh || size * 1.4) + 2 * (g.pad || 3);
     let x = g.cx ? g.x - w / 2 : g.x, y = g.y; if (g.clamp) x = Math.max(4, Math.min(x, W - w - 4)); if (g.top) y = Math.max(4, y); return { x, y, w, h, size };
   }
   function paint({ context: c, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
     if (!D || !D.t.length) return;
+    mctx = c;
     const W = bitmapSize.width / hr, H = bitmapSize.height / vr;
     const T = (s, x, y, col, align = 'left', base = 'bottom', size = 11) => { c.font = `${size * vr}px ${FF}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = base; c.fillText(s, x * hr, y * vr); };
     const path = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x * hr, p.y * vr) : c.moveTo(p.x * hr, p.y * vr)); };
     const big = matchMedia('(pointer: coarse)').matches;
+    if (cruz && creating) { const q = enCruz(); if (q) creating.pts[1] = q; }
     const items = [...(visible ? list.filter(shown) : []), ...(creating ? [creating] : []), ...(ruler ? [ruler] : [])];
     for (const d of items) {
       if (!BASE[d.type]) continue;
@@ -6132,14 +6160,43 @@ const Draw = (() => {
         if (g.k === 'f') { path(g.pts); c.closePath(); c.fillStyle = alpha(g.c, g.fa); c.fill(); }
         else if (g.k === 'l' || g.k === 'p') { path(g.k === 'l' ? [g.a, g.b] : g.pts); c.setLineDash((DASH[g.s] || []).map(v => v * hr * Math.max(1, g.w / 1.5))); c.strokeStyle = hex(g.c); c.lineWidth = g.w * hr; c.lineJoin = 'round'; c.stroke(); c.setLineDash([]); }
         else if (g.k === 't') T(g.s, g.x, g.y, hex(g.c), g.al, g.bl, g.size);
-        else { const b = bbox(g, W); c.fillStyle = hex(g.c); c.fillRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr); g.lines.forEach((s, i) => T(s, b.x + 7, b.y + 3 + (i + .5) * b.size * 1.4, g.tc || '#ffffff', 'left', 'middle', b.size)); }
+        else { const b = bbox(g, W); c.fillStyle = hex(g.c);
+          if (g.r) { c.beginPath(); c.roundRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr, g.r * hr); c.fill(); g.lines.forEach((s, i) => T(s, b.x + b.w / 2, b.y + g.pad + (i + .5) * g.lh, '#ffffff', 'center', 'middle', b.size)); continue; }
+          c.fillRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr); g.lines.forEach((s, i) => T(s, b.x + 7, b.y + 3 + (i + .5) * b.size * 1.4, g.tc || '#ffffff', 'left', 'middle', b.size)); }
       }
-      if (!on || !P.length) continue;
+      if (!on || !P.length || d.type === 'ruler') continue;
       if (!locked(d)) for (const p of handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
       // dibujo seleccionado: precio de cada punto pegado al eje (como TradingView)
       if (!['vline', 'ruler', 'brush', 'text', 'fibtime'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
         c.fillStyle = '#2962ff'; c.fillRect((W - tw) * hr, (p.y - 9) * vr, tw * hr, 18 * vr); T(txt, W - tw + 5, p.y, '#fff', 'left', 'middle'); });
     }
+  }
+  /* La regla marca sus dos puntos en los ejes, y en el celular se mide con una cruz que se mueve deslizando el dedo:
+     así el dedo no tapa el punto. Si el eje de tiempo está en otro panel, la fecha va al pie del gráfico. */
+  const enCruz = () => cruz && pt(Math.min(cruz.x, plotW() - 1), Math.min(cruz.y, box.getBoundingClientRect().height - 1), 14, true);
+  const marcas = () => { const d = ruler || (creating && creating.type === 'ruler' ? creating : null); if (d) return d.pts; const q = enCruz(); return q ? [q] : []; };
+  const separar = (a, b, min) => { const f = (min - Math.abs(a - b)) / 2, s = a <= b ? 1 : -1; return f > 0 ? [a - f * s, b + f * s] : [a, b]; };
+  const dia = (t) => { const x = new Date(t), f = (o) => x.toLocaleString('es-AR', o); return `${f({ weekday: 'short' })} ${f({ day: '2-digit' })} ${f({ month: 'short' })} '${f({ year: '2-digit' })}` + (step() < 864e5 ? ' ' + f({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : ''); };
+  function ejePrecio({ context: c, bitmapSize: { width: W, height: H }, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
+    const m = D && D.t.length ? marcas() : []; if (!m.length) return;
+    const y = m.map(q => yOf(q.p)); if (y.some(v => v === null)) return;
+    c.save(); if (m[1]) { c.fillStyle = alpha('#2962ff', .25); c.fillRect(0, Math.min(...y) * vr, W, Math.abs(y[0] - y[1]) * vr); }
+    c.font = `${12 * vr}px ${FF}`; c.textBaseline = 'middle'; c.textAlign = 'left';
+    (m[1] ? separar(...y, 20) : y).forEach((v, k) => { c.fillStyle = '#2962ff'; c.fillRect(0, (v - 10) * vr, W, 20 * vr); c.fillStyle = '#ffffff'; c.fillText(candle.priceFormatter().format(m[k].p), 8 * hr, v * vr); }); c.restore();
+  }
+  function ejeTiempo({ context: c, bitmapSize: { width, height }, horizontalPixelRatio: hr, verticalPixelRatio: vr }, pie) {
+    const m = D && D.t.length ? marcas() : []; if (!m.length) return;
+    const x = m.map(q => ts().logicalToCoordinate(Math.round(tToL(q.t)))); if (x.some(v => v === null)) return;
+    const h = pie ? 22 : height / vr, y0 = pie ? height / vr - h : 0, W = width / hr;
+    c.save(); if (m[1] && !pie) { c.fillStyle = alpha('#2962ff', .25); c.fillRect(Math.min(...x) * hr, 0, Math.abs(x[0] - x[1]) * hr, height); }
+    const tx = m.map(q => dia(q.t)), w = tx.map(s => textW(s, 12) + 14); let cx = m[1] ? separar(...x, (w[0] + w[1]) / 2 + 2) : x;
+    if (x.every(v => v >= 0 && v <= W)) { const a = Math.min(...cx.map((v, k) => v - w[k] / 2)), b = Math.max(...cx.map((v, k) => v + w[k] / 2)), d = a < 0 ? -a : b > W ? W - b : 0; cx = cx.map(v => v + d); }
+    c.font = `${12 * vr}px ${FF}`; c.textBaseline = 'middle'; c.textAlign = 'center';
+    cx.forEach((v, k) => { c.fillStyle = '#2962ff'; c.beginPath(); c.roundRect((v - w[k] / 2) * hr, y0 * vr, w[k] * hr, Math.min(h, 22) * vr, 3 * hr); c.fill(); c.fillStyle = '#ffffff'; c.fillText(tx[k], v * hr, (y0 + Math.min(h, 22) / 2) * vr); }); c.restore();
+  }
+  function pintarCruz({ context: c, bitmapSize: { width: W, height: H }, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
+    const q = enCruz(), P = q && xy(q); if (!P) return;
+    c.save(); c.setLineDash([4 * hr, 4 * hr]); c.strokeStyle = '#b2b5be'; c.lineWidth = hr; c.beginPath(); c.moveTo(0, P.y * vr); c.lineTo(W, P.y * vr); c.moveTo(P.x * hr, 0); c.lineTo(P.x * hr, H); c.stroke(); c.restore();
   }
   function paintTouch(sc) {
     if (!touchNow) return; const P = xy(touchNow); if (!P) return;
@@ -6154,7 +6211,9 @@ const Draw = (() => {
     c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(txt, (bx + 8) * hr, (by + 12) * vr);
   }
   const PRIM = { _p: null, attached(p) { this._p = p; }, detached() { this._p = null; }, updateAllViews() {},
-    paneViews() { return [{ zOrder: () => 'top', renderer: () => ({ draw: (t) => t.useBitmapCoordinateSpace((sc) => { paint(sc); paintTouch(sc); }) }) }]; } };
+    paneViews() { return [{ zOrder: () => 'top', renderer: () => ({ draw: (t) => t.useBitmapCoordinateSpace((sc) => { paint(sc); paintTouch(sc); if (cruz) pintarCruz(sc); if (panes.length) ejeTiempo(sc, true); }) }) }]; },
+    priceAxisPaneViews() { return [{ zOrder: () => 'top', renderer: () => ({ draw: (t) => t.useBitmapCoordinateSpace(ejePrecio) }) }]; },
+    timeAxisPaneViews() { return [{ zOrder: () => 'top', renderer: () => ({ draw: (t) => t.useBitmapCoordinateSpace((sc) => ejeTiempo(sc)) }) }]; } };
   candle.attachPrimitive(PRIM);
 
   /* ---- selección ---- */
@@ -6191,11 +6250,16 @@ const Draw = (() => {
   const done = () => setTool(keep && tool !== 'text' ? tool : 'cursor');
   function add(d) { snap(); list.push(d); persist(); done(); sel = tool === 'cursor' ? d.id : null; req(); renderBar(); }
   function down(e) {
-    if (e.target.closest && e.target.closest('#drawBar, #drawSel, .legend, #resetView')) return;
+    if (e.target.closest && e.target.closest(cruz ? '#drawBar, #resetView' : '#drawBar, #drawSel, .legend, #resetView')) return; toque = null;   // con la cruz se toca en cualquier lado, también sobre los nombres
     if (e.touches && e.touches.length > 1) { if (drag) { if (drag.d && drag.moved) persist(); if (drag.brush) creating = null; drag = null; touchNow = null; freeze(false); req(); } return; }
     if (!D || !D.t.length || (e.button !== undefined && e.button !== 0 && !e.touches)) return;
     const p = posOf(e); if (!p || p.x > plotW()) return; lastP = p;
-    if (ruler && tool !== 'ruler') { ruler = null; req(); }
+    if (ruler) { // la medición se quita con un clic o un toque; en el celular se puede desplazar el gráfico sin perderla
+      if (e.touches) { toque = p; return; }
+      ruler = null; req(); renderBar(); if (tool === 'cursor' && !e.shiftKey) return;
+    }
+    if (tool === 'cursor' && e.shiftKey && !e.touches) setTool('ruler');
+    if (tool === 'ruler' && e.touches) { block(e); if (!cruz) cruz = { ...p }; drag = { cruz: true, at: p, de: { ...cruz } }; freeze(true); req(); return; }
     if (tool === 'cursor') {
       const h = hitTest(p, !!e.touches);
       if (!h) { if (sel) { sel = null; req(); renderBar(); } return; }
@@ -6205,7 +6269,7 @@ const Draw = (() => {
     }
     block(e);
     const snapPx = e.touches ? 28 : 14, type = TOOLS[tool][2], n = TOOLS[tool][3];
-    const q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : snapPx); if (!q) return; touchNow = e.touches && type !== 'brush' ? q : null;
+    const q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : snapPx, type === 'ruler'); if (!q) return; touchNow = e.touches && type !== 'brush' ? q : null;
     if (type === 'brush') { creating = { ...make(tool, [q]), stage: 1 }; drag = { brush: true, at: p }; freeze(true); req(); return; }
     if (n === 1) {
       const d = make(tool, [q]); touchNow = null;
@@ -6218,17 +6282,20 @@ const Draw = (() => {
     }
     if (creating) { creating.pts.fill(q, creating.stage); creating.stage++; if (creating.stage >= n) finish(); drag = { tap: true }; freeze(true); req(); return; }
     creating = { ...make(tool, Array(n).fill(q)), stage: 1 };
-    if (tool === 'ruler') ruler = null;
     drag = { creating: true, at: p }; freeze(true); req();
   }
   function move(e) {
     if (!D || !D.t.length) return;
     const p = posOf(e); if (!p) return;
     if (e.touches && e.touches.length > 1) return;
+    if (drag && drag.cruz) {
+      block(e); const dx = p.x - drag.at.x, dy = p.y - drag.at.y; if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
+      const lim = (v, m) => Math.max(0, Math.min(m, v)); cruz = { x: lim(drag.de.x + dx, plotW() - 1), y: lim(drag.de.y + dy, box.getBoundingClientRect().height - 1) }; req(); return;
+    }
     if (drag && drag.brush && creating) { block(e); if (Math.hypot(p.x - drag.at.x, p.y - drag.at.y) > 3) { const q = pt(p.x, p.y); if (q) { creating.pts.push(q); drag.at = p; req(); } } return; }
     lastP = p;
     if (creating && (drag || !e.touches)) {
-      const q = pt(p.x, p.y, e.touches ? 28 : 14); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); touchNow = e.touches ? q : null; req(); }
+      const q = pt(p.x, p.y, e.touches ? 28 : 14, creating.type === 'ruler'); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); touchNow = e.touches ? q : null; req(); }
       if (drag) block(e); return;
     }
     if (drag && drag.d) {
@@ -6243,7 +6310,12 @@ const Draw = (() => {
     if (!e.touches) box.style.cursor = tool !== 'cursor' ? 'crosshair' : (hitTest(p, false) ? 'pointer' : box.style.cursor === 'ns-resize' ? 'ns-resize' : '');
   }
   function up(e) {
+    if (toque) { const a = toque, p = posOf(e); toque = null; if (e.type === 'touchend' && !e.touches.length && p && Math.hypot(p.x - a.x, p.y - a.y) < 8) { ruler = null; req(); renderBar(); } return; }
     if (!drag) return; const w = drag; drag = null; freeze(false); e.stopPropagation(); touchNow = null; setTimeout(hint, 0); req();
+    if (w.cruz) { // un toque sin mover marca el punto donde está la cruz
+      const q = !w.moved && e.type === 'touchend' ? enCruz() : null; if (q) { if (creating) { creating.pts[1] = q; finish(); } else creating = { ...make('ruler', [q, clone(q)]), stage: 1 }; }
+      req(); return;
+    }
     if (w.brush && creating) { if (creating.pts.length > 1) finish(); else creating = null; req(); return; }
     if (w.creating && creating) {
       if (lastP && Math.hypot(lastP.x - w.at.x, lastP.y - w.at.y) > 6) { creating.stage++; if (creating.stage >= creating.pts.length) finish(); }
@@ -6254,7 +6326,7 @@ const Draw = (() => {
   function finish() {
     const { stage, ...d } = creating; creating = null; d.pts = clone(d.pts);
     if (d.pts.length > 300) { const k = Math.ceil(d.pts.length / 300); d.pts = d.pts.filter((_, i) => i % k === 0 || i === d.pts.length - 1); }
-    if (d.type === 'ruler') { ruler = d; setTool('cursor'); req(); } else add(d);
+    if (d.type === 'ruler') { setTool('cursor'); ruler = d; renderBar(); req(); } else add(d);
   }
   const pane = $('#mainPane');
   pane.addEventListener('mousedown', down, { capture: true });
@@ -6272,7 +6344,7 @@ const Draw = (() => {
     if (ctrl && k === 'y') { doRedo(); e.preventDefault(); }
     const alt = e.altKey && !ctrl && { KeyT: 'trend', KeyH: 'hline', KeyJ: 'hray', KeyV: 'vline', KeyC: 'cross', KeyF: 'fib' }[e.code];
     if (alt) { showBar(); setTool(alt); e.preventDefault(); }
-    if (e.key === 'Escape') { creating = null; ruler = null; setTool('cursor'); req(); }
+    if (e.key === 'Escape') { setTool('cursor'); req(); }
   });
 
   /* ---- opciones de un dibujo ---- */
@@ -6386,18 +6458,55 @@ const Draw = (() => {
   });
   ['mousedown', 'touchstart', 'dblclick'].forEach(ev => $('#drawSel').addEventListener(ev, (e) => e.stopPropagation(), { capture: true, passive: true }));
   function setTool(t) {
-    tool = t; if (t !== 'cursor') { sel = null; if (!visible) { visible = true; store.set('drawVisible', true); } const g = GROUPS.find(x => x[2].includes(t)); if (g && last[g[0]] !== t) { last[g[0]] = t; store.set('drawLast', last); } }
+    tool = t; ruler = null; cruz = t === 'ruler' && matchMedia('(pointer: coarse)').matches ? { x: plotW() / 2, y: box.getBoundingClientRect().height / 2 } : null;
+    if (t !== 'cursor') { sel = null; if (!visible) { visible = true; store.set('drawVisible', true); } const g = GROUPS.find(x => x[2].includes(t)); if (g && last[g[0]] !== t) { last[g[0]] = t; store.set('drawLast', last); } }
     creating = null; renderBar(); req(); box.style.cursor = t !== 'cursor' ? 'crosshair' : '';
   }
+  /* ---- favoritas: se marcan con la estrella y quedan en una barra flotante que se puede mover ----
+     Las favoritas viajan con el usuario; el lugar de la barra y si está a la vista son de cada pantalla. */
+  const STAR = I('<path d="M10 2.800l2.200 4.600 5 .700-3.600 3.500.900 5L10 14.200l-4.500 2.400.900-5L2.800 8.100l5-.700z" stroke-linejoin="round"/>');
+  const favBar = $('#favBar'), charts = $('#charts');
+  let favs = [], favOn = store.get('drawFavOn', true), favPos = store.get('drawFavPos', null), fdrag = null, movida = false;
+  const leerFavs = () => { const v = store.get('drawFavs', []); favs = Array.isArray(v) ? v.filter(k => k !== 'cursor' && Object.hasOwn(TOOLS, k)) : []; };
+  leerFavs();
+  function marcar(k) { favs = favs.includes(k) ? favs.filter(x => x !== k) : [...favs, k]; store.set('drawFavs', favs); if (favs.includes(k)) verFavs(true); renderFav(); return favs.includes(k); }
+  function verFavs(v) { favOn = v; store.set('drawFavOn', v); renderFav(); }
+  const opcion = (k) => ({ icon: TOOLS[k][1], label: TOOLS[k][0], on: tool === k, run: () => setTool(k), fav: favs.includes(k), marcar: () => marcar(k) });
+  function menuFav(x, y) {
+    Ctx.show(x, y, 'Tocá la estrella para sumar o quitar', [...(favs.length ? [{ icon: '', label: favOn ? 'Ocultar la barra flotante' : 'Mostrar la barra flotante', run: () => verFavs(!favOn) }] : []),
+      { head: 'Medir y escribir' }, ...['ruler', 'text'].map(opcion), ...GROUPS.flatMap(([, l, ks]) => [{ head: l }, ...ks.map(opcion)])]);
+  }
+  function renderFav() {
+    favBar.hidden = !favOn || !favs.length; if (favBar.hidden) return;
+    if (!fdrag) favBar.innerHTML = `<button class="fgrip" title="Mover la barra (tocá para ver opciones)" aria-label="Mover la barra de favoritas">${I('<g fill="currentColor" stroke="none"><circle cx="8" cy="5" r="1.300"/><circle cx="12" cy="5" r="1.300"/><circle cx="8" cy="10" r="1.300"/><circle cx="12" cy="10" r="1.300"/><circle cx="8" cy="15" r="1.300"/><circle cx="12" cy="15" r="1.300"/></g>')}</button><div>${favs.map(k => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k || (k === 'ruler' && !!ruler)}">${TOOLS[k][1]}</button>`).join('')}</div>`;
+    ubicar();
+  }
+  // el lugar se guarda como proporción, así la barra nunca queda afuera si cambia el tamaño de la pantalla
+  const libre = () => ({ w: Math.max(0, charts.clientWidth - favBar.offsetWidth - 8), h: Math.max(0, charts.clientHeight - favBar.offsetHeight - 8) });
+  function ubicar() { if (favBar.hidden) return; const q = libre(), f = favPos || { x: .5, y: esCel() ? .25 : .12 }; favBar.style.left = 4 + q.w * f.x + 'px'; favBar.style.top = 4 + q.h * f.y + 'px'; }
+  new ResizeObserver(ubicar).observe(charts);
+  favBar.addEventListener('pointerdown', (e) => { const g = e.target.closest('.fgrip'); if (!g || e.button) return; g.setPointerCapture(e.pointerId); fdrag = { x: e.clientX, y: e.clientY, l: favBar.offsetLeft, t: favBar.offsetTop }; });
+  favBar.addEventListener('pointermove', (e) => {
+    if (!fdrag) return; const dx = e.clientX - fdrag.x, dy = e.clientY - fdrag.y; if (!fdrag.moved && Math.hypot(dx, dy) < 5) return; fdrag.moved = true;
+    const q = libre(), en = (v, m) => m ? Math.max(0, Math.min(1, (v - 4) / m)) : 0; favPos = { x: en(fdrag.l + dx, q.w), y: en(fdrag.t + dy, q.h) }; ubicar();
+  });
+  const soltar = () => { const f = fdrag; if (!f) return; fdrag = null; movida = !!f.moved; if (f.moved) store.set('drawFavPos', favPos); };
+  favBar.addEventListener('pointerup', soltar); favBar.addEventListener('pointercancel', soltar);
+  favBar.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); if (!fdrag) menuFav(e.clientX, e.clientY); });
+  favBar.addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) usar(b.dataset.tool); else if (e.target.closest('.fgrip') && !movida) menuFav(e.clientX, e.clientY); });
+  const usar = (k) => setTool(k === tool || (k === 'ruler' && ruler) ? 'cursor' : k);
+  LabSync.live('lab:drawFavs', () => { leerFavs(); renderFav(); }, () => !fdrag);
   function showBar() { if (!barOpen) { barOpen = true; store.set('drawBar', true); renderBar(); } }
   function renderBar() {
     $('#hUndo').disabled = !undo.length; $('#hRedo').disabled = !redo.length;
+    renderFav();
     const bar = $('#drawBar'); bar.hidden = !barOpen; $('#toggleDraw').setAttribute('aria-pressed', barOpen);
     if (!barOpen) return;
-    const one = (k) => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k}">${TOOLS[k][1]}</button>`;
-    const grp = ([g, l, ks]) => { const on = ks.includes(tool), k = on ? tool : last[g] in TOOLS ? last[g] : ks[0]; return `<button class="grp" data-grp="${g}" title="${l}" aria-label="${l}" aria-haspopup="menu" aria-pressed="${on}">${TOOLS[k][1]}</button>`; };
+    const one = (k) => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k || (k === 'ruler' && !!ruler)}">${TOOLS[k][1]}</button>`;
+    const grp = ([g, l, ks]) => { const on = ks.includes(tool), k = on ? tool : ks.includes(last[g]) ? last[g] : ks[0]; return `<button class="grp" data-grp="${g}" title="${l}" aria-label="${l}" aria-haspopup="menu" aria-pressed="${on}">${TOOLS[k][1]}</button>`; };
     const tog = (k, on, l, ic, dis) => `<button data-dact="${k}" title="${l}" aria-label="${l}" ${on === null ? '' : `aria-pressed="${on}"`} ${dis ? 'disabled' : ''}>${I(ic)}</button>`;
-    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('text')
+    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('text') + one('ruler')
+      + `<button data-dact="favs" title="Herramientas favoritas" aria-label="Herramientas favoritas" aria-haspopup="menu">${STAR}</button>`
       + tog('magnet', magnet, 'Imán: pegar a máximos, mínimos, aperturas y cierres', '<path d="M5 3v7a5 5 0 0010 0V3h-3v7a2 2 0 01-4 0V3z"/><path d="M5 6h3M12 6h3"/>')
       + `<span class="dsep"></span>`
       + tog('keep', keep, 'Seguir dibujando con la misma herramienta', '<path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M12 17h5"/>')
@@ -6409,9 +6518,10 @@ const Draw = (() => {
   }
   $('#drawBar').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tool) setTool(b.dataset.tool === tool && tool !== 'cursor' ? 'cursor' : b.dataset.tool);
-    if (b.dataset.grp) { const [, l, ks] = GROUPS.find(g => g[0] === b.dataset.grp), r = b.getBoundingClientRect(); Ctx.show(r.right + 6, r.top, l, ks.map(k => ({ icon: TOOLS[k][1], label: TOOLS[k][0], on: tool === k, run: () => setTool(k) }))); }
+    if (b.dataset.tool) usar(b.dataset.tool);
+    if (b.dataset.grp) { const [, l, ks] = GROUPS.find(g => g[0] === b.dataset.grp), r = b.getBoundingClientRect(); Ctx.show(r.right + 6, r.top, l, ks.map(opcion)); }
     const a = b.dataset.dact;
+    if (a === 'favs') { const r = b.getBoundingClientRect(); menuFav(r.right + 6, r.top); }
     if (a === 'magnet') { magnet = !magnet; store.set('drawMagnet', magnet); renderBar(); }
     if (a === 'keep') { keep = !keep; store.set('drawKeep', keep); renderBar(); }
     if (a === 'lockall') { lockAll = !lockAll; store.set('drawLock', lockAll); renderBar(); req(); }
@@ -6431,7 +6541,7 @@ const Draw = (() => {
   function hitAt(p, touch) { const h = hitTest(p, touch); return h ? h.d.id : null; }
   function selectId(id) { sel = id; if (drag) { if (drag.moved) persist(); drag = null; freeze(false); } touchNow = null; req(); renderBar(); }
   function addH(price) { snap(); const d = make('hline', [{ t: D.t[D.t.length - 1], p: price }]); list.push(d); persist(); sel = d.id; req(); renderBar(); return d.id; }
-  function cancel() { if (drag) { if (drag.d && drag.moved) persist(); drag = null; freeze(false); } creating = null; touchNow = null; req(); }
+  function cancel() { if (drag) { if (drag.d && drag.moved) persist(); drag = null; freeze(false); } creating = null; toque = null; touchNow = null; req(); }
   function toggleVisible() { visible = !visible; store.set('drawVisible', visible); sel = null; renderBar(); req(); }
   // menú contextual de un dibujo: [título, opciones]
   function menu(id) {
@@ -6810,16 +6920,17 @@ const Ctx = (() => {
       if (it.swatches) return `<div class="ctx-sw">${it.swatches.map((c, j) => { acts['s' + k + '_' + j] = () => it.pick(c); return `<button data-a="s${k}_${j}" style="background:${c}" aria-label="Color" ${it.cur === c ? 'aria-pressed="true"' : ''}></button>`; }).join('')}</div>`;
       if (it.sep) return '<div class="ctx-sep"></div>';
       if (it.head) return `<div class="ctx-h" style="margin-top:4px">${it.head}</div>`;
-      acts['a' + k] = it.run;
-      return `<button class="ctx-i ${it.danger ? 'danger' : ''} ${it.on ? 'on' : ''}" data-a="a${k}" role="menuitem">${it.icon === undefined ? '' : `<span class="ctx-ic">${it.icon}</span>`}${it.label}</button>`;
+      acts['a' + k] = it.run; if (it.marcar) acts['f' + k] = it.marcar;
+      const op = `<button class="ctx-i ${it.danger ? 'danger' : ''} ${it.on ? 'on' : ''}" data-a="a${k}" role="menuitem">${it.icon === undefined ? '' : `<span class="ctx-ic">${it.icon}</span>`}${it.label}</button>`;
+      return it.marcar ? `<div class="ctx-f">${op}<button class="ctx-st" data-a="f${k}" aria-pressed="${!!it.fav}" aria-label="Favorita: ${it.label}" title="Favorita"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.800l2.200 4.600 5 .700-3.600 3.500.900 5L10 14.200l-4.500 2.400.900-5L2.800 8.100l5-.700z"/></svg></button></div>` : op;
     }).join('');
-    box.hidden = false; scrim.hidden = false;
+    box.hidden = false; scrim.hidden = false; box.scrollTop = 0;
     if (coarse() || innerWidth < 700) { box.classList.add('sheet'); box.style.left = box.style.top = ''; }
     else { box.classList.remove('sheet'); const r = box.getBoundingClientRect(); box.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; box.style.top = Math.min(y, innerHeight - r.height - 8) + 'px'; }
     try { navigator.vibrate && navigator.vibrate(25); } catch {}
   }
   function hide() { box.hidden = true; scrim.hidden = true; }
-  box.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const f = acts[b.dataset.a]; hide(); f && f(); });
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const f = acts[b.dataset.a]; if (b.classList.contains('ctx-st')) { b.setAttribute('aria-pressed', f()); return; } hide(); f && f(); });
   scrim.addEventListener('click', hide);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 
@@ -6905,7 +7016,7 @@ const Ctx = (() => {
   const charts = $('#charts');
   charts.addEventListener('touchstart', (e) => {
     clearTimeout(timer); fired = false;
-    if (e.touches.length !== 1 || Draw.tool() !== 'cursor' || e.target.closest('#drawBar, #drawSel, .legend, #resetView, .psplit')) return;
+    if (e.touches.length !== 1 || Draw.tool() !== 'cursor' || e.target.closest('#drawBar, #drawSel, #favBar, .legend, #resetView, .psplit')) return;
     const t = e.touches[0]; start = { x: t.clientX, y: t.clientY };
     timer = setTimeout(() => { fired = true; Draw.cancel(); Manual.cancelDrag(); Alerts.cancelDrag(); open(start.x, start.y); }, 550);
   }, { capture: true, passive: true });
