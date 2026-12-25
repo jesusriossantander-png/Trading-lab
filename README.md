@@ -30,6 +30,8 @@ El gráfico ocupa toda la pantalla, organizado como la app de TradingView. Abajo
 
 La ✕ de arriba lleva a la lista, donde están las pestañas: Lista, Gráfico, Estrategia, Operar y Perfil. Tocar el nombre de un indicador muestra ocultar, configurar, quitar y ••• en su misma línea. Las hojas se cierran deslizándolas hacia abajo o con el botón Atrás. Con el celular acostado las pestañas pasan al costado.
 
+••• → Botones del gráfico → Anteriores vuelve a la barra de antes, con las pestañas siempre a la vista, Indicadores y Alertas en la barra y la tira de dibujo. En el mismo lugar se vuelve a los nuevos. Se elige en cada teléfono.
+
 ## Varios gráficos en pantalla
 
 En la PC, el botón con forma de grilla al lado de las temporalidades ofrece 12 disposiciones, de 1 a 8 gráficos. En el celular, ••• → Gráficos en pantalla pone dos, uno arriba del otro, o lado a lado con el teléfono acostado.
