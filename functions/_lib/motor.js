@@ -955,7 +955,7 @@ const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'b
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
   const conocida = (k) => k.startsWith('sig:') || !!SER[k];
-  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym);
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
@@ -1023,7 +1023,7 @@ const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'b
   }
   function fill(a, msg, bar, v) {
     const dp = bar ? priceFormat(bar.c).precision : 2, f = (x) => x === undefined || x === null ? '' : (+x).toLocaleString('es-AR', { maximumFractionDigits: dp });
-    return msg.replace(/{{\s*(\w+)\s*}}/g, (m, k) => ({ ticker: a.sym, exchange: 'Binance', interval: tfLbl(a.tf), close: f(bar?.c), open: f(bar?.o), high: f(bar?.h), low: f(bar?.l),
+    return msg.replace(/{{\s*(\w+)\s*}}/g, (m, k) => ({ ticker: a.sym, exchange: { HL: 'Hyperliquid', BY: 'Bybit', KR: 'Kraken', TD: 'Twelve Data' }[a.sym.split(':')[0]] || 'Binance', interval: tfLbl(a.tf), close: f(bar?.c), open: f(bar?.o), high: f(bar?.h), low: f(bar?.l),
       volume: bar ? (+bar.v).toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '', time: bar ? fdate(bar.t) : '', timenow: fdate(Date.now()), plot: v !== undefined ? f(v) : '', name: a.name || summary(a), condicion: summary(a) })[k.toLowerCase()] ?? m);
   }
   const defMsg = (a) => `${summary(a)}. Precio {{close}}`;

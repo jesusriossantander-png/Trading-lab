@@ -8,6 +8,19 @@ Siempre en el navegador. Si además se entra con un usuario, indicadores, estrat
 
 El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la lista de seguimiento y las alertas pasan de un dispositivo abierto a otro en unos segundos, sin recargar; lo demás se ve al abrir la app o al tocar Actualizar. La cantidad de gráficos y los tamaños de los paneles son de cada pantalla. Si dos dispositivos cambian lo mismo, las bibliotecas se juntan y la nube conserva las versiones reemplazadas.
 
+## Activos y de dónde salen los precios
+
+| Se escribe | Fuente | Qué hay | Demora |
+|---|---|---|---|
+| `BTCUSDT`, `TSLAUSDT.P` | Binance | cripto al contado y futuros; acciones, ETF y materias primas como contratos | en vivo |
+| `HL:SP500` | Hyperliquid | acciones, índices, materias primas, tasas y divisas, como contratos 24/7. Hasta 5.000 velas | en vivo |
+| `BY:EURUSDUSDT` | Bybit | divisas, acciones, ETF y materias primas, como contratos | en vivo |
+| `KR:EURUSD` | Kraken | divisas al contado. Últimas 720 velas | en vivo |
+| `TD:AAPL`, `TD:EUR/USD` | Twelve Data | acciones y ETF de EE.UU. y divisas. Cada persona pone su clave gratuita: 8 pedidos por minuto y 800 por día | se actualiza cada minuto |
+| `NASDAQ:AAPL`, `BCBA:GGAL` | gráfico de TradingView | casi todo lo demás, sólo para mirar | según la bolsa: en vivo, 15-20 minutos o cierre del día |
+
+En el gráfico de TradingView no se aplican los indicadores propios, los dibujos, las alertas ni el backtest, porque TradingView no entrega sus velas. Las alertas de todo lo que no es Binance al contado avisan sólo con la app abierta o en segundo plano. Las fuentes están en el bloque `Fuentes` de `index.html`.
+
 ## En el celular
 
 Abajo hay cinco pestañas: Lista, Gráfico, Estrategia, Operar y Menú. Encima, la barra del gráfico: símbolo, temporalidad, indicadores, dibujo, alertas y ••• con el resto. Operar y Estrategia suben sobre el gráfico y se estiran o se cierran con la manija. El botón Atrás cierra lo que esté abierto. Con el celular acostado las pestañas pasan al costado.

@@ -313,6 +313,11 @@ body.cel .srow{min-height:50px;font-size:15px} body.cel .ssw{width:44px;height:4
 .pcat.c-etf{color:#ba68c8;border-color:rgba(186,104,200,.4)} .pcat.c-divisas{color:#81c784;border-color:rgba(129,199,132,.4)}
 .ppx{flex:none;width:96px;text-align:right;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
 .ppx span{font-size:12px}
+.pcat.c-indices{color:#ff8a65;border-color:rgba(255,138,101,.4)} .pcat.c-bonos{color:#90a4ae;border-color:rgba(144,164,174,.5)} .tvv{font-style:normal;font-weight:400;font-size:10px;color:var(--muted)}
+#charts{position:relative} #tvGraf{position:absolute;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column} #tvGraf[hidden]{display:none}
+#tvGraf .tvnota{flex:none;padding:6px 12px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)} #tvGraf .tradingview-widget-container{flex:1;min-height:0;display:flex;flex-direction:column} #tvGraf .tradingview-widget-container__widget{flex:1;min-height:0} #tvGraf .tradingview-widget-copyright{flex:none;font-size:11px;padding:2px 12px;text-align:right} #tvGraf a{color:var(--muted)}
+.pfoot span{flex:1} .pfoot .mini{flex:none} .pbox .ptabs button{padding-left:10px;padding-right:10px}
+@media (max-width:700px){.pbox .pfoot{flex-wrap:wrap;justify-content:flex-start} .pfoot span{flex:1 1 100%}}
 .pfoot{flex:none;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 @media (max-width:700px){.pick{padding:0}.pbox{width:100%;max-height:100%;height:100%;border-radius:0}.ppx{width:84px}.pcat{display:none}}
 .libcur{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-top:12px}
@@ -991,10 +996,10 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <div class="pick" id="pick" hidden>
   <div class="pbox" role="dialog" aria-label="Buscar símbolo">
     <div class="phead"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5"/></svg>
-      <input id="pq" placeholder="Buscar: BTC, Apple, oro, TSLA, petróleo…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolo"><button class="x" data-pclose aria-label="Cerrar">×</button></div>
+      <input id="pq" placeholder="Buscar: BTC, Apple, S&amp;P 500, EURUSD, oro, bonos…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolo"><button class="x" data-pclose aria-label="Cerrar">×</button></div>
     <div class="ptabs" id="ptabs"></div>
     <div class="plist" id="plist" role="listbox"></div>
-    <div class="pfoot">Cripto: Binance spot. Acciones, ETFs, commodities y divisas: contratos TradFi de Binance Futuros (terminan en .P, cotizan 24/7, historial desde que se listaron). <button class="mini" id="pRefresh">Actualizar lista</button></div>
+    <div class="pfoot"><span>Precios de Binance, Hyperliquid, Bybit y Kraken. Las acciones, índices y commodities de esas fuentes son contratos que siguen al precio real y cotizan también con la bolsa cerrada.</span><button class="mini" id="pClave"></button><button class="mini" id="pRefresh">Actualizar lista</button></div>
   </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -1865,7 +1870,7 @@ window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
   const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'secOpen', 'indCat', 'libOpen',
-    'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
+    'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
   let cfg = read('cfg', null), base = read('base', {}), cursor = read('cursor', 0);
@@ -2062,12 +2067,246 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 
 const TFS = [['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H'], ['4h', '4H'], ['1d', '1D'], ['1w', '1S']];
 const SYMBOLS = ['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','TONUSDT','ATOMUSDT','NEARUSDT','APTUSDT','ARBUSDT','OPUSDT','SUIUSDT','POLUSDT','UNIUSDT','AAVEUSDT','INJUSDT','PEPEUSDT','SHIBUSDT','ETHBTC','BTCUSDC'];
-const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'TRY', 'BRL', 'ARS'];
+const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'TRY', 'BRL', 'ARS', 'MXN', 'JPY', 'PLN', 'ZAR', 'COP', 'UAH', 'RON', 'CZK', 'IDR', 'TUSD', 'USD1', 'DAI'];
 const REST = ['https://data-api.binance.vision', 'https://api.binance.com'];
 const WSS = ['wss://data-stream.binance.vision/ws/', 'wss://stream.binance.com:9443/ws/'];
 // Binance Futuros: acciones, ETFs, commodities y divisas (contratos TradFi). Se nombran con ".P" como en TradingView.
 const FREST = 'https://fapi.binance.com', FWSS = 'wss://fstream.binance.com/market';   // desde abril de 2026 Binance manda las velas de futuros sólo por /market
 const isFut = (sym) => /\.P$/.test(sym || ''), baseSym = (sym) => (sym || '').replace(/\.P$/, '');
+
+/* ---------- Otras fuentes de precios ----------
+   Los símbolos que no son de Binance llevan adelante de dónde salen:
+     HL:SP500      Hyperliquid: acciones, índices, materias primas, tasas y divisas (contratos 24/7)
+     BY:EURUSDUSDT Bybit: divisas, acciones, ETF y materias primas (contratos)
+     KR:EURUSD     Kraken: divisas al contado
+     TD:AAPL       Twelve Data: acciones y ETF de EE.UU. y divisas, con la clave gratuita de cada persona
+     TV:XETR:SAP   gráfico incrustado de TradingView. Sólo para mirar: TradingView no entrega las velas, así que no hay backtest, alertas ni indicadores propios
+   Cada fuente tiene klines (velas), stream (en vivo), ticks (precio y variación) y list (para el buscador). */
+const SRC_NAMES = { HL: 'Hyperliquid', BY: 'Bybit', KR: 'Kraken', TD: 'Twelve Data', TV: 'TradingView' };
+const extOf = (sym) => (/^(HL|BY|KR|TD|TV):/.exec(sym || '') || [])[1] || null;
+const isTV = (sym) => extOf(sym) === 'TV';
+const srcName = (sym) => SRC_NAMES[extOf(sym)] || (isFut(sym) ? 'Binance Futuros' : 'Binance');
+const Fuentes = (() => {
+  const rest = (sym) => sym.slice(3), num = (v) => v === undefined || v === null || v === '' ? NaN : +v;
+  const FIAT = new Set(['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'MXN', 'BRL', 'ARS', 'CNH', 'SEK', 'NOK', 'DKK', 'PLN', 'TRY', 'ZAR', 'SGD', 'HKD', 'HUF', 'CZK', 'INR', 'KRW', 'CLP', 'COP', 'ILS', 'THB']);
+  async function pedir(url, opt) {
+    const r = await fetch(url, opt); let j = null; try { j = await r.json(); } catch {}
+    if (!r.ok || j === null) throw new Error((j && (j.message || j.msg)) || 'HTTP ' + r.status);
+    return j;
+  }
+  // websocket que se vuelve a conectar solo; devuelve la función que lo corta
+  function socket(url, alAbrir, alLlegar, ping, onState) {
+    let ws, timer, beat, off = false, n = 0;
+    const ir = () => {
+      if (off) return;
+      try { ws = new WebSocket(url); } catch { onState(false); return; }
+      ws.onopen = () => { n = 0; alAbrir((m) => ws.send(JSON.stringify(m))); beat = setInterval(() => { try { ws.send(JSON.stringify(ping)); } catch {} }, 20000); onState(true); };
+      ws.onmessage = (e) => { try { alLlegar(JSON.parse(e.data)); } catch {} };
+      ws.onclose = () => { clearInterval(beat); if (off) return; onState(false); timer = setTimeout(ir, Math.min(30000, 2000 * ++n)); };
+    };
+    ir();
+    return () => { off = true; clearTimeout(timer); clearInterval(beat); if (ws) { ws.onclose = null; ws.close(); } };
+  }
+  const unaVez = (f) => { let p = null; return () => p || (p = f().catch(e => { p = null; throw e; })); };
+  const partes = (keys) => keys.map(k => { const [sym, tf] = k.split('|'); return { key: k, sym, tf }; });
+
+  /* Hyperliquid. HL:SP500 es "xyz:SP500"; los demás mercados llevan su nombre: HL:PARA.10Y es "para:10Y" */
+  const HL = (() => {
+    const info = (body) => pedir('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const coin = (sym) => { const s = rest(sym), i = s.indexOf('.'); return i > 0 ? s.slice(0, i).toLowerCase() + ':' + s.slice(i + 1) : 'xyz:' + s; };
+    const simb = (c) => { const [dex, b] = c.split(':'); return 'HL:' + (dex === 'xyz' ? '' : dex.toUpperCase() + '.') + b; };
+    const vela = (k) => ({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v });
+    const fila = (c) => { const last = num(c.markPx), prev = num(c.prevDayPx); return { last, chg: prev ? (last / prev - 1) * 100 : 0, d: last - prev, v: num(c.dayNtlVlm) }; };
+    const CAT = { stocks: 'acciones', stock: 'acciones', equities: 'acciones', indices: 'indices', index: 'indices', commodities: 'commodities', commodity: 'commodities', fx: 'divisas', forex: 'divisas', etf: 'etf', etfs: 'etf', bonds: 'bonos', rates: 'bonos', preipo: 'acciones' };
+    const DE = { indices: /^(XYZ100|SP500|JP225|KR200|NIFTY|VIX|DXY)$/, bonos: /^(\d+Y|TLT)$/, divisas: /^(EUR|JPY|GBP|AUD|CAD|CHF|MXN|KRW)$/,
+      commodities: /^(GOLD|SILVER|BRENTOIL|CL|COPPER|NATGAS|PLATINUM|PALLADIUM|HO|ALUMINIUM|URANIUM|CORN|WHEAT)$/, etf: /^(SOXL|SOXS|DRAM|EW[YZTJ]|KORU|SNXX|SMH|MUU|KSTR|TQQQ|XLE|LYTE|URNM|NCLD|MAGS|XBI|GDX|IGV)$/ };
+    const memo = {};
+    return {
+      async klines(sym, tf, total) {
+        const ms = tf === '1M' ? 30 * 864e5 : TFMS[tf], n = Math.min(total, 5000), now = Date.now(); let t0 = now - n * ms, out = [];
+        for (let k = 0; k < 12; k++) {
+          const r = await info({ type: 'candleSnapshot', req: { coin: coin(sym), interval: tf, startTime: Math.floor(t0), endTime: now } });
+          if (!Array.isArray(r) || !r.length) break;
+          out = out.concat(r); t0 = r[r.length - 1].t + ms; if (r.length < 500 || t0 > now) break;
+        }
+        return out.map(vela);
+      },
+      stream(keys, onBar, onState) {
+        const L = partes(keys).map(x => ({ ...x, coin: coin(x.sym) }));
+        return socket('wss://api.hyperliquid.xyz/ws', (send) => L.forEach(x => send({ method: 'subscribe', subscription: { type: 'candle', coin: x.coin, interval: x.tf } })),
+          (m) => { if (m.channel !== 'candle') return; [].concat(m.data).forEach(k => { const x = L.find(q => q.coin === k.s && q.tf === k.i); if (x) onBar(x.key, vela(k), false); }); }, { method: 'ping' }, onState);
+      },
+      async ticks(syms) {
+        const out = {}, dexs = [...new Set(syms.map(s => coin(s).split(':')[0]))];
+        await Promise.allSettled(dexs.map(async (dex) => {
+          let m = memo[dex]; if (!m || Date.now() - m.t > 9000) { const [meta, ctx] = await info({ type: 'metaAndAssetCtxs', dex }); m = memo[dex] = { t: Date.now(), px: Object.fromEntries(meta.universe.map((u, i) => [u.name, ctx[i]])) }; }
+          syms.forEach(s => { const c = m.px[coin(s)]; if (c) out[s] = fila(c); });
+        }));
+        return out;
+      },
+      async list() {
+        const [metas, cats] = await Promise.all([info({ type: 'allPerpMetas' }), info({ type: 'perpCategories' }).catch(() => [])]);
+        const cat = Object.fromEntries(cats), out = [], vistos = new Set();
+        const conPrecio = await Promise.all(metas.map(async (m) => {   // según la versión de la API vienen o no los precios
+          const meta = Array.isArray(m) ? m[0] : m, dex = ((meta.universe || [])[0] || { name: '' }).name.split(':'); if (dex.length < 2) return null;
+          if (Array.isArray(m) && m[1]) return [dex[0], meta, m[1]];
+          const r = await info({ type: 'metaAndAssetCtxs', dex: dex[0] }).catch(() => null); return r && [dex[0], r[0], r[1]];
+        }));
+        for (const [, meta, ctx] of conPrecio.filter(Boolean).sort((a, b) => (b[0] === 'xyz') - (a[0] === 'xyz'))) meta.universe.forEach((u, i) => {
+          const b = u.name.split(':')[1], c = ctx[i]; if (u.isDelisted || !c || !(+c.dayNtlVlm > 0) || vistos.has(b) || !/^[A-Z0-9]+$/.test(b)) return;
+          const k = String(cat[u.name] || '').toLowerCase(), g = Object.keys(DE).find(x => DE[x].test(b)) || CAT[k]; if (!g) return;   // las cripto ya están en Binance
+          vistos.add(b); const f = fila(c); out.push({ sym: simb(u.name), cat: g, last: f.last, chg: f.chg, vol: f.v });
+        });
+        return out;
+      },
+    };
+  })();
+
+  /* Bybit: contratos lineales de divisas, acciones, ETF y materias primas */
+  const BY = (() => {
+    const API = 'https://api.bybit.com/v5/market/', IV = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W', '1M': 'M' };
+    const get = async (p) => { const j = await pedir(API + p); if (j.retCode) throw new Error(j.retMsg); return j.result; };
+    const fila = (t) => ({ last: num(t.lastPrice), chg: num(t.price24hPcnt) * 100, d: num(t.lastPrice) - num(t.prevPrice24h), h: num(t.highPrice24h), l: num(t.lowPrice24h), v: num(t.turnover24h) });
+    return {
+      async klines(sym, tf, total) {
+        let out = [], end = '';
+        while (out.length < total) {
+          const lim = Math.min(1000, total - out.length), r = (await get(`kline?category=linear&symbol=${rest(sym)}&interval=${IV[tf]}&limit=${lim}${end && '&end=' + end}`)).list || [];
+          if (!r.length) break;
+          out = r.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] })).reverse().concat(out); end = out[0].t - 1; if (r.length < lim) break;
+        }
+        return out;
+      },
+      stream(keys, onBar, onState) {
+        const L = partes(keys).map(x => ({ ...x, topic: `kline.${IV[x.tf]}.${rest(x.sym)}` }));
+        return socket('wss://stream.bybit.com/v5/public/linear', (send) => { for (let i = 0; i < L.length; i += 10) send({ op: 'subscribe', args: L.slice(i, i + 10).map(x => x.topic) }); },
+          (m) => { const x = L.find(q => q.topic === m.topic); if (x) m.data.forEach(k => onBar(x.key, { t: +k.start, o: +k.open, h: +k.high, l: +k.low, c: +k.close, v: +k.volume }, !!k.confirm)); }, { op: 'ping' }, onState);
+      },
+      async ticks(syms) {
+        const out = {};
+        await Promise.allSettled(syms.map(async s => { const t = (await get(`tickers?category=linear&symbol=${rest(s)}`)).list[0]; if (t) out[s] = fila(t); }));
+        return out;
+      },
+      async list() {
+        const T = [['stock', 'acciones'], ['ETF', 'etf'], ['commodity', 'commodities'], ['forex', 'divisas']];
+        const [tk, ...ins] = await Promise.all([get('tickers?category=linear'), ...T.map(([k]) => get(`instruments-info?category=linear&symbolType=${k}&limit=1000`).catch(() => ({ list: [] })))]);
+        const px = Object.fromEntries(tk.list.map(t => [t.symbol, t]));
+        return ins.flatMap((r, i) => (r.list || []).filter(s => s.status === 'Trading' && s.quoteCoin === 'USDT').map(s => { const f = fila(px[s.symbol] || {}); return { sym: 'BY:' + s.symbol, cat: T[i][1], last: f.last || null, chg: f.chg || 0, vol: f.v || 0 }; }));
+      },
+    };
+  })();
+
+  /* Kraken: pares entre monedas nacionales. Da las últimas 720 velas */
+  const KR = (() => {
+    const API = 'https://api.kraken.com/0/public/', MIN = { '1m': 1, '5m': 5, '15m': 15, '30m': 30, '1h': 60, '4h': 240, '1d': 1440, '1w': 10080 };
+    const get = async (p) => { const j = await pedir(API + p); if (j.error && j.error.length) throw new Error(j.error[0]); return j.result; };
+    const pares = unaVez(async () => Object.entries(await get('AssetPairs')).filter(([, p]) => { const [a, b] = (p.wsname || '').split('/'); return FIAT.has(a) && FIAT.has(b) && (p.status || 'online') === 'online'; }).map(([id, p]) => ({ id, alt: p.altname, ws: p.wsname })));
+    const ver = async (P) => { const r = P.length ? await get('Ticker?pair=' + P.map(p => p.alt).join(',')) : {}, out = {};
+      P.forEach(p => { const t = r[p.id] || r[p.alt]; if (!t) return; const last = +t.c[0], o = +t.o; out['KR:' + p.alt] = { last, chg: o ? (last / o - 1) * 100 : 0, d: last - o, h: +t.h[1], l: +t.l[1], v: +t.v[1] * last }; }); return out; };
+    return {
+      async klines(sym, tf) {
+        if (!MIN[tf]) throw new Error('Kraken no da velas de esa temporalidad');
+        const r = await get(`OHLC?pair=${rest(sym)}&interval=${MIN[tf]}`), k = Object.keys(r).find(x => x !== 'last');
+        return (r[k] || []).map(x => ({ t: x[0] * 1000, o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[6] }));
+      },
+      stream(keys, onBar, onState) {
+        let cortar = null, off = false;
+        pares().then(P => {
+          if (off) return;
+          const L = partes(keys).map(x => ({ ...x, ws: (P.find(p => p.alt === rest(x.sym)) || {}).ws })).filter(x => x.ws);
+          cortar = socket('wss://ws.kraken.com/v2', (send) => [...new Set(L.map(x => x.tf))].forEach(tf => send({ method: 'subscribe', params: { channel: 'ohlc', symbol: L.filter(x => x.tf === tf).map(x => x.ws), interval: MIN[tf], snapshot: false } })),
+            (m) => { if (m.channel === 'ohlc') m.data.forEach(k => { const x = L.find(q => q.ws === k.symbol && MIN[q.tf] === k.interval); if (x) onBar(x.key, { t: Date.parse(k.interval_begin), o: +k.open, h: +k.high, l: +k.low, c: +k.close, v: +k.volume }, false); }); }, { method: 'ping' }, onState);
+        }, () => onState(false));
+        return () => { off = true; if (cortar) cortar(); };
+      },
+      async ticks(syms) { const P = await pares(); return ver(P.filter(p => syms.includes('KR:' + p.alt))); },
+      async list() { const P = await pares(), t = await ver(P); return P.filter(p => t['KR:' + p.alt]).map(p => ({ sym: 'KR:' + p.alt, cat: 'divisas', last: t['KR:' + p.alt].last, chg: t['KR:' + p.alt].chg, vol: t['KR:' + p.alt].v })); },
+    };
+  })();
+
+  /* Twelve Data: cada persona usa su propia clave gratuita (8 pedidos por minuto y 800 por día). La clave queda sólo en este navegador */
+  const TD = (() => {
+    const IV = { '1m': '1min', '5m': '5min', '15m': '15min', '30m': '30min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week', '1M': '1month' };
+    const clave = () => store.get('tdKey', ''), sent = []; let cola = Promise.resolve();
+    const hoy = () => new Date().toISOString().slice(0, 10), usados = () => { const u = store.get('tdUse', {}); return u.d === hoy() ? u.n : 0; };
+    // de a 8 créditos por minuto: lo que no entra espera su turno
+    const turno = (n) => (cola = cola.then(async () => {
+      for (;;) { const now = Date.now(); while (sent.length && sent[0] < now - 61e3) sent.shift(); if (sent.length + n <= 8) break; await new Promise(r => setTimeout(r, sent[0] + 61e3 - now)); }
+      for (let i = 0; i < n; i++) sent.push(Date.now()); store.set('tdUse', { d: hoy(), n: usados() + n });
+    }));
+    async function get(p, n = 1) {
+      if (!clave()) throw new Error('Falta la clave de Twelve Data: está en el buscador de símbolos, abajo.');
+      await turno(n);
+      const j = await pedir(`https://api.twelvedata.com/${p}&apikey=${encodeURIComponent(clave())}`);
+      if (j.status === 'error' || j.code >= 400) throw new Error(j.code === 401 ? 'Twelve Data no aceptó la clave.' : j.code === 429 ? 'Se terminaron los pedidos gratis de Twelve Data por ahora.' : j.message);
+      return j;
+    }
+    const velas = async (sym, tf, n) => ((await get(`time_series?symbol=${encodeURIComponent(rest(sym))}&interval=${IV[tf]}&outputsize=${n}&timezone=UTC&order=ASC`)).values || [])
+      .map(k => ({ t: Date.parse(k.datetime.length > 10 ? k.datetime.replace(' ', 'T') + 'Z' : k.datetime + 'T00:00:00Z'), o: +k.open, h: +k.high, l: +k.low, c: +k.close, v: +k.volume || 0 }));
+    const abierto = (sym) => { const d = new Date(), w = d.getUTCDay(), h = d.getUTCHours() + d.getUTCMinutes() / 60; return sym.includes('/') ? !(w === 6 || (w === 0 && h < 21) || (w === 5 && h > 22)) : w > 0 && w < 6 && h >= 13.4 && h <= 21.2; };
+    let px = {}, pxT = 0, pxS = ''; const cortos = {};
+    return {
+      // los pedidos cortos (refrescar un activo comparado) se repiten seguido: como mucho uno por minuto, para no gastar los créditos
+      klines(sym, tf, total) {
+        if (total > 100) return velas(sym, tf, Math.min(5000, total));
+        const k = sym + '|' + tf, c = cortos[k]; if (c && Date.now() - c.t < 6e4) return c.p;
+        const p = velas(sym, tf, 100); cortos[k] = { t: Date.now(), p }; p.catch(() => {}); return p;
+      },
+      // sin websocket en el plan gratuito: pregunta una vez por minuto, y más espaciado si hay muchos símbolos
+      stream(keys, onBar, onState) {
+        const L = partes(keys), h = setInterval(async () => {
+          if (document.visibilityState !== 'visible' || usados() > 750) return;
+          for (const x of L) if (abierto(x.sym)) try { (await velas(x.sym, x.tf, 2)).forEach(b => onBar(x.key, b, false)); onState(true); } catch { onState(false); }
+        }, 6e4 * Math.max(1, Math.ceil(L.length / 3)));
+        setTimeout(() => onState(true), 0);
+        return () => clearInterval(h);
+      },
+      async ticks(syms) {
+        const S1 = syms.slice(0, 8), k = S1.join(); if (!clave() || (k === pxS && Date.now() - pxT < 9e5) || usados() > 600) return px;
+        pxS = k; pxT = Date.now();
+        const j = await get('quote?symbol=' + encodeURIComponent(S1.map(rest).join(',')), S1.length);
+        S1.forEach(s => { const q = S1.length === 1 ? j : j[rest(s)]; if (q && q.close) px[s] = { last: +q.close, chg: +q.percent_change, d: +q.change, h: +q.high, l: +q.low, v: num(q.volume) * +q.close }; });
+        return px;
+      },
+      list: async () => [], clave,
+    };
+  })();
+
+  const F = { HL, BY, KR, TD }, de = (sym) => F[extOf(sym)];
+  const porFuente = (L, f) => Object.keys(F).map(k => [k, L.filter(x => extOf(f(x)) === k)]).filter(x => x[1].length);
+  return {
+    async klines(sym, tf, total) {
+      if (isTV(sym)) throw new Error('Los símbolos de TradingView sólo se pueden mirar en el gráfico principal.');
+      const seen = new Map(); (await de(sym).klines(sym, tf, total)).forEach(b => { if (isFinite(b.t) && isFinite(b.c)) seen.set(b.t, b); });   // sin velas repetidas y en orden
+      return [...seen.values()].sort((a, b) => a.t - b.t).slice(-total);
+    },
+    // onBar(clave, vela, cerrada) y onState(claves, conectado). Devuelve la función que corta todo
+    stream(keys, onBar, onState) {
+      let off = false; const cortes = porFuente(keys, x => x).map(([k, ks]) => F[k].stream(ks, (...a) => { if (!off) onBar(...a); }, (up) => { if (!off) onState(ks, up); }));
+      return () => { off = true; cortes.forEach(f => f()); };
+    },
+    async ticks(syms) { const out = {}; await Promise.allSettled(porFuente(syms, x => x).map(async ([k, L]) => Object.assign(out, await F[k].ticks(L)))); return out; },
+    async list() { const K = ['HL', 'BY', 'KR'], r = await Promise.allSettled(K.map(k => F[k].list())); return { list: r.flatMap(x => x.value || []), fallas: K.filter((k, i) => r[i].status === 'rejected').map(k => SRC_NAMES[k]) }; },
+    clave: TD.clave, FIAT,
+  };
+})();
+
+/* Gráfico incrustado de TradingView, encima del propio, para los símbolos TV: */
+const TVGraf = (() => {
+  const SOLO_DIA = /^TV:(XETR|FWB|MIL|SIX|SSE|SZSE|BSE|IDX|GPW):/;   // bolsas que incrustadas sólo dan velas diarias
+  const IV = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }; let box = null, actual = '';
+  function show(sym, tf) {
+    if (!box) { box = document.createElement('div'); box.id = 'tvGraf'; $('#charts').appendChild(box); }
+    const k = sym + '|' + tf; box.hidden = false; if (k === actual) return; actual = k;
+    box.innerHTML = '<div class="tvnota">Gráfico de TradingView, sólo para mirar: tus indicadores, dibujos, alertas y backtest no se aplican.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://es.tradingview.com/" rel="noopener nofollow" target="_blank">Gráfico de TradingView</a></div></div>';
+    const s = document.createElement('script'); s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
+    s.textContent = JSON.stringify({ autosize: true, symbol: sym.slice(3), interval: SOLO_DIA.test(sym) && !/^1[dw]$/.test(tf) ? 'D' : IV[tf] || '60', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC', theme: 'dark', style: '1', locale: 'es', allow_symbol_change: true, hide_side_toolbar: esCel(), save_image: false, calendar: false, support_host: 'https://www.tradingview.com' });
+    s.onerror = () => { actual = ''; box.firstChild.textContent = 'No se pudo cargar el gráfico de TradingView. Revisá la conexión o si el navegador bloquea contenido de otros sitios.'; };
+    box.lastChild.appendChild(s);
+  }
+  function hide() { actual = ''; if (box) { box.hidden = true; box.innerHTML = ''; } }
+  return { show, hide };
+})();
 
 /* ---------- Catálogo de indicadores ---------- */
 const IND = {
@@ -3265,7 +3504,7 @@ function renderLegends(idx) {
   const i = idx === null || idx === undefined ? D.c.length - 1 : idx;
   const up = D.c[i] >= D.o[i], cls = up ? 'pos' : 'neg';
   const prev = i > 0 ? D.c[i - 1] : D.o[i], ch = D.c[i] - prev, chp = ch / prev * 100;
-  let h = `<div class="row"><span class="ttl">${esc(S.symbol)} · ${esc(TFS.find(x => x[0] === S.tf)?.[1] || S.tf)} · ${S.src === 'csv' ? 'CSV' : isFut(S.symbol) ? 'Binance Futuros' : 'Binance'}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
+  let h = `<div class="row"><span class="ttl">${esc(S.symbol)} · ${esc(TFS.find(x => x[0] === S.tf)?.[1] || S.tf)} · ${S.src === 'csv' ? 'CSV' : srcName(S.symbol)}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
     <button class="lg" data-legtoggle title="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores" aria-label="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores">${S.legendShow ? '▾' : '▸'}</button>
     <span class="ohlc ${cls}"><span><b>A</b>${fp(D.o[i])}</span><span><b>M</b>${fp(D.h[i])}</span><span><b>m</b>${fp(D.l[i])}</span><span><b>C</b>${fp(D.c[i])}</span><span>${ch >= 0 ? '+' : ''}${fp(ch)} (${ch >= 0 ? '+' : ''}${chp.toFixed(2)}%)</span></span></div>`;
   if (!S.legendShow) { CAJA.leg.innerHTML = h; panes.forEach(p => { p.legend.innerHTML = ''; }); return; }
@@ -3322,6 +3561,7 @@ async function fetchJSON(path, fut = false) {
   throw lastErr;
 }
 async function fetchKlines(sym, tf, total) {
+  if (extOf(sym)) return Fuentes.klines(sym, tf, total);
   let out = [], end = null;
   while (out.length < total) {
     const lim = Math.min(1000, total - out.length), fut = isFut(sym);
@@ -3335,6 +3575,8 @@ async function fetchKlines(sym, tf, total) {
 }
 function normSymbol(v) {
   v = (v || '').toUpperCase().replace(/\s/g, '');
+  if (extOf(v)) return v.replace(/[^A-Z0-9:._!/&-]/g, '');
+  if (/^[A-Z0-9_]+:[A-Z0-9._!&-]+$/.test(v)) return 'TV:' + v;   // BOLSA:TICKER, como en TradingView
   const fut = /\.P$/.test(v);
   let s = v.replace(/\.P$/, '').replace(/[^A-Z0-9]/g, '');
   if (!s) return null;
@@ -3363,16 +3605,40 @@ const Picker = (() => {
     NG: 'Gas natural', HG: 'Cobre', COPPER: 'Cobre', USOIL: 'Petróleo WTI', UKOIL: 'Petróleo Brent',
     EUR: 'Euro', GBP: 'Libra esterlina', JPY: 'Yen', AUD: 'Dólar australiano', CHF: 'Franco suizo', CAD: 'Dólar canadiense',
   };
+  // Los más buscados de las bolsas que TradingView deja ver incrustadas. El resto se encuentra escribiéndolo.
+  const TVCAT = [['indices', 'Índice', 'FOREXCOM:SPXUSD=S&P 500|FOREXCOM:NSXUSD=Nasdaq 100|FOREXCOM:DJI=Dow Jones|OANDA:US2000USD=Russell 2000|CAPITALCOM:VIX=VIX, volatilidad|CAPITALCOM:DXY=Índice dólar|OANDA:DE30EUR=DAX 40, Alemania|OANDA:UK100GBP=FTSE 100, Reino Unido|OANDA:FR40EUR=CAC 40, Francia|OANDA:EU50EUR=Euro Stoxx 50|OANDA:ESPIXEUR=IBEX 35, España|OANDA:NL25EUR=AEX, Países Bajos|OANDA:CH20CHF=SMI, Suiza|OANDA:JP225USD=Nikkei 225, Japón|OANDA:HK33HKD=Hang Seng, Hong Kong|OANDA:CN50USD=China A50|OANDA:AU200AUD=ASX 200, Australia|OANDA:SG30SGD=Singapur 30|BMFBOVESPA:IBOV=Bovespa, Brasil|XETR:DAX=DAX 40, bolsa alemana|BME:IBC=IBEX 35, bolsa española|BSE:SENSEX=Sensex, India|SSE:000001=Shanghái Composite'],
+    ['bonos', 'Bono', 'OANDA:USB02YUSD=Bono de EE.UU. a 2 años|OANDA:USB05YUSD=Bono de EE.UU. a 5 años|OANDA:USB10YUSD=Bono de EE.UU. a 10 años|OANDA:USB30YUSD=Bono de EE.UU. a 30 años|OANDA:DE10YBEUR=Bund alemán a 10 años|OANDA:UK10YBGBP=Gilt británico a 10 años|NASDAQ:SHY=Bonos EE.UU. 1-3 años (ETF)|NASDAQ:IEF=Bonos EE.UU. 7-10 años (ETF)|NASDAQ:TLT=Bonos EE.UU. 20+ años (ETF)|NASDAQ:BND=Bonos EE.UU. total (ETF)|AMEX:AGG=Bonos EE.UU. agregado (ETF)|AMEX:LQD=Bonos corporativos (ETF)|AMEX:HYG=Bonos de alto rendimiento (ETF)|NASDAQ:EMB=Bonos emergentes (ETF)|AMEX:TIP=Bonos ajustados por inflación (ETF)'],
+    ['commodities', 'Commodity', 'OANDA:XAUUSD=Oro|OANDA:XAGUSD=Plata|OANDA:XPTUSD=Platino|OANDA:XPDUSD=Paladio|OANDA:XCUUSD=Cobre|OANDA:WTICOUSD=Petróleo WTI|OANDA:BCOUSD=Petróleo Brent|OANDA:NATGASUSD=Gas natural|OANDA:CORNUSD=Maíz|OANDA:WHEATUSD=Trigo|OANDA:SOYBNUSD=Soja|OANDA:SUGARUSD=Azúcar'],
+    ['divisas', 'Divisa', ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'AUDUSD', 'NZDUSD', 'EURGBP', 'EURJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'EURNZD', 'GBPJPY', 'GBPCHF', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'AUDNZD', 'AUDCAD', 'CADJPY', 'CHFJPY', 'NZDJPY', 'USDMXN', 'USDCNH', 'USDSEK', 'USDNOK', 'USDDKK', 'USDPLN', 'USDTRY', 'USDZAR', 'USDSGD', 'USDHKD', 'USDHUF', 'USDCZK', 'USDTHB', 'EURSEK', 'EURNOK', 'EURPLN', 'EURTRY'].map(x => 'OANDA:' + x).concat(['USDBRL', 'USDARS', 'USDCLP', 'USDCOP', 'USDPEN', 'USDUYU', 'USDPYG', 'USDBOB', 'USDINR', 'USDKRW', 'EURARS', 'EURBRL', 'BRLARS'].map(x => 'FX_IDC:' + x)).join('|')],
+    ['etf', 'ETF', 'AMEX:SPY=S&P 500|AMEX:VOO=S&P 500 Vanguard|AMEX:IVV=S&P 500 iShares|NASDAQ:QQQ=Nasdaq 100|AMEX:DIA=Dow Jones|AMEX:IWM=Russell 2000|AMEX:VTI=Todo EE.UU.|AMEX:VT=Todo el mundo|AMEX:VEA=Desarrollados|AMEX:VWO=Emergentes Vanguard|AMEX:EEM=Emergentes|AMEX:EFA=Europa y Asia|AMEX:EWZ=Brasil|AMEX:ARGT=Argentina|AMEX:ILF=América Latina|AMEX:EWW=México|AMEX:FXI=China|AMEX:KWEB=Internet de China|AMEX:INDA=India|AMEX:EWJ=Japón|AMEX:GLD=Oro|AMEX:IAU=Oro iShares|AMEX:SLV=Plata|AMEX:GDX=Mineras de oro|AMEX:GDXJ=Mineras de oro chicas|AMEX:USO=Petróleo|AMEX:UNG=Gas natural|AMEX:DBA=Agro|AMEX:XLK=Tecnología|AMEX:XLF=Financieras|AMEX:XLE=Energía|AMEX:XLV=Salud|AMEX:XLY=Consumo discrecional|AMEX:XLP=Consumo básico|AMEX:XLI=Industriales|AMEX:XLU=Servicios públicos|AMEX:XLB=Materiales|AMEX:XLRE=Inmobiliario|AMEX:XLC=Comunicaciones|NASDAQ:SMH=Semiconductores|NASDAQ:SOXX=Semiconductores iShares|AMEX:XBI=Biotecnología|AMEX:URA=Uranio|AMEX:LIT=Litio|AMEX:ARKK=ARK Innovation|AMEX:VNQ=Bienes raíces|AMEX:SCHD=Dividendos|AMEX:VIG=Dividendos crecientes|NASDAQ:TQQQ=Nasdaq 100 x3|NASDAQ:SQQQ=Nasdaq 100 inverso x3|AMEX:SOXL=Semiconductores x3|AMEX:UPRO=S&P 500 x3|NASDAQ:IBIT=Bitcoin iShares|NASDAQ:ETHA=Ethereum iShares'],
+    ['acciones', 'Acción', 'NASDAQ:AAPL=Apple|NASDAQ:MSFT=Microsoft|NASDAQ:NVDA=Nvidia|NASDAQ:AMZN=Amazon|NASDAQ:GOOGL=Alphabet (Google)|NASDAQ:META=Meta (Facebook)|NASDAQ:TSLA=Tesla|NASDAQ:AVGO=Broadcom|NASDAQ:NFLX=Netflix|NASDAQ:COST=Costco|NASDAQ:AMD=AMD|NASDAQ:INTC=Intel|NASDAQ:QCOM=Qualcomm|NASDAQ:MU=Micron|NASDAQ:AMAT=Applied Materials|NASDAQ:LRCX=Lam Research|NASDAQ:KLAC=KLA|NASDAQ:TXN=Texas Instruments|NASDAQ:ADI=Analog Devices|NASDAQ:MRVL=Marvell|NASDAQ:ARM=Arm|NASDAQ:ASML=ASML|NASDAQ:SMCI=Super Micro|NASDAQ:ADBE=Adobe|NASDAQ:CSCO=Cisco|NASDAQ:INTU=Intuit|NASDAQ:PANW=Palo Alto Networks|NASDAQ:CRWD=CrowdStrike|NASDAQ:FTNT=Fortinet|NASDAQ:ADP=ADP|NASDAQ:BKNG=Booking|NASDAQ:ABNB=Airbnb|NASDAQ:SBUX=Starbucks|NASDAQ:MDLZ=Mondelez|NASDAQ:GILD=Gilead|NASDAQ:AMGN=Amgen|NASDAQ:REGN=Regeneron|NASDAQ:VRTX=Vertex|NASDAQ:MRNA=Moderna|NASDAQ:ISRG=Intuitive Surgical|NASDAQ:CMCSA=Comcast|NASDAQ:TMUS=T-Mobile|NASDAQ:PYPL=PayPal|NASDAQ:COIN=Coinbase|NASDAQ:MSTR=Strategy (MicroStrategy)|NASDAQ:HOOD=Robinhood|NASDAQ:MARA=MARA|NASDAQ:RIOT=Riot Platforms|NASDAQ:PDD=PDD (Temu)|NASDAQ:JD=JD.com|NASDAQ:BIDU=Baidu|NASDAQ:MELI=Mercado Libre|NASDAQ:GGAL=Grupo Galicia (ADR)|NASDAQ:EA=Electronic Arts|NASDAQ:LULU=Lululemon|NASDAQ:MAR=Marriott|NASDAQ:CSX=CSX|NASDAQ:DKNG=DraftKings|NASDAQ:RIVN=Rivian|NASDAQ:LCID=Lucid|NASDAQ:ROKU=Roku|NASDAQ:ZM=Zoom|NASDAQ:DDOG=Datadog|NASDAQ:MDB=MongoDB|NASDAQ:TEAM=Atlassian|NASDAQ:RKLB=Rocket Lab|NASDAQ:SOFI=SoFi|'
+      + 'NYSE:BRK.B=Berkshire Hathaway|NYSE:JPM=JPMorgan|NYSE:BAC=Bank of America|NYSE:WFC=Wells Fargo|NYSE:C=Citigroup|NYSE:GS=Goldman Sachs|NYSE:MS=Morgan Stanley|NYSE:BLK=BlackRock|NYSE:V=Visa|NYSE:MA=Mastercard|NYSE:AXP=American Express|NYSE:LLY=Eli Lilly|NYSE:JNJ=Johnson & Johnson|NYSE:PFE=Pfizer|NYSE:MRK=Merck|NYSE:ABBV=AbbVie|NYSE:UNH=UnitedHealth|NYSE:TMO=Thermo Fisher|NYSE:ABT=Abbott|NYSE:BMY=Bristol Myers Squibb|NYSE:CVS=CVS Health|NYSE:XOM=ExxonMobil|NYSE:CVX=Chevron|NYSE:COP=ConocoPhillips|NYSE:SLB=SLB|NYSE:OXY=Occidental|NYSE:HD=Home Depot|NYSE:LOW=Lowe\'s|NYSE:TGT=Target|NYSE:NKE=Nike|NYSE:MCD=McDonald\'s|NYSE:KO=Coca-Cola|NYSE:PG=Procter & Gamble|NYSE:PM=Philip Morris|NYSE:MO=Altria|NYSE:DIS=Disney|NYSE:T=AT&T|NYSE:VZ=Verizon|NYSE:BA=Boeing|NYSE:CAT=Caterpillar|NYSE:DE=Deere|NYSE:GE=GE Aerospace|NYSE:RTX=RTX|NYSE:LMT=Lockheed Martin|NYSE:UPS=UPS|NYSE:FDX=FedEx|NYSE:MMM=3M|NYSE:F=Ford|NYSE:GM=General Motors|NYSE:CRM=Salesforce|NYSE:NOW=ServiceNow|NYSE:IBM=IBM|NYSE:UBER=Uber|NYSE:SNOW=Snowflake|NYSE:NET=Cloudflare|NYSE:DELL=Dell|NYSE:HPQ=HP|NYSE:SPOT=Spotify|NYSE:RBLX=Roblox|NYSE:RDDT=Reddit|NYSE:SNAP=Snap|NYSE:PINS=Pinterest|NYSE:GME=GameStop|NYSE:AMC=AMC|NYSE:CCL=Carnival|NYSE:DAL=Delta|NYSE:FCX=Freeport-McMoRan|NYSE:NEM=Newmont|NYSE:BABA=Alibaba|NYSE:TSM=TSMC|NYSE:NIO=NIO|NYSE:NVO=Novo Nordisk|NYSE:SONY=Sony|NYSE:TM=Toyota|NYSE:VALE=Vale (ADR)|NYSE:PBR=Petrobras (ADR)|NYSE:ITUB=Itaú (ADR)|NYSE:BBD=Bradesco (ADR)|NYSE:NU=Nubank|NYSE:ABEV=Ambev (ADR)|NYSE:YPF=YPF (ADR)|NYSE:PAM=Pampa Energía (ADR)|NYSE:BMA=Banco Macro (ADR)|NYSE:BBAR=BBVA Argentina (ADR)|NYSE:SUPV=Supervielle (ADR)|NYSE:CEPU=Central Puerto (ADR)|NYSE:LOMA=Loma Negra (ADR)|NYSE:TGS=Transportadora de Gas del Sur (ADR)|NYSE:TEO=Telecom Argentina (ADR)|NYSE:EDN=Edenor (ADR)|NYSE:CRESY=Cresud (ADR)|NYSE:IRS=IRSA (ADR)|NYSE:VIST=Vista Energy|NYSE:GLOB=Globant|NYSE:DESP=Despegar|'
+      + 'BCBA:GGAL=Grupo Galicia|BCBA:YPFD=YPF|BCBA:PAMP=Pampa Energía|BCBA:BMA=Banco Macro|BCBA:BBAR=BBVA Argentina|BCBA:SUPV=Supervielle|BCBA:VALO=Grupo Valores|BCBA:TXAR=Ternium Argentina|BCBA:ALUA=Aluar|BCBA:LOMA=Loma Negra|BCBA:CEPU=Central Puerto|BCBA:EDN=Edenor|BCBA:TRAN=Transener|BCBA:TGSU2=Transportadora de Gas del Sur|BCBA:TGNO4=Transportadora de Gas del Norte|BCBA:TECO2=Telecom Argentina|BCBA:CVH=Cablevisión Holding|BCBA:CRES=Cresud|BCBA:IRSA=IRSA|BCBA:COME=Comercial del Plata|BCBA:BYMA=BYMA|BCBA:MIRG=Mirgor|BCBA:LEDE=Ledesma|BCBA:AAPL=Apple (CEDEAR)|BCBA:TSLA=Tesla (CEDEAR)|BCBA:NVDA=Nvidia (CEDEAR)|BCBA:MELI=Mercado Libre (CEDEAR)|BCBA:KO=Coca-Cola (CEDEAR)|BCBA:SPY=S&P 500 (CEDEAR)|'
+      + 'BMFBOVESPA:PETR4=Petrobras|BMFBOVESPA:VALE3=Vale|BMFBOVESPA:ITUB4=Itaú|BMFBOVESPA:BBDC4=Bradesco|BMFBOVESPA:BBAS3=Banco do Brasil|BMFBOVESPA:ABEV3=Ambev|BMFBOVESPA:WEGE3=WEG|BMFBOVESPA:MGLU3=Magazine Luiza|BMFBOVESPA:B3SA3=B3|'
+      + 'XETR:SAP=SAP|XETR:SIE=Siemens|XETR:ALV=Allianz|XETR:DTE=Deutsche Telekom|XETR:BMW=BMW|XETR:MBG=Mercedes-Benz|XETR:VOW3=Volkswagen|XETR:ADS=Adidas|XETR:BAS=BASF|XETR:BAYN=Bayer|XETR:DBK=Deutsche Bank|XETR:RHM=Rheinmetall|BME:ITX=Inditex (Zara)|BME:SAN=Banco Santander|BME:BBVA=BBVA|BME:IBE=Iberdrola|BME:TEF=Telefónica|BME:REP=Repsol|BME:CABK=CaixaBank|MIL:ENI=Eni|MIL:ENEL=Enel|MIL:ISP=Intesa Sanpaolo|MIL:UCG=UniCredit|MIL:RACE=Ferrari|SIX:NESN=Nestlé|SIX:NOVN=Novartis|SIX:ROG=Roche|SIX:UBSG=UBS|OMXCOP:NOVO_B=Novo Nordisk|OMXSTO:VOLV_B=Volvo|TSX:SHOP=Shopify|TSX:RY=Royal Bank of Canada|TSX:ENB=Enbridge|ASX:BHP=BHP|ASX:CBA=Commonwealth Bank|SSE:600519=Kweichow Moutai|SZSE:002594=BYD|BSE:RELIANCE=Reliance'],
+  ];
   const COMMOD = new Set(['XAU', 'XAG', 'XPT', 'XPD', 'CL', 'WTI', 'BRENT', 'BZ', 'NATGAS', 'NG', 'HG', 'COPPER', 'USOIL', 'UKOIL', 'OIL', 'GAS', 'COCOA', 'COFFEE', 'WHEAT', 'CORN', 'SUGAR']);
   const ETFS = new Set(['SPY', 'QQQ', 'IWM', 'DIA', 'GLD', 'SLV', 'GDX', 'GDXJ', 'USO', 'ARKK', 'TLT', 'XLE', 'XLF', 'SMH', 'SOXX', 'EEM', 'EWZ', 'VOO', 'VTI', 'LYTE', 'URA', 'KWEB', 'FXI', 'TQQQ', 'SQQQ', 'IBIT', 'BITO', 'ETHA']);
   const FXC = new Set(['EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CHF', 'CAD', 'CNH', 'MXN', 'BRL', 'USD']);
-  const CATS = [['all', 'Todo'], ['fav', 'Favoritos'], ['cripto', 'Cripto'], ['acciones', 'Acciones'], ['commodities', 'Commodities'], ['etf', 'ETF e índices'], ['divisas', 'Divisas']];
-  const CLBL = { cripto: 'Cripto', acciones: 'Acción', commodities: 'Commodity', etf: 'ETF', divisas: 'Divisa' };
+  const CATS = [['all', 'Todo'], ['fav', 'Favoritos'], ['cripto', 'Cripto'], ['acciones', 'Acciones'], ['indices', 'Índices'], ['divisas', 'Divisas'], ['commodities', 'Commodities'], ['etf', 'ETF'], ['bonos', 'Bonos']];
+  const CLBL = { cripto: 'Cripto', acciones: 'Acción', commodities: 'Commodity', etf: 'ETF', divisas: 'Divisa', indices: 'Índice', bonos: 'Bono' };
   const STABLE = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|USD1|EUR|EURI|AEUR|PYUSD|USDE|XUSD|BFUSD|RLUSD)USDT$/;
-  let list = store.get('symCache', null)?.list || null, loading = null, errs = [], cat = 'all', q = '', hi = 0, cb = null;
+  const VER = 2, guardada = () => { const c = store.get('symCache', null); return c && c.ver === VER ? c : null; };
+  let list = guardada()?.list || null, loading = null, errs = [], cat = 'all', q = '', hi = 0, cb = null, conTV = false;
   let favs = store.get('favs', ['BTCUSDT', 'ETHUSDT', 'XAUUSDT.P']);
-  const baseOf = (sym) => baseSym(sym).replace(/(USDT|USDC|FDUSD|BTC|ETH|BNB|EUR|TRY|BRL|ARS)$/, '');
-  const name = (sym) => NAMES[baseOf(sym)] || '';
+  const QUOTE = new RegExp('(' + QUOTES.join('|') + ')$');
+  Object.assign(NAMES, { SP500: 'S&P 500', XYZ100: 'Nasdaq 100', JP225: 'Nikkei 225', KR200: 'KOSPI 200', NIFTY: 'Nifty 50, India', GOLD: 'Oro', SILVER: 'Plata', PLATINUM: 'Platino', PALLADIUM: 'Paladio', BRENTOIL: 'Petróleo Brent', HO: 'Gasoil de calefacción',
+    '2Y': 'Tasa de EE.UU. a 2 años', '10Y': 'Tasa de EE.UU. a 10 años', '30Y': 'Tasa de EE.UU. a 30 años', SMSN: 'Samsung', SKHX: 'SK Hynix', HYUNDAI: 'Hyundai', SOFTBANK: 'SoftBank', KIOXIA: 'Kioxia', RELIANCE: 'Reliance', EWY: 'Corea del Sur (ETF)', EWJ: 'Japón (ETF)', EWT: 'Taiwán (ETF)' });
+  const MON = { USD: 'Dólar', EUR: 'Euro', GBP: 'Libra', JPY: 'Yen', CHF: 'Franco suizo', CAD: 'Dólar canadiense', AUD: 'Dólar australiano', NZD: 'Dólar neozelandés', MXN: 'Peso mexicano', BRL: 'Real', ARS: 'Peso argentino', CNH: 'Yuan', SEK: 'Corona sueca', NOK: 'Corona noruega', DKK: 'Corona danesa', PLN: 'Esloti', TRY: 'Lira turca', ZAR: 'Rand', SGD: 'Dólar de Singapur', HKD: 'Dólar de Hong Kong', HUF: 'Forinto', CZK: 'Corona checa', THB: 'Baht', CLP: 'Peso chileno', COP: 'Peso colombiano', PEN: 'Sol peruano', UYU: 'Peso uruguayo', PYG: 'Guaraní', BOB: 'Boliviano', INR: 'Rupia', KRW: 'Won' };
+  const parFx = (b) => { const m = /^([A-Z]{3})\/?([A-Z]{3})$/.exec(b); return m && MON[m[1]] && MON[m[2]] ? MON[m[1]] + ' / ' + MON[m[2]] : ''; };
+  const TVL = TVCAT.flatMap(([c, , txt]) => txt.split('|').map(x => { const [s, n] = x.split('='), b = s.split(':')[1]; return { sym: 'TV:' + s, cat: c, n: n || parFx(b), last: null, chg: null, vol: 0 }; })), TVN = Object.fromEntries(TVL.map(x => [x.sym, x.n]));
+  // con la clave de Twelve Data, las acciones y ETF de EE.UU. y las divisas del catálogo se abren con velas propias
+  const conClave = (x) => { const m = /^TV:(NASDAQ|NYSE|AMEX|OANDA|FX_IDC):(.+)$/.exec(x.sym); if (!m) return x; if (/^(OANDA|FX_IDC)$/.test(m[1])) return x.cat === 'divisas' ? { ...x, sym: 'TD:' + m[2].slice(0, 3) + '/' + m[2].slice(3) } : x; return { ...x, sym: 'TD:' + m[2] }; };
+  const catalogo = () => Fuentes.clave() ? TVL.map(conClave).filter(x => conTV || !isTV(x.sym)) : conTV ? TVL : [];
+  // la parte que se reconoce: BTC de BTCUSDT, SP500 de HL:SP500, 10Y de HL:PARA.10Y, AAPL de TV:NASDAQ:AAPL
+  const baseOf = (sym) => { const x = extOf(sym); if (!x) return baseSym(sym).replace(/^(.+?)$/, m => m.replace(QUOTE, '') || m); const s = sym.slice(3); return x === 'TV' ? s.split(':').pop() : x === 'HL' ? s.split('.').pop() : x === 'BY' ? s.replace(/USDT$/, '') : s; };
+  const resto = (sym) => { const x = extOf(sym); return !x ? sym.slice(baseOf(sym).length) : x === 'TV' ? sym.slice(3).split(':').slice(0, -1).join(':') : SRC_NAMES[x]; };
+  const name = (sym) => { const b = baseOf(sym); return TVN[sym] || (extOf(sym) === 'TD' && (TVL.find(x => conClave(x).sym === sym) || {}).n) || NAMES[b] || (extOf(sym) ? parFx(b) : ''); };
   function catOf(s) {
     const sub = [].concat(s.underlyingSubType || [], s.underlyingType || []).join(' ').toLowerCase(), b = s.baseAsset || s.symbol.replace(/USDT$/, '');
     if (/commod|metal|energy|oil|gold|silver|agri/.test(sub) || COMMOD.has(b)) return 'commodities';
@@ -3381,49 +3647,53 @@ const Picker = (() => {
     return 'acciones';
   }
   async function loadList(force) {
-    const cached = store.get('symCache', null);
+    const cached = guardada();
     if (!force && cached && Date.now() - cached.t < 6 * 36e5 && list) return list;
     if (loading) return loading;
     loading = (async () => {
       errs = [];
-      const [spot, fInfo, fTick] = await Promise.allSettled([fetchJSON('/api/v3/ticker/24hr'), fetchJSON('/fapi/v1/exchangeInfo', true), fetchJSON('/fapi/v1/ticker/24hr', true)]);
+      const [spot, fInfo, fTick, otras] = await Promise.allSettled([fetchJSON('/api/v3/ticker/24hr'), fetchJSON('/fapi/v1/exchangeInfo', true), fetchJSON('/fapi/v1/ticker/24hr', true), Fuentes.list()]);
       const out = [];
       if (spot.status === 'fulfilled') {
+        const px = Object.fromEntries(spot.value.map(t => [t.symbol, +t.lastPrice])), enUsdt = (m) => /^(USD|FDUSD|TUSD|DAI)/.test(m) ? 1 : px[m + 'USDT'] || (px['USDT' + m] ? 1 / px['USDT' + m] : 0);   // para ordenar por volumen
         for (const t of spot.value) {
-          if (!t.symbol.endsWith('USDT') || STABLE.test(t.symbol) || !(+t.quoteVolume > 0) || +t.count === 0) continue;
-          out.push({ sym: t.symbol, cat: 'cripto', last: +t.lastPrice, chg: +t.priceChangePercent, vol: +t.quoteVolume });
+          const m = (QUOTE.exec(t.symbol) || [])[1]; if (!m || !/^[A-Z0-9]+$/.test(t.symbol)) continue;
+          if (STABLE.test(t.symbol) || !(+t.quoteVolume > 0) || +t.count === 0) continue;
+          out.push({ sym: t.symbol, cat: 'cripto', last: +t.lastPrice, chg: +t.priceChangePercent, vol: +t.quoteVolume * enUsdt(m) });
         }
       } else errs.push('cripto');
       if (fInfo.status === 'fulfilled') {
         const tick = {}; if (fTick.status === 'fulfilled') fTick.value.forEach(t => { tick[t.symbol] = t; });
         for (const s of fInfo.value.symbols || []) {
-          if (s.status !== 'TRADING' || s.quoteAsset !== 'USDT') continue;
+          if (s.status !== 'TRADING' || !/^USD[TC]$/.test(s.quoteAsset) || !/^[A-Z0-9]+$/.test(s.symbol)) continue;
           const tradfi = /TRADIFI|TRADFI/i.test(String(s.contractType)) || (s.underlyingType && !/COIN|PREMARKET|INDEX/i.test(s.underlyingType));
-          if (!tradfi) continue;
+          if (!tradfi && s.contractType !== 'PERPETUAL') continue;
           const t = tick[s.symbol] || {};
-          out.push({ sym: s.symbol + '.P', cat: catOf(s), last: +t.lastPrice || null, chg: +t.priceChangePercent || 0, vol: +t.quoteVolume || 0 });
+          out.push({ sym: s.symbol + '.P', cat: tradfi ? catOf(s) : 'cripto', last: +t.lastPrice || null, chg: +t.priceChangePercent || 0, vol: +t.quoteVolume || 0 });
         }
       } else errs.push('acciones y commodities');
+      if (otras.status === 'fulfilled') { out.push(...otras.value.list); errs.push(...otras.value.fallas); }
       out.sort((x, y) => y.vol - x.vol);
-      if (out.length) { list = out; try { store.set('symCache', { t: Date.now(), list: out }); } catch {} }
+      if (out.length) { list = out; try { store.set('symCache', { t: Date.now(), ver: VER, list: out }); } catch {} }
       loading = null; return list;
     })();
     return loading;
   }
+  const sinTilde = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function score(it, qq) {
-    const b = baseOf(it.sym), s = it.sym, n = (NAMES[b] || '').toLowerCase();
+    const b = baseOf(it.sym), s = it.sym, n = sinTilde(name(s)); qq = sinTilde(qq);
     if (!qq) return 0;
     if (b === qq.toUpperCase()) return 0;
     if (b.startsWith(qq.toUpperCase())) return 1;
     if (n.startsWith(qq)) return 2;
     if (s.includes(qq.toUpperCase())) return 3;
-    if (n.includes(qq)) return 4;
+    if ((' ' + n.replace(/[^a-z0-9&]+/g, ' ')).includes(' ' + qq)) return 4;   // al principio de una palabra: "oro" no es "corona"
     return -1;
   }
   function results() {
     const qq = q.trim().toLowerCase();
-    let L2 = (list || []).filter(it => cat === 'all' || (cat === 'fav' ? favs.includes(it.sym) : it.cat === cat));
-    if (cat === 'fav') favs.forEach(f => { if (!L2.find(x => x.sym === f)) L2.push({ sym: f, cat: isFut(f) ? 'acciones' : 'cripto', last: null, chg: null, vol: 0 }); });
+    let L2 = [...(list || []), ...catalogo()].filter(it => cat === 'all' || (cat === 'fav' ? favs.includes(it.sym) : it.cat === cat));
+    if (cat === 'fav') favs.forEach(f => { if (!L2.find(x => x.sym === f)) { if (conTV || !isTV(f)) L2.push({ sym: f, cat: (TVL.find(x => x.sym === f || conClave(x).sym === f) || {}).cat || (isFut(f) || extOf(f) ? 'acciones' : 'cripto'), last: null, chg: null, vol: 0 }); } });
     if (qq) L2 = L2.map(it => [score(it, qq), it]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0] || y[1].vol - x[1].vol).map(x => x[1]);
     else if (cat === 'all') L2 = [...L2.filter(x => favs.includes(x.sym)), ...L2.filter(x => !favs.includes(x.sym))];
     return L2.slice(0, 250);
@@ -3433,15 +3703,17 @@ const Picker = (() => {
     const R = results(), box = $('#plist');
     hi = Math.min(hi, Math.max(0, R.length - 1));
     let h = '';
-    if (!list && loading) h = `<p class="hint" style="padding:14px">Cargando la lista de Binance…</p>`;
+    if (!list && loading) h = `<p class="hint" style="padding:14px">Cargando la lista de símbolos…</p>`;
     if (errs.length) h += `<p class="hint" style="padding:8px 12px;color:var(--down)">No se pudo cargar: ${errs.join(' y ')}. Podés escribir el símbolo igual (las acciones y commodities terminan en .P, por ejemplo TSLAUSDT.P).</p>`;
-    const typed = /^[a-z0-9.]{2,14}$/i.test(q.trim()) ? normSymbol(q) : null;
+    const qt = q.trim().toUpperCase(), typed = /^[A-Z0-9.]{2,14}$/.test(qt) || extOf(qt) || (conTV && qt.includes(':')) ? normSymbol(q) : null, libre = /^[A-Z0-9._!&/-]{1,20}$/.test(qt) ? qt : null;
     h += R.map((it, k) => `<div class="prow ${k === hi ? 'on' : ''}" data-psym="${esc(it.sym)}" role="option" aria-selected="${k === hi}">
       <button class="pstar ${favs.includes(it.sym) ? 'fav' : ''}" data-fav="${esc(it.sym)}" aria-label="${favs.includes(it.sym) ? 'Quitar de favoritos' : 'Agregar a favoritos'}">${favs.includes(it.sym) ? '★' : '☆'}</button>
-      <div class="pmain"><b>${esc(baseOf(it.sym))}<small>${esc(it.sym.replace(baseOf(it.sym), ''))}</small></b><span>${esc(NAMES[baseOf(it.sym)] || '')}</span></div>
+      <div class="pmain"><b>${esc(baseOf(it.sym))}<small>${extOf(it.sym) ? ' ' : ''}${esc(resto(it.sym))}</small></b><span>${esc(name(it.sym))}</span></div>
       <span class="pcat c-${it.cat}">${CLBL[it.cat]}</span>
-      <div class="ppx"><b>${fmtP(it.last)}</b><span class="${it.chg > 0 ? 'pos' : it.chg < 0 ? 'neg' : ''}">${it.chg !== null && isFinite(it.chg) && it.last ? (it.chg > 0 ? '+' : '') + it.chg.toFixed(2) + '%' : ''}</span></div></div>`).join('');
+      <div class="ppx"><b>${isTV(it.sym) ? '<i class="tvv">Ver en TradingView</i>' : fmtP(it.last)}</b><span class="${it.chg > 0 ? 'pos' : it.chg < 0 ? 'neg' : ''}">${it.chg !== null && isFinite(it.chg) && it.last ? (it.chg > 0 ? '+' : '') + it.chg.toFixed(2) + '%' : ''}</span></div></div>`).join('');
     if (typed && !R.find(x => x.sym === typed)) h += `<div class="prow" data-psym="${esc(typed)}" role="option"><span class="pstar"></span><div class="pmain"><b>${esc(typed)}</b><span>Usar este símbolo tal cual${R.length ? '' : ' (no está en la lista)'}</span></div></div>`;
+    if (libre && Fuentes.clave()) h += `<div class="prow" data-psym="${esc('TD:' + libre)}" role="option"><span class="pstar"></span><div class="pmain"><b>${esc(libre)}<small> Twelve Data</small></b><span>Acción o ETF de EE.UU., o divisa (EUR/USD), con tus indicadores</span></div></div>`;
+    if (libre && conTV) h += `<div class="prow" data-psym="${esc('TV:' + libre)}" role="option"><span class="pstar"></span><div class="pmain"><b>${esc(libre)}<small> TradingView</small></b><span>Buscar «${esc(libre)}» en todas las bolsas de TradingView</span></div></div>`;
     if (!R.length && list && !q.trim()) h += `<p class="hint" style="padding:14px">${cat === 'fav' ? 'Tocá la ☆ de cualquier símbolo para agregarlo a favoritos.' : 'No hay símbolos en esta categoría.'}</p>`;
     box.innerHTML = h;
     const on = box.querySelector('.prow.on'); on && on.scrollIntoView({ block: 'nearest' });
@@ -3449,11 +3721,13 @@ const Picker = (() => {
   function renderTabs() { $('#ptabs').innerHTML = CATS.map(([k, l]) => `<button data-pcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join(''); }
   LabSync.live('lab:favs', () => { favs = store.get('favs', favs); try { Watch.tick(); Watch.render(); } catch {} if (!$('#pick').hidden) renderList(); });
   function toggleFav(s) { favs = favs.includes(s) ? favs.filter(x => x !== s) : [...favs, s]; store.set('favs', favs); try { Watch.tick(); Watch.render(); } catch {} }
-  function open(callback, current, typed = '') {
-    cb = callback; q = typed; hi = 0; $('#pq').value = typed; $('#pick').hidden = false; renderTabs(); renderList();
+  // tv: también los que sólo se pueden mirar en TradingView (para el gráfico principal y la lista)
+  function open(callback, current, typed = '', tv = false) {
+    cb = callback; conTV = tv; pie(); q = typed; hi = 0; $('#pq').value = typed; $('#pick').hidden = false; renderTabs(); renderList();
     if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => $('#pq').focus(), 30);
     loadList().then(renderList);
   }
+  function pie() { $('#pClave').textContent = Fuentes.clave() ? 'Clave de Twelve Data ✓' : 'Sumar acciones reales con tus indicadores'; }
   function close() { $('#pick').hidden = true; cb = null; }
   function choose(sym) { const f = cb; close(); if (f && sym) f(sym); }
   $('#pq').addEventListener('input', (e) => { q = e.target.value; hi = 0; renderList(); });
@@ -3469,6 +3743,11 @@ const Picker = (() => {
     const t = e.target.closest('[data-pcat]'); if (t) { cat = t.dataset.pcat; hi = 0; renderTabs(); renderList(); return; }
     const f = e.target.closest('[data-fav]');
     if (f) { toggleFav(f.dataset.fav); renderList(); return; }
+    if (e.target.closest('#pClave')) {
+      ask('Clave de Twelve Data', { value: Fuentes.clave(), type: 'password', ok: 'Guardar', text: 'Con una clave gratuita, las acciones y ETF de EE.UU. y las divisas se abren con tus indicadores, dibujos y backtest. Se crea en twelvedata.com. Queda guardada sólo en este navegador. Vacía: se borra.' })
+        .then(v => { if (v === null || v === undefined) return; store.set('tdKey', v.trim()); pie(); renderList(); if (extOf(S.symbol) === 'TD') load(); });
+      return;
+    }
     if (e.target.closest('#pRefresh')) { loadList(true).then(renderList); renderList(); return; }
     const r = e.target.closest('[data-psym]'); if (r) choose(r.dataset.psym);
   });
@@ -3476,7 +3755,7 @@ const Picker = (() => {
   document.addEventListener('click', (e) => {
     const inp = e.target.closest('input[data-pick]'); if (!inp) return;
     e.preventDefault(); inp.blur();
-    open((sym) => { inp.value = sym; inp.dispatchEvent(new Event('change', { bubbles: true })); }, inp.value);
+    open((sym) => { inp.value = sym; inp.dispatchEvent(new Event('change', { bubbles: true })); }, inp.value, '', inp.id === 'symbol');
   });
   return { open, name, loadList, toggleFav, fmtP, favs: () => favs };
 })();
@@ -3489,24 +3768,26 @@ function reportErr(where, e) {
 async function load(keepView = false) {
   const id = ++S.loadId;
   closeWS(); Multi.seguir();
-  $('#symbol').value = S.symbol; try { Watch.render(); } catch {}
+  $('#symbol').value = S.symbol.replace(/^TV:/, ''); try { Watch.render(); } catch {}
   if (!keepView) showOverlay(`<div class="spinner"></div><p>Cargando ${esc(S.symbol)} en ${esc(TFS.find(x => x[0] === S.tf)?.[1])}…</p>`);
-  setStatus('', 'Conectando');
+  if (isTV(S.symbol)) { S.src = 'tv'; S.bars = []; D = null; renderLegends(null); showOverlay(null); TVGraf.show(S.symbol, S.tf); setStatus('', 'TradingView'); try { runStrategy(); renderTester(); } catch {} return; }
+  TVGraf.hide(); setStatus('', 'Conectando');
   let bars;
   try {
     bars = await fetchKlines(S.symbol, S.tf, S.barsN);
     if (id !== S.loadId) return;
-    if (!bars.length) throw new Error('Binance no devolvió velas para ' + S.symbol);
+    if (!bars.length) throw new Error(srcName(S.symbol) + ' no devolvió velas para ' + S.symbol);
   } catch (e) {
     if (id !== S.loadId) return;
     const msg = String(e.message || e);
-    const invalid = /Invalid symbol/i.test(msg);
+    const invalid = /Invalid symbol/i.test(msg), ext = extOf(S.symbol);
     setStatus('err', invalid ? 'Par inválido' : 'Sin conexión');
-    showOverlay(invalid
+    showOverlay(ext ? `<h2>No se pudo cargar ${esc(S.symbol)}</h2><p>${esc(srcName(S.symbol))}: ${esc(msg)}</p><button class="btn ghost" id="retry">Reintentar</button>`
+      : invalid
       ? `<h2>No existe el par ${esc(S.symbol)} en Binance</h2><p>Probá con el formato BASE + COTIZACIÓN, por ejemplo SOLUSDT o ETHBTC.</p>`
       : `<h2>No se pudo conectar con Binance</h2><p>Este navegador no llega a la API de Binance. Abrí la app desde tu propio navegador o servidor, o importá velas exportadas de TradingView (menú del gráfico → Exportar datos del gráfico).</p>
          <button class="btn" onclick="document.getElementById('csv').click()">Importar CSV</button> <button class="btn ghost" id="retry">Reintentar</button>`);
-    const r = $('#retry'); r && (r.onclick = load);
+    const r = $('#retry'); r && (r.onclick = () => load());
     return;
   }
   // la conexión anduvo: si algo falla al dibujar, decir qué fue (antes se mostraba como "sin conexión")
@@ -3549,6 +3830,11 @@ function setBars(bars, fit, breve) {
 function closeWS() { if (S.ws) { S.ws.onclose = null; S.ws.close(); S.ws = null; } }
 function openWS(id, k = 0) {
   if (id !== S.loadId) return;
+  if (extOf(S.symbol)) {
+    const live = extOf(S.symbol) === 'TD' ? 'Cada 1 min' : 'En vivo';
+    S.ws = { close: Fuentes.stream([S.symbol + '|' + S.tf], (key, b, x) => { if (id === S.loadId) onBar(b, x); }, (ks, up) => { if (id === S.loadId) setStatus(up ? 'live' : '', up ? live : 'Histórico · reconectando'); }) };
+    return;
+  }
   let ws;
   const url = isFut(S.symbol) ? `${FWSS}/ws/${baseSym(S.symbol).toLowerCase()}@kline_${S.tf}` : WSS[k % WSS.length] + S.symbol.toLowerCase() + '@kline_' + S.tf;
   try { ws = new WebSocket(url); } catch { setStatus('', 'Histórico'); return; }
@@ -3557,9 +3843,9 @@ function openWS(id, k = 0) {
   ws.onmessage = (ev) => { try { onTick(JSON.parse(ev.data).k); } catch {} };
   ws.onclose = () => { if (id !== S.loadId) return; setStatus('', 'Histórico · reconectando'); setTimeout(() => openWS(id, k + 1), 3000); };
 }
-function onTick(k) {
-  if (!k || !S.bars.length) return;
-  const b = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V };
+function onTick(k) { if (k) onBar({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V }, k.x); }
+function onBar(b, cerrada) {
+  if (!S.bars.length) return;
   const last = S.bars[S.bars.length - 1];
   if (b.t === last.t) S.bars[S.bars.length - 1] = b;
   else if (b.t > last.t) S.bars.push(b);
@@ -3568,12 +3854,12 @@ function onTick(k) {
   D = columns(S.bars);
   Alerts.onPrice(b);
   Manual.onTick(b);
-  const closedIdx = k.x ? S.bars.length - 1 : isNew ? S.bars.length - 2 : null;
+  const closedIdx = cerrada ? S.bars.length - 1 : isNew ? S.bars.length - 2 : null;
   if (closedIdx !== null) setTimeout(() => Alerts.onBarClose(closedIdx), 0);
   if (isNew) { idxByTime.set(D.T[D.T.length - 1], D.T.length - 1); }
   candle.update({ time: toCT(b.t), open: b.o, high: b.h, low: b.l, close: b.c });
-  pulso(isNew || k.x);
-  if (isNew || k.x) runStrategy();
+  pulso(isNew || cerrada);
+  if (isNew || cerrada) runStrategy();
 }
 // indicadores: recalcular y actualizar el último punto
 function pulso(nueva) {
@@ -4257,14 +4543,14 @@ const Alerts = (() => {
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
   const conocida = (k) => k.startsWith('sig:') || !!SER[k];
-  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$/.test(a.sym);
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym);
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
   /* motor:fin */
 
   // por qué una alerta necesita la app abierta, o '' si la revisa el servidor
-  const soloAbierta = (a) => enServidor({ ...a, n: { push: true } }) ? '' : /\.P$/.test(a.sym) ? 'Binance no deja consultar los futuros, acciones y commodities (.P) desde el servidor.' : 'usa código propio, que no se puede ejecutar en el servidor.';
+  const soloAbierta = (a) => enServidor({ ...a, n: { push: true } }) ? '' : /\.P$/.test(a.sym) ? 'Binance no deja consultar los futuros, acciones y commodities (.P) desde el servidor.' : extOf(a.sym) ? 'el servidor sólo revisa los pares de Binance.' : 'usa código propio, que no se puede ejecutar en el servidor.';
   // lo que cambia vela a vela queda en este dispositivo: si viajara a la nube, dos dispositivos abiertos se pisarían todo el tiempo
   const VISTO = ['lastBar', 'lastChecked', 'lastVal'];
   let visto = store.get('alertSeen', {});
@@ -4477,7 +4763,7 @@ const Alerts = (() => {
   }
   function fill(a, msg, bar, v) {
     const dp = bar ? priceFormat(bar.c).precision : 2, f = (x) => x === undefined || x === null ? '' : (+x).toLocaleString('es-AR', { maximumFractionDigits: dp });
-    return msg.replace(/{{\s*(\w+)\s*}}/g, (m, k) => ({ ticker: a.sym, exchange: 'Binance', interval: tfLbl(a.tf), close: f(bar?.c), open: f(bar?.o), high: f(bar?.h), low: f(bar?.l),
+    return msg.replace(/{{\s*(\w+)\s*}}/g, (m, k) => ({ ticker: a.sym, exchange: { HL: 'Hyperliquid', BY: 'Bybit', KR: 'Kraken', TD: 'Twelve Data' }[a.sym.split(':')[0]] || 'Binance', interval: tfLbl(a.tf), close: f(bar?.c), open: f(bar?.o), high: f(bar?.h), low: f(bar?.l),
       volume: bar ? (+bar.v).toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '', time: bar ? fdate(bar.t) : '', timenow: fdate(Date.now()), plot: v !== undefined ? f(v) : '', name: a.name || summary(a), condicion: summary(a) })[k.toLowerCase()] ?? m);
   }
   const defMsg = (a) => `${summary(a)}. Precio {{close}}`;
@@ -5063,7 +5349,7 @@ const Manual = (() => {
       <p class="hint" id="mSum"></p>
       <button class="btn big ${F.side === 1 ? 'buy' : 'sell'}" id="mGo">${F.side === 1 ? 'Comprar' : 'Vender'} ${esc(base)}${F.type === 'market' ? ' a mercado' : ' con orden límite'}</button>
       <div class="merr" id="mErr"></div>
-      <p class="hint">Cuenta simulada: no se envían órdenes a Binance. Podés arrastrar las líneas de SL y TP en el gráfico, antes y después de abrir.</p>
+      <p class="hint">Cuenta simulada: no se envían órdenes a ningún lado. Podés arrastrar las líneas de SL y TP en el gráfico, antes y después de abrir.</p>
     </div><div>
       <div class="h3">Posiciones abiertas</div>${M.positions.length ? M.positions.map(posCard).join('') : '<p class="hint">No hay posiciones abiertas.</p>'}
       ${M.orders.length ? `<div class="h3">Órdenes límite pendientes</div>` + M.orders.map(o => `<div class="card"><div class="top"><b>${o.side === 1 ? 'Compra' : 'Venta'} ${esc(o.sym)} a ${fp(o.price)}</b><button class="mini" data-cancel="${o.id}">Cancelar</button></div><div class="grid"><div><span>Monto</span>${n2(o.usdt)} USDT</div><div><span>Stop loss</span>${o.useSl ? '−' + n2(o.slPct) + '% ' + `<button class="mini x2" data-ormsl="${o.id}">Quitar</button>` : '—'}</div><div><span>Take profit</span>${o.useTp ? '+' + n2(o.tpPct) + '% ' + `<button class="mini x2" data-ormtp="${o.id}">Quitar</button>` : '—'}</div></div></div>`).join('') : ''}
@@ -5077,7 +5363,7 @@ const Manual = (() => {
   const err = (m) => { const e = $('#mErr'); if (e) e.textContent = m || ''; };
   function place() {
     const px = live();
-    if (S.src !== 'binance' || !px) return err('Necesitás datos en vivo de Binance para operar.');
+    if (S.src !== 'binance' || !px) return err(S.src === 'tv' ? 'Este símbolo sólo se puede mirar. Para operar elegí uno que no diga «Ver en TradingView».' : 'Necesitás datos en vivo para operar.');
     const r = ref();
     if (!(F.usdt > 0)) return err('Ingresá un monto mayor a cero.');
     if (F.usdt > available() + 1e-9) return err(`El monto supera lo disponible (${n2(available())} USDT).`);
@@ -5161,8 +5447,24 @@ const Feed = (() => {
     return d.loading;
   }
   const socks = { spot: { ws: null, streams: '', retry: 0 }, fut: { ws: null, streams: '', retry: 0 } };
+  // una vela nueva de cualquier fuente
+  function llega(key, b, cerrada) {
+    const d = data[key]; if (!d || !d.bars.length) return;
+    const last = d.bars[d.bars.length - 1]; let isNew = false;
+    if (b.t === last.t) d.bars[d.bars.length - 1] = b; else if (b.t > last.t) { d.bars.push(b); isNew = true; } else return;
+    Auto.onFeed(key, b, isNew || cerrada);
+    Multi.onFeed(key, b, isNew || cerrada);
+    Alerts.onFeed(key, b, isNew, !!cerrada);
+  }
+  let otras = '', cortar = null;   // las fuentes que no son Binance
+  function conectarOtras(L) {
+    const s = L.join(); if (s === otras) return;
+    if (cortar) cortar(); otras = s;
+    cortar = L.length ? Fuentes.stream(L, llega, (ks, up) => { ks.forEach(k => { if (data[k]) data[k].live = up; }); Auto.liveRefresh(); }) : null;
+  }
   function connect() {
-    const all = wanted();
+    const todas = wanted(), all = todas.filter(k => !extOf(k));
+    conectarOtras(todas.filter(k => extOf(k) && !isTV(k)));
     for (const mk of ['spot', 'fut']) {
       const st = socks[mk], list = all.filter(k => isFut(k.split('|')[0]) === (mk === 'fut'));
       const s = list.map(k => { const [sym, tf] = k.split('|'); return baseSym(sym).toLowerCase() + '@kline_' + tf; }).join('/');
@@ -5178,13 +5480,7 @@ const Feed = (() => {
       w.onmessage = (ev) => {
         try {
           const m = JSON.parse(ev.data), k = m.data && m.data.k; if (!k) return;
-          const key = k.s + (mk === 'fut' ? '.P' : '') + '|' + k.i, d = data[key]; if (!d || !d.bars.length) return;
-          const b = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V }, last = d.bars[d.bars.length - 1];
-          let isNew = false;
-          if (b.t === last.t) d.bars[d.bars.length - 1] = b; else if (b.t > last.t) { d.bars.push(b); isNew = true; } else return;
-          Auto.onFeed(key, b, isNew || k.x);
-          Multi.onFeed(key, b, isNew || k.x);
-          Alerts.onFeed(key, b, isNew, !!k.x);
+          llega(k.s + (mk === 'fut' ? '.P' : '') + '|' + k.i, { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V }, k.x);
         } catch {}
       };
       w.onclose = () => { list.forEach(k => { if (data[k]) data[k].live = false; }); Auto.liveRefresh(); st.retry++; st.ws = null; setTimeout(connect, Math.min(30000, 2000 * st.retry)); };
@@ -5553,7 +5849,7 @@ const Multi = (() => {
     charts.style.gridArea = LETRAS[mainPos]; cells.forEach(c => { c.el.style.gridArea = LETRAS[c.pos]; });
     $('#mid').style.setProperty('--filas', solo ? 1 : DISP[actual()][1].length);
     grid.classList.toggle('max', solo); tabs.hidden = !solo;
-    if (solo) tabs.innerHTML = [{ pos: mainPos, slot: { sym: S.symbol, tf: S.tf } }, ...cells].sort((a, b) => a.pos - b.pos).map(c => `<button data-mt="${c.pos}" aria-pressed="${c.pos === mainPos}">${esc(c.slot.sym)} · ${esc(tfTxt(c.slot.tf))}</button>`).join('')
+    if (solo) tabs.innerHTML = [{ pos: mainPos, slot: { sym: S.symbol, tf: S.tf } }, ...cells].sort((a, b) => a.pos - b.pos).map(c => `<button data-mt="${c.pos}" aria-pressed="${c.pos === mainPos}">${esc(c.slot.sym.replace(/^TV:/, ''))} · ${esc(tfTxt(c.slot.tf))}</button>`).join('')
       + `<button class="volver" data-mt="x" title="Ver todos los gráficos (Alt+Enter)">${icono(actual())}Ver todos</button>`;
   }
 
@@ -5567,7 +5863,7 @@ const Multi = (() => {
     if (c.key !== key || !cells.includes(c)) return;
     if (!d || !d.bars.length) {
       enCelda(c, () => { S.symbol = c.slot.sym; S.tf = c.slot.tf; ponerVacio(); });
-      msg.hidden = false; msg.textContent = /Invalid symbol/i.test(d?.err || '') ? `${c.slot.sym} no existe en Binance` : 'No se pudieron cargar las velas'; return;
+      msg.hidden = false; msg.textContent = /Invalid symbol/i.test(d?.err || '') ? `${c.slot.sym} no existe en ${srcName(c.slot.sym)}` : 'No se pudieron cargar las velas'; return;
     }
     msg.hidden = true; poner(c, d.bars, fit);
   }
@@ -5584,10 +5880,9 @@ const Multi = (() => {
 
   /* ---- cambiar de gráfico activo ---- */
   // los símbolos "TV:…" sólo se ven en el gráfico incrustado de TradingView: no hay velas para una celda, que se queda con el suyo
-  const soloTV = (sym) => /^TV:/.test(sym);
   function activate(c) {
     if (!cells.includes(c)) return;
-    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = soloTV(S.symbol) ? { ...c.slot } : { sym: S.symbol, tf: S.tf };
+    const rP = leerRango(), rC = conVista(c.vista, leerRango), eraCsv = S.src === 'csv', previo = isTV(S.symbol) ? { ...c.slot } : { sym: S.symbol, tf: S.tf };
     if (!eraCsv && S.bars.length) {   // las velas que ya están en pantalla sirven para el gráfico que deja de ser activo
       const k = keyOf(previo), d = Feed.get(k); if (!d || (!d.live && !d.loading)) Feed.data[k] = { bars: S.bars.slice(-1500), loading: null, err: null, live: false };
     }
@@ -5624,7 +5919,7 @@ const Multi = (() => {
     if (solo) ubicar();
     if (!sync.sym && !sync.tf) return; let hubo = false;
     for (const c of cells) {
-      const q = { sym: sync.sym && !soloTV(S.symbol) ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
+      const q = { sym: sync.sym && !isTV(S.symbol) ? S.symbol : c.slot.sym, tf: sync.tf ? S.tf : c.slot.tf }; if (S.src === 'csv' || keyOf(q) === keyOf(c.slot)) continue;
       c.slot = q; hubo = true; fill(c, true);
     }
     if (hubo) { persist(); Feed.connect(); }
@@ -7340,7 +7635,7 @@ const Cel = (() => {
   function fila(s, q) {
     const base = baseSym(s).replace(/(USDT|USDC|FDUSD)$/, '') || s, tono = TONOS[[...base].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % TONOS.length], up = q && q.chg >= 0;
     const dec = q ? Math.max(2, (String(q.last).split('.')[1] || '').length) : 2, dif = q ? Math.abs(q.last - q.last / (1 + q.chg / 100)).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: dec }) : '';
-    return `<div class="wcel ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0"><i style="background:${tono}" aria-hidden="true">${esc(base[0])}</i><div><b>${esc(s)}</b><span>${esc(Picker.name(s) || (isFut(s) ? 'Binance Futuros' : 'Binance'))}</span></div>
+    return `<div class="wcel ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0"><i style="background:${tono}" aria-hidden="true">${esc(base[0])}</i><div><b>${esc(s)}</b><span>${esc(Picker.name(s) || srcName(s))}</span></div>
       <div><b>${q ? Picker.fmtP(q.last) : '—'}</b><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? `${up ? '+' : '−'}${dif} (${up ? '+' : '−'}${Math.abs(q.chg).toFixed(2)}%)` : ''}</span></div><button data-wrm="${esc(s)}" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`;
   }
 
@@ -7476,27 +7771,27 @@ const Watch = (() => {
   function detail() {
     const s = S.symbol, q = px[s], box = $('#wdet'); box.hidden = !q; if (!q) return;
     const c = q.chg >= 0 ? 'pos' : 'neg', sg = q.chg >= 0 ? '+' : '', dl = [['Máximo 24 h', q.h && Picker.fmtP(q.h)], ['Mínimo 24 h', q.l && Picker.fmtP(q.l)], ['Volumen 24 h', q.v && fvol(q.v)]].filter(x => x[1]);
-    box.innerHTML = `<b>${esc(s)}</b><small>${esc(Picker.name(s) ? Picker.name(s) + ' · ' : '')}${isFut(s) ? 'Binance Futuros' : 'Binance'}</small><span class="big">${Picker.fmtP(q.last)}</span><span class="chg ${c}">${Number.isFinite(q.d) ? sg + Picker.fmtP(q.d) + ' ' : ''}(${sg}${q.chg.toFixed(2)}%)</span><dl>${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+    box.innerHTML = `<b>${esc(s)}</b><small>${esc(Picker.name(s) ? Picker.name(s) + ' · ' : '')}${srcName(s)}</small><span class="big">${Picker.fmtP(q.last)}</span><span class="chg ${c}">${Number.isFinite(q.d) ? sg + Picker.fmtP(q.d) + ' ' : ''}(${sg}${q.chg.toFixed(2)}%)</span><dl>${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   }
   async function tick() {
     clearTimeout(timer); if (!open) return;
     if (document.visibilityState === 'visible') {
-      const L = [...new Set([...Picker.favs(), ...(S.src === 'csv' ? [] : [S.symbol])])], spot = L.filter(s => !isFut(s)), fut = L.filter(isFut).slice(0, 20), put = (s, t) => { px[s] = { last: +t.lastPrice, chg: +t.priceChangePercent, d: +t.priceChange, h: +t.highPrice, l: +t.lowPrice, v: +t.quoteVolume }; };
+      const L = [...new Set([...Picker.favs(), ...(S.src === 'csv' ? [] : [S.symbol])])], ext = L.filter(s => extOf(s) && !isTV(s)), spot = L.filter(s => !isFut(s) && !extOf(s)), fut = L.filter(isFut).slice(0, 20), put = (s, t) => { px[s] = { last: +t.lastPrice, chg: +t.priceChangePercent, d: +t.priceChange, h: +t.highPrice, l: +t.lowPrice, v: +t.quoteVolume }; };
       const one = (s) => fetchJSON(`${isFut(s) ? '/fapi/v1' : '/api/v3'}/ticker/24hr?symbol=${baseSym(s)}`, isFut(s)).then(t => put(s, t));
       await Promise.allSettled([spot.length && fetchJSON('/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(spot))).then(r => r.forEach(t => put(t.symbol, t)))
-        .catch((e) => /symbol/i.test(e.message) ? Promise.allSettled(spot.map(one)) : null), ...fut.map(one)]);   // un símbolo inválido hace fallar el pedido entero
+        .catch((e) => /symbol/i.test(e.message) ? Promise.allSettled(spot.map(one)) : null), ...fut.map(one), ext.length && Fuentes.ticks(ext).then(r => Object.assign(px, r))]);   // un símbolo inválido hace fallar el pedido entero
       render();
     }
     clearTimeout(timer); timer = setTimeout(tick, 5000);
   }
   function toggle(v) { open = v; if (!esCel()) store.set('watchOpen', v); render(); tick(); }
   $('#toggleWatch').onclick = () => toggle(!open); $('#wClose').onclick = () => toggle(false);
-  $('#wAdd').onclick = () => Picker.open((s) => { if (!Picker.favs().includes(s)) Picker.toggleFav(s); tick(); });
+  $('#wAdd').onclick = () => Picker.open((s) => { if (!Picker.favs().includes(s)) Picker.toggleFav(s); tick(); }, '', '', true);
   $('#wlist').addEventListener('click', (e) => {
     const rm = e.target.closest('[data-wrm]'); if (rm) { Picker.toggleFav(rm.dataset.wrm); return; }
     const r = e.target.closest('[data-w]'); if (!r) return;
     if (esCel()) Cel.ir('grafico');
-    if (r.dataset.w === S.symbol && S.src === 'binance') return; S.symbol = r.dataset.w; save(); load();
+    if (r.dataset.w === S.symbol && S.src !== 'csv') return; S.symbol = r.dataset.w; save(); load();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   render(); setTimeout(tick, 600);
@@ -7580,7 +7875,7 @@ const Watch = (() => {
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || $$('.tvdlg, .pick, #ctx').some(d => !d.hidden) || $('.drawer.open')) return;
   if (e.key === '/') { e.preventDefault(); IndDlg.open(); return; }
-  if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); Picker.open((s) => { S.symbol = s; save(); load(); }, S.symbol, e.key); }
+  if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); Picker.open((s) => { S.symbol = s; save(); load(); }, S.symbol, e.key, true); }
 });
 
 /* ---------- Nube: estado y conexión ---------- */
@@ -7760,7 +8055,7 @@ $('#barsN').value = S.barsN;
 $('#barsN').onchange = (e) => { S.barsN = +e.target.value; save(); load(); };
 const symIn = $('#symbol');
 symIn.value = S.symbol;
-symIn.addEventListener('change', () => { const v = normSymbol(symIn.value); if (!v) { symIn.value = S.symbol; return; } if (v !== S.symbol || S.src !== 'binance') { S.symbol = v; save(); load(); } else symIn.value = v; symIn.blur(); });
+symIn.addEventListener('change', () => { const v = normSymbol(symIn.value); if (!v) { symIn.value = S.symbol; return; } if (v !== S.symbol || S.src === 'csv') { S.symbol = v; save(); load(); } else symIn.value = v; symIn.blur(); });
 symIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') symIn.blur(); });
 symIn.addEventListener('focus', () => symIn.select());
 
