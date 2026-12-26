@@ -8,7 +8,8 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
-  {"v": 3, "dia": "2026-12-26", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
+  {"v": 4, "dia": "2026-12-25", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
+  {"v": 3, "dia": "2026-12-25", "cambios": ["La fecha de la cruz se ve como en TradingView: mié 23 Dic '26   13:00"]},
   {"v": 2, "dia": "2026-12-25", "cambios": ["Estrategia más fácil: explicada en una frase y ordenada en cuatro pasos", "Plantillas para empezar, y stop y objetivo en % con cualquier señal", "Automático respeta la señal opuesta, y el resultado cuenta la operación abierta", "Empezar de cero ahora está en Ajustes y datos"]},
   {"v": 1, "dia": "2026-12-25", "cambios": ["Aviso cuando hay una versión nueva, con lo que cambió"]}
 ]
@@ -4504,8 +4505,39 @@ function cruzPaneles(idx, t, salvo) {
 }
 // altura de la línea horizontal de la cruz en cada gráfico principal, o null si no está a la vista
 const cruzY = new WeakMap();
+/* Fecha de la cruz como en TradingView: "mié 23 Dic '26   13:00" en una caja redondeada, sin la hora en velas de un día o más.
+   t es la hora del gráfico (local, ver toCT). Las velas diarias abren a las 0 UTC: su día es el de UTC, no el local. */
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const dos = (n) => String(n).padStart(2, '0');
+const diaVela = (t, diaria) => new Date((diaria ? t - TZ : t) * 1000);
+function fechaEje(t, diaria) {
+  const x = diaVela(t, diaria), f = `${DIAS[x.getUTCDay()]} ${dos(x.getUTCDate())} ${MESES[x.getUTCMonth()]} '${dos(x.getUTCFullYear() % 100)}`;
+  return diaria ? f : `${f}   ${dos(x.getUTCHours())}:${dos(x.getUTCMinutes())}`;
+}
+// velas de un día o más: el menor de los últimos saltos, porque entre dos velas de una acción puede haber un fin de semana
+const velasDiarias = () => { const t = D ? D.t.slice(-6) : []; return t.length > 1 && Math.min(...t.slice(1).map((x, i) => x - t[i])) >= DAY; };
+// la etiqueta de la librería es cuadrada y va pegada al eje: se apaga y se pinta ésta en su lugar
+function fechaCruz(ch, serie, diaria) {
+  let t, prim = null;
+  ch.applyOptions({ crosshair: { vertLine: { labelVisible: false } }, timeScale: { tickMarkFormatter: (x, tipo) => tipo === LW.TickMarkType.Month ? MESES[diaVela(x, diaria()).getUTCMonth()] : tipo === LW.TickMarkType.DayOfMonth ? String(diaVela(x, diaria()).getUTCDate()) : null } });
+  ch.subscribeCrosshairMove(p => { t = p.time; });
+  // mover la cruz desde otro gráfico no avisa por subscribeCrosshairMove
+  const poner = ch.setCrosshairPosition.bind(ch), sacar = ch.clearCrosshairPosition.bind(ch);
+  ch.setCrosshairPosition = (precio, x, s) => { poner(precio, x, s); t = x; };
+  ch.clearCrosshairPosition = () => { t = undefined; sacar(); };
+  serie.attachPrimitive({ attached(p) { prim = p; }, detached() { prim = null; }, updateAllViews() {},
+    timeAxisPaneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: (target) => target.useBitmapCoordinateSpace(({ context: c, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+      const x = prim && t !== undefined ? ch.timeScale().timeToCoordinate(t) : null; if (x === null) return;
+      const W = bitmapSize.width / hr, H = bitmapSize.height / vr, txt = fechaEje(t, diaria()), h = Math.min(22, H - 2), y = (H - h) / 2;
+      c.save(); c.font = `${12 * vr}px ${getComputedStyle(document.body).fontFamily}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText(txt).width / hr + 16, cx = Math.max(w / 2, Math.min(x, W - w / 2));
+      c.fillStyle = '#303030'; c.beginPath(); c.roundRect((cx - w / 2) * hr, y * vr, w * hr, h * vr, 4 * hr); c.fill();
+      c.fillStyle = '#ffffff'; c.fillText(txt, cx * hr, (y + h / 2) * vr); c.restore();
+    }) }) }] });
+}
 function hookSync(ch) {
-  const v = VISTA;
+  const v = VISTA, serie = ch === main ? candle : panes.find(p => p.chart === ch)?.items[0]?.series;
+  if (serie) fechaCruz(ch, serie, () => conVista(v, velasDiarias));
   ch.timeScale().subscribeVisibleLogicalRangeChange(r => conVista(v, () => {
     if (syncing || !r) return; syncing = true;
     allCharts().forEach(o => { if (o !== ch) o.timeScale().setVisibleLogicalRange(r); });
@@ -5106,6 +5138,7 @@ function renderTester() {
     eqSeries = eqChart.addBaselineSeries({ baseValue: { type: 'price', price: S.cfg.capital }, lineWidth: 2, priceLineVisible: false,
       topLineColor: '#089981', topFillColor1: 'rgba(8,153,129,.28)', topFillColor2: 'rgba(8,153,129,.03)',
       bottomLineColor: '#f23645', bottomFillColor1: 'rgba(242,54,69,.03)', bottomFillColor2: 'rgba(242,54,69,.28)' });
+    fechaCruz(eqChart, eqSeries, velasDiarias);
   }
   eqSeries.applyOptions({ baseValue: { type: 'price', price: S.cfg.capital } });
   eqSeries.setData(r.equityCurve.map(p => ({ time: toCT(p.t), value: +p.v.toFixed(2) })));
@@ -7626,7 +7659,7 @@ const Draw = (() => {
   const enCruz = () => cruz && pt(Math.min(cruz.x, plotW() - 1), Math.min(cruz.y, box.getBoundingClientRect().height - 1), 14, true);
   const marcas = () => { const d = ruler || (creating && creating.type === 'ruler' ? creating : null); if (d) return d.pts; const q = enCruz(); return q ? [q] : []; };
   const separar = (a, b, min) => { const f = (min - Math.abs(a - b)) / 2, s = a <= b ? 1 : -1; return f > 0 ? [a - f * s, b + f * s] : [a, b]; };
-  const dia = (t) => { const x = new Date(t), f = (o) => x.toLocaleString('es-AR', o); return `${f({ weekday: 'short' })} ${f({ day: '2-digit' })} ${f({ month: 'short' })} '${f({ year: '2-digit' })}` + (step() < 864e5 ? ' ' + f({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : ''); };
+  const dia = (t) => fechaEje(toCT(t), velasDiarias());
   function ejePrecio({ context: c, bitmapSize: { width: W, height: H }, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
     const m = D && D.t.length ? marcas() : []; if (!m.length) return;
     const y = m.map(q => yOf(q.p)); if (y.some(v => v === null)) return;
@@ -7637,7 +7670,7 @@ const Draw = (() => {
   function ejeTiempo({ context: c, bitmapSize: { width, height }, horizontalPixelRatio: hr, verticalPixelRatio: vr }, pie) {
     const m = D && D.t.length ? marcas() : []; if (!m.length) return;
     const x = m.map(q => ts().logicalToCoordinate(Math.round(tToL(q.t)))); if (x.some(v => v === null)) return;
-    const h = pie ? 22 : height / vr, y0 = pie ? height / vr - h : 0, W = width / hr;
+    const h = pie ? 22 : height / vr, y0 = pie ? height / vr - h : Math.max(0, (h - 22) / 2), W = width / hr;
     c.save(); if (m[1] && !pie) { c.fillStyle = alpha('#2962ff', .25); c.fillRect(Math.min(...x) * hr, 0, Math.abs(x[0] - x[1]) * hr, height); }
     const tx = m.map(q => dia(q.t)), w = tx.map(s => textW(s, 12) + 14); let cx = m[1] ? separar(...x, (w[0] + w[1]) / 2 + 2) : x;
     if (x.every(v => v >= 0 && v <= W)) { const a = Math.min(...cx.map((v, k) => v - w[k] / 2)), b = Math.max(...cx.map((v, k) => v + w[k] / 2)), d = a < 0 ? -a : b > W ? W - b : 0; cx = cx.map(v => v + d); }
