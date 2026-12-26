@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 4, "dia": "2026-12-25", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
   {"v": 3, "dia": "2026-12-25", "cambios": ["La fecha de la cruz se ve como en TradingView: mié 23 Dic '26   13:00"]},
   {"v": 2, "dia": "2026-12-25", "cambios": ["Estrategia más fácil: explicada en una frase y ordenada en cuatro pasos", "Plantillas para empezar, y stop y objetivo en % con cualquier señal", "Automático respeta la señal opuesta, y el resultado cuenta la operación abierta", "Empezar de cero ahora está en Ajustes y datos"]},
   {"v": 1, "dia": "2026-12-25", "cambios": ["Aviso cuando hay una versión nueva, con lo que cambió"]}
@@ -343,7 +344,6 @@ body.cel .favbar button{width:42px;height:40px} body.cel .favbar .fgrip{width:32
 .libitem .n{flex:1;min-width:0;font-size:13px}
 .libitem .n span{display:block;color:var(--muted);font-size:11px}
 .libitem.on .n b{color:var(--blue)}
-.libpaste textarea{width:100%;min-height:150px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--text);resize:vertical}
 .oparam{border:1px solid var(--line);border-radius:4px;padding:6px 8px;margin-bottom:6px}
 .oparam .f{padding:2px 0}
 .oparam input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -543,6 +543,22 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 @media (max-width:700px){#watch{position:fixed;inset:0;z-index:22;width:auto;border:0;padding-top:env(safe-area-inset-top,0px)}.wrow{height:44px}.wcols,.wrow{grid-template-columns:minmax(0,1fr) 110px 76px 36px}}
 .diag li.warn{background:none;border:0;border-radius:0;padding:0;margin:0}
 
+/* ---- crear o pegar código ---- */
+#crearDlg .crtabs{flex:none;margin:12px 16px 0}
+.crbody{flex:1;min-height:0;overflow:auto;padding:12px 16px}
+.crbody .datarow{margin:0 0 10px}
+#crText{display:block;width:100%;height:220px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--text);resize:vertical;outline:none}
+#crText:focus{border-color:var(--blue)}
+.crcard{margin-top:12px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;padding:10px 12px}
+.crcard.bad{border-left-color:var(--down)} .crcard p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted)} .crcard p.nota{color:var(--amber)}
+.crcard .t{display:flex;align-items:center;gap:8px} .crcard .t span{flex:none;font-size:12px;color:var(--muted)}
+.crcard .txt{margin-top:8px} .crcard label.toggle{margin-top:8px} .crcard b.neg{display:block}
+.crcard code{display:block;margin-top:8px;padding:6px 8px;background:var(--bg);border-radius:4px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--text);white-space:pre;overflow-x:auto}
+#crText::placeholder{white-space:pre-wrap} #crPie{justify-content:flex-end} #crPie[hidden]{display:none} #crAl{width:auto;max-width:62%} #crPie .btn:disabled{opacity:.45;cursor:default}
+.crreg{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.crreg .p{display:flex;gap:8px} .crreg select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px} .crreg input{width:84px;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px}
+.crreg .q{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+@media (max-width:700px){#crText{height:34vh;height:34dvh;font-size:16px}.crcard .txt,.crreg select,.crreg input{font-size:16px}#crPie{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#crPie .btn{flex:1;padding:12px 8px}}
 /* ---- editor de indicadores y estrategias ---- */
 .tpanel[data-panel=edit]{height:100%;padding:0}
 .tpanel[data-panel=edit]:not([hidden]){display:flex;flex-direction:column}
@@ -593,7 +609,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 body:not(.cel) #novBox{bottom:92px}   /* arriba de las pestañas de abajo */
 #novBox ul{margin:6px 0 0;padding-left:16px;max-height:30vh;overflow:auto;color:var(--muted);font-size:13px} #novBox li+li{margin-top:3px}
 /* de a una tarjeta por vez, y la de versión nueva espera a que se cierre lo que esté abierto */
-body:has(#novBox:not([hidden])) :is(#instBox,#notiBox),body:has(:is(.drawer.open,.tvdlg:not([hidden]),#pick:not([hidden]))) #novBox,body.escribe #novBox{display:none}
+body:has(#novBox:not([hidden])) :is(#instBox,#notiBox),body:has(#crearDlg:not([hidden])) :is(#instBox,#notiBox),body:has(:is(.drawer.open,.tvdlg:not([hidden]),#pick:not([hidden]))) #novBox,body.escribe #novBox{display:none}
 @media (min-width:701px){.resetview{right:auto;left:50%;transform:translateX(-50%)}}
 @media (max-width:700px){.resetview{right:110px}}
 @media (min-width:701px) and (hover:hover){.resetview{opacity:0;transition:opacity .15s}#mainPane:hover .resetview,.resetview:focus-visible{opacity:1}}
@@ -1102,6 +1118,22 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   <div class="dhead"><h2>Ajustes y datos</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="dbody" id="dataBody"></div>
 </aside>
+<div class="tvdlg" id="crearDlg" style="z-index:46" hidden>
+  <div class="tvbox small" role="dialog" aria-modal="true" aria-labelledby="crearT">
+    <div class="tvhead"><b id="crearT">Crear indicador o estrategia</b><button class="x" data-crx aria-label="Cerrar">×</button></div>
+    <div class="seg crtabs" role="group" aria-label="Cómo empezar"><button data-crt="pegar">Pegar código</button><button data-crt="plantillas">Plantillas</button><button data-crt="armar">Sin código</button></div>
+    <div class="crbody">
+      <div data-crp="pegar">
+        <div class="datarow"><button class="btn ghost" id="crPegar">Pegar lo copiado</button><button class="btn ghost" id="crArchivo">Abrir archivo</button></div>
+        <textarea id="crText" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Código" placeholder="Pegá acá el código de TradingView (Pine Script), tal como se copia"></textarea>
+      </div>
+      <div data-crp="plantillas"></div>
+      <div data-crp="armar"></div>
+      <div id="crInfo" role="status"></div>
+    </div>
+    <div class="tvfoot2" id="crPie"><button class="btn ghost" id="crEditor">Ver en el editor</button><button class="btn" id="crOk">Agregar al gráfico</button></div>
+  </div>
+</div>
 <div class="tvdlg" id="openDlg" hidden>
   <div class="tvbox small" role="dialog" aria-label="Abrir script">
     <div class="tvhead"><b id="openTitle">Abrir</b><button class="x" data-oclose aria-label="Cerrar">×</button></div>
@@ -1502,6 +1534,12 @@ function computeBTF(d, prm) {
    - Stop/Take profit dentro de la vela: si la apertura está más cerca del máximo, el precio
      recorre apertura→máximo→mínimo→cierre; si no, apertura→mínimo→máximo→cierre.
    - Si la apertura salta más allá del stop/objetivo, se llena en la apertura. */
+// stop y objetivos que pidió la estrategia al cierre de la vela: reemplazan a los anteriores y valen desde la siguiente
+function nuevasOrdenes(pos, o) {
+  if (!o) return;
+  if (pos.sl0 === null) pos.sl0 = o.sl; else if (o.sl !== pos.sl0) { pos.trailed = true; pos.slLabel = 'Stop movido'; }
+  pos.sl = o.sl; pos.tp = o.tp; pos.tps = o.tps.map(t => ({ ...t })); pos.resto = o.resto;
+}
 function runBacktest(bars, sig, cfg) {
   const n = bars.length;
   const commission = (cfg.commissionPct || 0) / 100;
@@ -1523,7 +1561,7 @@ function runBacktest(bars, sig, cfg) {
     if (s.tpPct || s.slPct) pos.activeFrom = i + 1;
     // niveles absolutos con salidas escalonadas: { sl, tps: [{ price, frac }] }
     if (s.lv) {
-      pos.sl = TA.isNum(s.lv.sl) ? s.lv.sl : null; pos.tp = null; pos.activeFrom = i;
+      pos.sl = TA.isNum(s.lv.sl) ? s.lv.sl : null; pos.tp = TA.isNum(s.lv.tp) ? s.lv.tp : null; pos.activeFrom = i; pos.resto = s.lv.resto;   // resto: lo que queda sin objetivo sigue abierto
       pos.tps = (s.lv.tps || []).filter(t => TA.isNum(t.price)).map(t => ({ price: t.price, frac: t.frac ?? 1 })).sort((a, b) => side === 1 ? a.price - b.price : b.price - a.price);
     }
     pos.qty0 = qty; pos.realized = 0; pos.xv = 0; pos.xq = 0; pos.tpHits = 0; pos.fills = [];
@@ -1547,7 +1585,7 @@ function runBacktest(bars, sig, cfg) {
   function takeTps(i, p, gap) {
     while (pos && pos.tps && pos.tps.length && favor(p, pos.tps[0].price)) {
       const t = pos.tps.shift(), px = gap ? p : t.price; pos.tpHits++;
-      if (!pos.tps.length) { close(i, px, 'TP' + pos.tpHits); return true; }
+      if (!pos.tps.length && !pos.resto) { close(i, px, 'TP' + pos.tpHits); return true; }
       partial(i, px, Math.min(pos.qty, pos.qty0 * t.frac), 'TP' + pos.tpHits);
     }
     return false;
@@ -1576,6 +1614,13 @@ function runBacktest(bars, sig, cfg) {
     if (TA.isNum(ns) && (pos.sl === null || (pos.side === 1 ? ns > pos.sl : ns < pos.sl))) { pos.sl = ns; pos.trailed = true; pos.slLabel = lbl; }
   }
 
+  // una estrategia en Pine puede entrar a un precio dentro de la vela (fills) y cambiar stop y objetivos en cada cierre (orders)
+  function entrarAPrecio(i) {
+    const f = sig.fills && sig.fills(i); if (!f || (pos && pos.side === f.side)) return;
+    if (pos) close(i, f.price, 'Reversa');
+    if (f.side === 1 ? allowLong : allowShort) { open(f.side, i, f.price, { lv: f.lv }); pos.activeFrom = i + 1; }
+  }
+
   for (let i = 0; i < n; i++) {
     const b = bars[i];
     // 1) ejecutar órdenes pendientes en la apertura
@@ -1590,7 +1635,9 @@ function runBacktest(bars, sig, cfg) {
     // 2) stops dentro de la vela (y peor momento de la operación abierta)
     if (pos) { const adv = pos.side === 1 ? (b.l / pos.entry - 1) : (1 - b.h / pos.entry); pos.mae = Math.min(pos.mae ?? 0, adv * 100); }
     checkStops(i);
+    entrarAPrecio(i);
     trailing(i);
+    if (pos && sig.orders) nuevasOrdenes(pos, sig.orders(i, pos.side));
     // 3) señales al cierre
     if (i < n - 1) {
       let le = allowLong && sig.longEntry(i), se = allowShort && sig.shortEntry(i);
@@ -1661,7 +1708,7 @@ function runLeveraged(bars, sig, o) {
     if (p.slPct) pos.sl = price * (1 - side * p.slPct / 100);
     if (p.tpPct || p.slPct) pos.activeFrom = i + 1;
     if (p.lv) {
-      pos.sl = TA.isNum(p.lv.sl) ? p.lv.sl : null; pos.tp = null; pos.activeFrom = i;
+      pos.sl = TA.isNum(p.lv.sl) ? p.lv.sl : null; pos.tp = TA.isNum(p.lv.tp) ? p.lv.tp : null; pos.activeFrom = i; pos.resto = p.lv.resto;
       pos.tps = (p.lv.tps || []).filter(t => TA.isNum(t.price)).map(t => ({ price: t.price, frac: t.frac ?? 1 })).sort((a, b) => side === 1 ? a.price - b.price : b.price - a.price);
     }
     pos.mae = 0; pos.qty0 = qty; pos.realized = 0; pos.xv = 0; pos.xq = 0; pos.tpHits = 0; pos.fills = [];
@@ -1692,7 +1739,7 @@ function runLeveraged(bars, sig, o) {
     const takeTps = (v, gap) => {
       while (pos && act && pos.tps && pos.tps.length && favor(v, pos.tps[0].price)) {
         const t = pos.tps.shift(), px = gap ? v : t.price; pos.tpHits++;
-        if (!pos.tps.length) { close(i, px, 'TP' + pos.tpHits); return true; }
+        if (!pos.tps.length && !pos.resto) { close(i, px, 'TP' + pos.tpHits); return true; }
         partial(px, Math.min(pos.qty, pos.qty0 * t.frac), 'TP' + pos.tpHits, b.t);
       }
       return false;
@@ -1724,9 +1771,12 @@ function runLeveraged(bars, sig, o) {
     }
     pending = null;
     exits(i);
+    const f = !broke && sig.fills && sig.fills(i);
+    if (f && !(pos && pos.side === f.side)) { if (pos) close(i, f.price, 'Reversa'); if (!broke && (f.side === 1 ? allowLong : allowShort)) { open(f.side, i, f.price, { lv: f.lv }); if (pos) pos.activeFrom = i + 1; } }
     if (pos && sig.trail) { let ns = sig.trail(i, { side: pos.side, entry: pos.entry, sl: pos.sl, tpHits: pos.tpHits, entryIdx: pos.i }), lbl = 'Trailing';
       if (ns && typeof ns === 'object') { lbl = ns.label || lbl; ns = ns.price; }
       if (TA.isNum(ns) && (pos.sl === null || (pos.side === 1 ? ns > pos.sl : ns < pos.sl))) { pos.sl = ns; pos.trailed = true; pos.slLabel = lbl; } }
+    if (pos && sig.orders) nuevasOrdenes(pos, sig.orders(i, pos.side));
     const closed = i < n - 1 && b.t + o.tfms <= Math.min(endT, o.nowT) && b.t >= o.startT - o.tfms;
     if (closed && !broke && b.t + o.tfms > o.startT) {
       let le = allowLong && sig.longEntry(i), se = allowShort && sig.shortEntry(i);
@@ -1823,6 +1873,789 @@ function buildStrategy(bars, s) {
 }
 
 /* motor:fin */
+/* ===== Pine Script: ejecuta el código de TradingView tal como se copia =====
+   Lee v3 a v6, lo pasa a JavaScript y lo corre vela por vela, como TradingView. Nunca ejecuta texto del usuario directamente:
+   sólo lo que arma generar(), con nombres propios y textos escapados, así un código pegado no puede tocar la cuenta ni los datos.
+   Pine.indicador() devuelve lo mismo que un indicador en JavaScript y Pine.estrategia(), lo mismo que compileCode().
+   Una función nueva se agrega en FN: 'nombre': ['parámetros', función, usa memoria entre velas]. */
+/* pine:inicio */
+const Pine = (() => {
+  const NA = NaN, na = (v) => v === undefined || v === null || v !== v;
+  class PineError extends Error { constructor(m, line) { super(m); this.line = line || 0; } }
+  const fail = (m, line) => { throw new PineError(m, line); };
+
+  /* ---- 1) palabras ---- */
+  const OPS = ['=>', ':=', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '+', '-', '*', '/', '%', '<', '>', '=', '?', ':', ',', '.', '(', ')', '[', ']'];
+  const RX = /[ \t]+|\/\/[^\n]*|(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#[0-9a-fA-F]{8}|#[0-9a-fA-F]{6})|([\p{L}_][\p{L}\p{N}_]*)|(=>|:=|==|!=|<=|>=|\+=|-=|\*=|\/=|%=|[-+*\/%<>=?:,.()[\]])|(\r?\n)|([\s\S])/gu;
+  function leer(src) {
+    src = src.replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b\ufeff]/g, '');   // espacios raros que trae lo copiado de una web
+    const L = []; let cur = null, line = 1, depth = 0, m, ind = 0, bol = true; RX.lastIndex = 0;
+    while ((m = RX.exec(src))) {
+      const s = m[0], pos = m.index;
+      if (m[6]) { line++; bol = true; ind = 0; continue; }
+      if (!m[1] && !m[2] && !m[3] && !m[4] && !m[5] && !m[7]) { if (bol && s[0] !== '/') for (const c of s) ind += c === '\t' ? 4 : 1; continue; }
+      if (m[7]) fail(`No entiendo el símbolo "${s}".`, line);
+      const t = { line, pos, end: pos + s.length, v: s, t: m[1] ? 'num' : m[2] ? 'str' : m[3] ? 'col' : m[4] ? 'id' : 'op' };
+      if (t.t === 'str') t.v = s.slice(1, -1).replace(/\\(.)/g, (_, c) => c === 'n' ? '\n' : c === 't' ? '\t' : c);
+      if (t.t === 'op') { if ('(['.includes(s)) depth++; else if (')]'.includes(s)) depth = Math.max(0, depth - 1); }
+      if (bol && !(depth - ('(['.includes(s) && t.t === 'op' ? 1 : 0) + (')]'.includes(s) && t.t === 'op' ? 1 : 0) > 0)) L.push(cur = { ind, line, tk: [] });
+      bol = false; cur.tk.push(t);
+    }
+    // renglones partidos: siguen al anterior si éste quedó abierto, si empiezan con un operador o si están más adentro sin que haya un bloque
+    const BIN = new Set(['+', '-', '*', '/', '%', '==', '!=', '<', '>', '<=', '>=', '?', ':', ',', '=', ':=', '+=', '-=', '*=', '/=', '%=', '.']);
+    const bin = (t) => t.t === 'op' ? BIN.has(t.v) : t.t === 'id' && (t.v === 'and' || t.v === 'or'), out = [];
+    const abre = (l) => { let d = 0; const f = l.tk[0], z = l.tk[l.tk.length - 1]; if (z.v === '=>' && z.t === 'op') return true; if (f.t === 'id' && ['else', 'type', 'enum'].includes(f.v)) return true; if (f.v === 'export' && l.tk[1] && l.tk[1].v === 'type') return true;
+      for (const t of l.tk) { if (t.t === 'op') { if ('(['.includes(t.v)) d++; else if (')]'.includes(t.v)) d--; } else if (!d && t.t === 'id' && ['if', 'for', 'while', 'switch'].includes(t.v)) return true; } return false; };
+    for (const l of L) {
+      const p = out[out.length - 1];
+      if (p && (bin(p.tk[p.tk.length - 1]) || (p.tk[p.tk.length - 1].t === 'id' && p.tk[p.tk.length - 1].v === 'not') || (bin(l.tk[0]) && (l.tk[0].v !== '-' || l.ind > p.ind)) || (l.ind > p.ind && !abre(p)))) p.tk.push(...l.tk); else out.push(l);
+    }
+    return out;
+  }
+
+  /* ---- 2) estructura ---- */
+  const QUAL = new Set(['series', 'simple', 'const', 'input']);
+  function armar(src) {
+    const L = leer(src); let k = 0, T = [], p = 0;
+    const at = (o = 0) => T[p + o] || { t: 'fin', v: 'el final del renglón', line: T.length ? T[T.length - 1].line : 1 };
+    const is = (v, o = 0) => { const x = at(o); return x.v === v && (x.t === 'op' || x.t === 'id'); };
+    const eat = (v) => is(v) ? T[p++] : null;
+    const need = (v) => eat(v) || fail(at().t === 'fin' ? `Falta "${v}" al final del renglón.` : `Esperaba "${v}" y encontré "${at().v}".`, at().line);
+    const id = () => at().t === 'id' ? T[p++].v : fail(`Esperaba un nombre y encontré "${at().v}".`, at().line);
+
+    // tipo al frente de una declaración: devuelve dónde termina, o -1
+    function tipo(i) {
+      while (T[i] && T[i].t === 'id' && QUAL.has(T[i].v) && T[i + 1] && T[i + 1].t === 'id') i++;
+      if (!T[i] || T[i].t !== 'id') return -1; i++;
+      while (T[i] && T[i].v === '.' && T[i + 1] && T[i + 1].t === 'id') i += 2;
+      if (T[i] && T[i].v === '<') { let d = 0; for (; T[i]; i++) { if (T[i].v === '<') d++; else if (T[i].v === '>') { if (!--d) { i++; break; } } else if (T[i].t !== 'id' && !['.', ',', '[', ']'].includes(T[i].v)) return -1; } }
+      if (T[i] && T[i].v === '[' && T[i + 1] && T[i + 1].v === ']') i += 2;
+      return i;
+    }
+    const decl = () => { const e = tipo(p); return e > 0 && T[e] && T[e].t === 'id' && T[e + 1] && T[e + 1].v === '=' ? e : -1; };
+
+    function bloque(ind) {   // renglones más adentro que ind
+      const S = []; if (!L[k] || L[k].ind <= ind) return S;
+      const b = L[k].ind; while (L[k] && L[k].ind >= b) S.push(...renglon()); return S;
+    }
+    function renglon() {
+      const l = L[k++], sT = T, sp = p; T = l.tk; p = 0; const S = [];
+      do { if (p >= T.length) break; S.push(sentencia(l)); } while (eat(','));
+      if (p < T.length) fail(`No esperaba "${at().v}" acá.`, at().line);
+      T = sT; p = sp; return S;
+    }
+    const estructura = () => ['if', 'for', 'while', 'switch'].includes(at().v) && at().t === 'id';
+    // cuerpo de un bloque que sigue en los renglones de abajo; conserva el renglón en curso
+    const cuerpo = (l) => { const sT = T, sp = p, b = bloque(l.ind); T = sT; p = sp; return b; };
+    function valor(l) { return estructura() ? compuesta(l) : expr(); }
+    function compuesta(l) {
+      const line = at().line, w = T[p++].v;
+      if (w === 'if') {
+        const c = expr(), a = cuerpo(l); let b = null;
+        if (L[k] && L[k].ind === l.ind && L[k].tk[0].v === 'else') {
+          const e = L[k++], sT = T, sp = p; T = e.tk; p = 1;
+          b = is('if') ? [{ k: 'expr', e: compuesta(e), line: e.line }] : p < T.length ? [sentencia(e)] : cuerpo(e); T = sT; p = sp;
+        }
+        return { k: 'if', c, a, b, line };
+      }
+      if (w === 'while') { const c = expr(); return { k: 'while', c, a: cuerpo(l), line }; }
+      if (w === 'for') {
+        if (is('[')) { p++; const i = id(); need(','); const v = id(); need(']'); need('in'); const e = expr(); return { k: 'forin', i, v, e, a: cuerpo(l), line }; }
+        if (is('in', 1)) { const v = id(); p++; const e = expr(); return { k: 'forin', i: null, v, e, a: cuerpo(l), line }; }
+        const e0 = tipo(p); if (e0 > 0 && T[e0] && T[e0].t === 'id' && T[e0 + 1] && T[e0 + 1].v === '=') p = e0;
+        const v = id(); need('='); const from = expr(); need('to'); const to = expr(), by = eat('by') ? expr() : null; return { k: 'for', v, from, to, by, a: cuerpo(l), line };
+      }
+      const s = p < T.length ? expr() : null, arms = [], b = L[k] && L[k].ind > l.ind ? L[k].ind : -1;
+      while (b > 0 && L[k] && L[k].ind === b) {
+        const a = L[k++], sT = T, sp = p; T = a.tk; p = 0; const c = is('=>') ? null : expr(); need('=>');
+        arms.push({ c, a: p < T.length ? [sentencia(a)] : cuerpo(a) }); T = sT; p = sp;
+      }
+      return { k: 'switch', s, arms, line };
+    }
+    function params() {
+      need('('); const P = [];
+      while (!is(')')) { const e = tipo(p); let ty = ''; if (e > 0 && T[e] && T[e].t === 'id') { ty = T.slice(p, e).map(x => x.v).join(''); p = e; } const n = id(), d = eat('=') ? expr() : null; P.push({ n, d, ty }); if (!eat(',')) break; }
+      need(')'); return P;
+    }
+    function sentencia(l) {
+      const line = at().line, w = at().t === 'id' ? at().v : '';
+      if (w === 'export') p++;
+      if (w === 'import') fail('Usa una biblioteca publicada en TradingView (import), y su código no viene con el script. Copiá esas funciones dentro del código.', line);
+      if ((is('type') || is('enum')) && at(1).t === 'id' && p + 2 >= T.length) {
+        const en = is('enum'); p++; const n = id(), F = [], b = L[k] && L[k].ind > l.ind ? L[k].ind : -1;
+        while (b > 0 && L[k] && L[k].ind === b) { const f = L[k++], sT = T, sp = p; T = f.tk; p = 0; if (!en) { const e = tipo(p); if (e > 0) p = e; } const fn = id(); F.push({ n: fn, d: eat('=') ? expr() : null }); T = sT; p = sp; }
+        return { k: en ? 'enum' : 'type', n, F, line };
+      }
+      if (is('method') && at(1).t === 'id' && is('(', 2)) { p++; const n = id(), P = params(); need('=>'); return { k: 'fn', n, P, metodo: true, a: p < T.length ? [sentencia(l)] : cuerpo(l), line }; }
+      if (at().t === 'id' && is('(', 1)) {   // función propia: nombre(…) =>
+        let d = 0, i = p + 1; for (; T[i]; i++) { if (T[i].t === 'op' && '(['.includes(T[i].v)) d++; if (T[i].t === 'op' && ')]'.includes(T[i].v) && !--d) break; }
+        if (T[i + 1] && T[i + 1].v === '=>') { const n = id(), P = params(); need('=>'); return { k: 'fn', n, P, a: p < T.length ? [sentencia(l)] : cuerpo(l), line }; }
+      }
+      if (w === 'break' || w === 'continue') { p++; return { k: w, line }; }
+      if ((w === 'var' || w === 'varip') && at(1).t === 'id') { p++; const e = decl(); if (e > 0) p = e; const n = id(); need('='); return { k: 'let', n, v: valor(l), fijo: true, line }; }
+      if (at().t === 'id' && is('=', 1)) { const n = id(); p++; return { k: 'let', n, v: valor(l), line }; }
+      const e = estructura() ? -1 : decl(); if (e > 0) { p = e; const n = id(); p++; return { k: 'let', n, v: valor(l), line }; }
+      if (is('[')) { let i = p; while (T[i] && T[i].v !== ']') i++; if (T[i + 1] && T[i + 1].v === '=') { p++; const N = []; while (!is(']')) { N.push(id()); eat(','); } p += 2; return { k: 'tupla', N, v: valor(l), line }; } }
+      if (estructura()) return { k: 'expr', e: compuesta(l), line };
+      const x = expr(), op = at();
+      if (op.t === 'op' && [':=', '+=', '-=', '*=', '/=', '%='].includes(op.v)) { p++; const v = valor(l); return { k: 'set', to: x, v: op.v === ':=' ? v : { k: 'bin', op: op.v[0], a: x, b: v, line }, line }; }
+      return { k: 'expr', e: x, line };
+    }
+    /* expresiones */
+    const expr = () => { const c = nivel(0); if (!is('?')) return c; const line = at().line; p++; const a = expr(); need(':'); return { k: 'si', c, a, b: expr(), line }; };
+    const NIV = [['or'], ['and'], ['==', '!='], ['<', '>', '<=', '>='], ['+', '-'], ['*', '/', '%']];
+    function nivel(n) {
+      if (n === NIV.length) return unario(); let a = nivel(n + 1);
+      while (NIV[n].includes(at().v) && at().t !== 'str') { const o = T[p++]; a = { k: 'bin', op: o.v, a, b: nivel(n + 1), line: o.line }; } return a;
+    }
+    function unario() {
+      const t = at(); if (is('not')) { p++; return { k: 'un', op: '!', a: nivel(2), line: t.line }; }
+      if (is('-') || is('+')) { p++; const a = unario(); return a.k === 'num' && t.v === '-' ? { ...a, v: -a.v, pos: t.pos } : { k: 'un', op: t.v, a, line: t.line }; }
+      return post(prim());
+    }
+    function prim() {
+      const t = at(); p++;
+      if (t.t === 'num') return { k: 'num', v: +t.v, ent: /^\d+$/.test(t.v), line: t.line, pos: t.pos, end: t.end };
+      if (t.t === 'str') return { k: 'str', v: t.v, line: t.line, pos: t.pos, end: t.end };
+      if (t.t === 'col') return { k: 'col', v: t.v, line: t.line, pos: t.pos, end: t.end };
+      if (t.t === 'id') return { k: 'id', n: t.v, line: t.line, pos: t.pos, end: t.end };
+      if (t.v === '(') { const e = expr(); need(')'); return { k: 'par', e, line: t.line }; }
+      if (t.v === '[') { const A = []; while (!is(']')) { A.push(expr()); if (!eat(',')) break; } need(']'); return { k: 'lista', A, line: t.line }; }
+      p--; return fail(t.t === 'fin' ? 'El renglón quedó sin terminar.' : `No esperaba "${t.v}" acá.`, t.line);
+    }
+    function post(e) {
+      for (;;) {
+        const t = at();
+        if (is('.')) { p++; const n = id(); e = { k: 'punto', o: e, n, line: t.line, pos: e.pos, end: T[p - 1].end };
+          if (n === 'new' && is('<')) { let d = 0; for (; T[p]; p++) { if (is('<')) d++; if (is('>') && !--d) { p++; break; } } } }
+        else if (is('(')) { p++; const A = []; while (!is(')')) { const n = at().t === 'id' && is('=', 1) ? (p += 2, T[p - 2].v) : null; A.push({ n, e: expr() }); if (!eat(',')) break; } need(')'); e = { k: 'call', f: e, A, line: t.line }; }
+        else if (is('[')) { p++; const i = expr(); need(']'); e = { k: 'hist', e, i, line: t.line }; }
+        else return e;
+      }
+    }
+    const S = []; while (L[k]) { if (L[k].tk[0].v === 'else') fail('Este "else" quedó suelto: revisá que esté a la misma altura que su "if".', L[k].line); S.push(...renglon()); }
+    return S;
+  }
+
+  /* ---- 3) de Pine a JavaScript ----
+     R es la corrida (R.i es la vela), C guarda la memoria de cada lugar del código donde se llama a una función. */
+  const SERIES = { open: 'o', high: 'h', low: 'l', close: 'c', volume: 'v', time: 't', hl2: 'hl2', hlc3: 'hlc3', ohlc4: 'ohlc4', hlcc4: 'hlcc4', bar_index: 'bi', n: 'bi', 'strategy.position_size': 'ps', 'strategy.position_avg_price': 'pa' };
+  // espacios de nombres cuyos valores son sólo etiquetas: se pasan como texto
+  const ETIQ = new Set(['shape', 'location', 'size', 'position', 'display', 'text', 'format', 'xloc', 'yloc', 'extend', 'order', 'currency', 'alert', 'font', 'scale', 'barmerge', 'adjustment', 'session', 'earnings', 'dividends', 'splits', 'settlement_as_close', 'backadjustment']);
+  const KW = new Set(['if', 'for', 'while', 'switch', 'else', 'to', 'by', 'in', 'and', 'or', 'not', 'var', 'varip', 'type']);
+  function generar(src) {
+    const S = armar(src), vm = /^\s*\/\/\s*@version\s*=\s*(\d+)/m.exec(src), ver = vm ? +vm[1] : 1;
+    let uid = 0; const HN = new Set(), types = Object.create(null), enums = Object.create(null), metodos = new Set(), inputs = [], info = { kind: '', title: '', line: 1, args: {} };
+    // nombres de los que se pide un valor anterior: x[1]
+    (function ver(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(ver); if (x.k === 'hist' && x.e.k === 'id') HN.add(x.e.n); for (const q in x) if (typeof x[q] === 'object') ver(x[q]); })(S);
+    const str = (s) => JSON.stringify(s).replace(/[\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16));
+    const look = (sc, n) => { for (; sc; sc = sc.up) if (sc.v.has(n)) return sc.v.get(n); return null; };
+    const sub = (sc, fn = sc.fn) => ({ v: new Map(), up: sc, fn });
+    function def(sc, n, fijo) {
+      if (KW.has(n)) fail(`"${n}" es una palabra de Pine: no puede ser el nombre de una variable.`);
+      const u = ++uid, y = { js: fijo ? `V${sc.fn.id}.v${u}` : `v${u}`, fijo, u, h: HN.has(n) ? `h${u}` : null }; if (y.h) sc.fn.H.push(y.h); sc.v.set(n, y); return y;
+    }
+    const path = (e) => e.k === 'id' ? e.n : e.k === 'punto' ? ((q) => q && q + '.' + e.n)(path(e.o)) : '';
+    const root = (e) => e.k === 'id' ? e.n : e.k === 'punto' ? root(e.o) : '';
+    const llama = (e) => !!e && typeof e === 'object' && (e.k === 'call' || Object.values(e).some(q => q && typeof q === 'object' && llama(q)));
+
+    function ex(e, sc) {
+      switch (e.k) {
+        case 'num': return e.v < 0 || Object.is(e.v, -0) ? `(${e.v})` : String(e.v);
+        case 'str': return str(e.v);
+        case 'col': return str(F.hex(e.v));
+        case 'par': return `(${ex(e.e, sc)})`;
+        case 'lista': return `[${e.A.map(a => ex(a, sc)).join(',')}]`;
+        case 'si': return `(${ex(e.c, sc)}?${ex(e.a, sc)}:${ex(e.b, sc)})`;
+        case 'un': return e.op === '!' ? `(!(${ex(e.a, sc)}))` : `(${e.op}(${ex(e.a, sc)}))`;
+        case 'bin': {
+          const a = ex(e.a, sc), b = ex(e.b, sc);
+          // hasta v5 se calculan los dos lados, así las funciones con memoria no se saltean velas
+          if (e.op === 'and' || e.op === 'or') return ver < 6 && llama(e.b) ? `F.${e.op === 'and' ? 'Y' : 'O'}(${a},${b})` : `(!!(${a})${e.op === 'and' ? '&&' : '||'}!!(${b}))`;
+          if (e.op === '==' || e.op === '!=') return `F.${e.op === '==' ? 'eq' : 'ne'}(${a},${b})`;
+          if (e.op === '/' && ver < 6 && e.a.k === 'num' && e.b.k === 'num' && e.a.ent && e.b.ent) return `Math.trunc(${a}/${b})`;
+          return `(${a}${e.op}${b})`;
+        }
+        case 'id': return ident(e, sc);
+        case 'punto': return punto(e, sc);
+        case 'hist': {
+          const n = ex(e.i, sc), y = e.e.k === 'id' ? look(sc, e.e.n) : null, q = path(e.e);
+          if (y && y.h) return `R.G(${y.h},${n})`;
+          if (!y && q && SERIES[q] && !look(sc, root(e.e))) return `R.G(R.${SERIES[q]},${n})`;
+          return `R.HX(C,${++uid},${ex(e.e, sc)},${n})`;
+        }
+        case 'call': return call(e, sc);
+      }
+      return fail('No entiendo esta expresión.', e.line);
+    }
+    function ident(e, sc) {
+      const y = look(sc, e.n); if (y) return y.js;
+      if (SERIES[e.n]) return `R.${SERIES[e.n]}[R.i]`; if (e.n === 'true' || e.n === 'false') return e.n; if (e.n === 'na') return 'NaN';
+      const v = varDe(e.n, sc); if (v) return v; if (look(sc, e.n + '()')) fail(`"${e.n}" es una función: le faltan los paréntesis.`, e.line);
+      return fail(`No conozco "${e.n}": falta declararlo antes o está mal escrito.`, e.line);
+    }
+    const VIEJO = { tickerid: 'syminfo.tickerid', ticker: 'syminfo.ticker', period: 'timeframe.period', interval: 'timeframe.multiplier', isintraday: 'timeframe.isintraday', isdaily: 'timeframe.isdaily', isweekly: 'timeframe.isweekly', ismonthly: 'timeframe.ismonthly', isdwm: 'timeframe.isdwm',
+      tr: 'ta.tr', vwap: 'ta.vwap', obv: 'ta.obv', accdist: 'ta.accdist', pvt: 'ta.pvt', nvi: 'ta.nvi', pvi: 'ta.pvi', line: 'plot.style_line', linebr: 'plot.style_linebr', stepline: 'plot.style_stepline', histogram: 'plot.style_histogram', columns: 'plot.style_columns', circles: 'plot.style_circles', cross: 'plot.style_cross', area: 'plot.style_area', areabr: 'plot.style_areabr',
+      solid: 'hline.style_solid', dashed: 'hline.style_dashed', dotted: 'hline.style_dotted', integer: 'input.integer', monday: 'dayofweek.monday' }; Object.setPrototypeOf(VIEJO, null);
+    function varDe(q, sc) {
+      if (VIEJO[q] && !(q in F.VARS)) q = VIEJO[q];
+      if (q in F.VARS) { const f = F.VARS[q]; return typeof f === 'string' ? f : `F.VARS[${str(q)}](R,R.S(C,${++uid}))`; }
+      if (F.COL[q] || F.COL[q.replace(/^color\./, '')]) return str(F.COL[q] || F.COL[q.replace(/^color\./, '')]);
+      if (/^dayofweek\.\w+$/.test(q)) { const d = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(q.slice(10)); if (d >= 0) return String(d + 1); }
+      const r = q.split('.')[0];
+      if (q.includes('.') && (ETIQ.has(r) || /^(plot|line|label|hline|table)\.style_\w+$|^plot\.linestyle_\w+$|^input\.\w+$|^strategy\.(long|short|fixed|cash|percent_of_equity|direction\.\w+|commission\.\w+|oca\.\w+)$/.test(q))) return str(q);
+      return '';
+    }
+    function punto(e, sc) {
+      const r = root(e), y = r && look(sc, r), q = path(e);
+      if (y && q && !SERIES[q]) { const v = varDe(q, sc); if (v) return v; }   // una variable llamada "color" no tapa a color.red
+      if (!y && q) {
+        const en = enums[r]; if (en) { const s = q.split('.'); if (s.length === 2 && en.has(s[1])) return str(en.get(s[1])); fail(`"${r}" no tiene "${s[1]}".`, e.line); }
+        if (SERIES[q]) return `R.${SERIES[q]}[R.i]`; const v = varDe(q, sc); if (v) return v;
+        if (e.o.k === 'id' && !SERIES[r]) fail(`La app todavía no tiene "${q}".`, e.line);
+      }
+      return `F.campo(${ex(e.o, sc)},${str(e.n)})`;
+    }
+    // acomoda los argumentos con nombre en su lugar
+    function args(A, P, sc, que, line, flojo) {
+      const out = []; let i = 0;
+      for (const a of A) {
+        if (a.n === null) { if (i >= P.length && !flojo) fail(`"${que}" recibe hasta ${P.length} valores.`, line); out[i++] = ex(a.e, sc); }
+        else { const j = P.indexOf(a.n); if (j < 0) { if (flojo) continue; fail(`"${que}" no tiene el parámetro "${a.n}".`, line); } out[j] = ex(a.e, sc); }
+      }
+      return Array.from(out, x => x === undefined ? 'undefined' : x);
+    }
+    const objeto = (A, P, sc) => { let i = 0; const o = []; for (const a of A) { const n = a.n || P[i++]; if (n) o.push(`${str(n)}:${ex(a.e, sc)}`); } return `{${o.join(',')}}`; };
+    // argumentos de una función propia: los que faltan toman su valor por defecto adentro
+    const propios = (y, A, sc, que, line) => args(A, y.P.map(x => x.n), sc, que, line).join(',');
+    const elegir = (y, n) => y.alt.find(f => n <= f.P.length && n >= f.P.filter(x => !x.d).length) || y.alt[y.alt.length - 1];
+
+    function call(e, sc) {
+      const f = e.f, q0 = path(f), r = root(f), prop = f.k === 'id' ? look(sc, f.n + '()') : null, y = f.k === 'id' || F.FN[q0] ? null : r ? look(sc, r) : null, line = e.line;
+      if (prop) { const y = prop, fn = elegir(y, e.A.length), a = propios(fn, e.A, sc, f.n, line); return `${fn.js}(R.Q(C,${++uid})${a ? ',' + a : ''})`; }
+      if (!y && q0) {
+        const q = F.alias(q0, e.A.length, ver);
+        if (f.k === 'punto' && f.o.k === 'id' && types[f.o.n]) {
+          const t = types[f.o.n]; if (f.n === 'copy') return `F.copia(${ex(e.A[0].e, sc)})`;
+          if (f.n === 'new') { const a = args(e.A, t.map(x => x.n), sc, q0, line); return `({${[`$t:${str(f.o.n)}`, ...t.map((x, i) => `${str(x.n)}:${a[i] && a[i] !== 'undefined' ? a[i] : x.d ? ex(x.d, sc) : 'NaN'}`)].join(',')}})`; }
+        }
+        if (q === 'indicator' || q === 'strategy') { info.kind = q; info.line = line; const P = q === 'indicator' ? ['title', 'shorttitle', 'overlay'] : ['title', 'shorttitle', 'overlay', 'format', 'precision', 'scale', 'pyramiding']; let i = 0;
+          for (const a of e.A) { const n = a.n || P[i++], v = a.e.k === 'par' ? a.e.e : a.e; if (n) info.args[n] = v.k === 'num' || v.k === 'str' ? v.v : v.k === 'id' && (v.n === 'true' || v.n === 'false') ? v.n === 'true' : path(v) || undefined; }
+          info.title = String(info.args.title || info.args.shorttitle || ''); return 'NaN'; }
+        if (/^input(\.\w+)?$/.test(q)) return entrada(e, q, sc);
+        if (q === 'request.security') return seguridad(e, sc);
+        if (/^request\.|^ticker\.(heikinashi|renko|kagi|linebreak|pointfigure)$/.test(q)) fail(`Usa "${q0}", que necesita datos que la app no tiene.`, line);
+        const D = F.FN[q];
+        if (D) {
+          if (D[3]) return `F.FN[${str(q)}][1](R,R.id(C,${++uid}),${objeto(e.A, D[0], sc)})`;   // dibujar y operar: reciben todo con nombre
+          const a = args(e.A, D[0], sc, q0, line, D[4]); return `F.FN[${str(q)}][1](${[...(D[2] ? ['R', `R.S(C,${++uid})`] : []), ...a].join(',')})`;
+        }
+        if (/^(line|label|box|linefill)\.(set|get)_\w+$|^(line|label|box|linefill|table)\.(delete|copy|clear|merge_cells|set_\w+|cell_set_\w+)$/.test(q)) return `F.objeto(R,${str(q.split('.')[1])},[${e.A.map(a => ex(a.e, sc)).join(',')}])`;
+        if (f.k === 'id' || !SERIES[r]) fail(`La app todavía no tiene la función "${q0}".`, line);
+      }
+      if (f.k === 'punto') {   // método: x.push(1)
+        const o = ex(f.o, sc), m = look(sc, f.n + '()');
+        if (m && metodos.has(f.n)) { const fn = elegir({ alt: m.alt.filter(z => z.metodo) }, e.A.length + 1), a = args(e.A, fn.P.slice(1).map(x => x.n), sc, f.n, line).join(','); return `${fn.js}(R.Q(C,${++uid}),${o}${a ? ',' + a : ''})`; }
+        return `F.metodo(R,${str(f.n)},${o},[${e.A.map(a => ex(a.e, sc)).join(',')}],{${e.A.filter(a => a.n).map(a => `${str(a.n)}:${ex(a.e, sc)}`).join(',')}})`;
+      }
+      return fail('No entiendo esta llamada.', line);
+    }
+    let nombreDe = null;   // variable a la que va la entrada: le da nombre estable y etiqueta
+    function entrada(e, q, sc) {
+      const P = ['defval', 'title'], o = {}; let i = 0; for (const a of e.A) { const n = a.n || P[i++]; if (n) o[n] = a.e; }
+      const d = o.defval && o.defval.k === 'par' ? o.defval.e : o.defval; if (!d) fail('A esta entrada le falta su valor inicial.', e.line);
+      const t = q === 'input' ? path(o.type || {}).replace('input.', '') : q.slice(6), lit = d.k === 'num' || d.k === 'str' ? d.v : d.k === 'id' && (d.n === 'true' || d.n === 'false') ? d.n === 'true' : undefined;
+      const label = o.title && o.title.k === 'str' ? o.title.v.trim() : '', fu = !look(sc, d.n) && ['open', 'high', 'low', 'close', 'hl2', 'hlc3', 'ohlc4', 'hlcc4', 'volume'].includes(d.n);
+      const base = nombreDe || (label ? 'e_' + label.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '_') : 'e'); let key = base; for (let k = 2; inputs.some(x => x.key === key); k++) key = base + k;
+      const spec = { key, label: label || nombreDe || 'Valor', pos: d.pos, end: d.end };
+      if (o.options && o.options.k === 'lista') { const L = o.options.A.map(a => a.k === 'num' || a.k === 'str' ? a.v : enums[root(a)] ? enums[root(a)].get(a.n) : undefined); if (!L.includes(undefined)) spec.opts = L; }
+      if (enums[root(d)] && d.k === 'punto') { spec.dv = enums[root(d)].get(d.n); spec.opts = [...enums[root(d)].values()]; spec.fijo = true; }
+      else if (fu) { spec.dv = d.n; spec.opts = ['open', 'high', 'low', 'close', 'hl2', 'hlc3', 'ohlc4', 'hlcc4', 'volume']; spec.src = true; }
+      else if (lit !== undefined && !['color', 'time', 'symbol'].includes(t)) { spec.dv = lit; if (d.k === 'num' && (t === 'int' || t === 'integer' || (q === 'input' && !o.type && d.ent))) spec.ent = true; }
+      else return ex(d, sc);   // colores, fechas y símbolos: quedan como están en el código
+      if (t === 'timeframe' || t === 'resolution') spec.tf = true;
+      inputs.push(spec); return `R.input(${str(key)},${typeof spec.dv === 'string' ? str(spec.dv) : spec.dv})`;
+    }
+    function seguridad(e, sc) {
+      const P = ['symbol', 'timeframe', 'expression', 'gaps', 'lookahead'], o = {}; let i = 0; for (const a of e.A) { const n = a.n === 'resolution' ? 'timeframe' : a.n || P[i++]; o[n] = a.e; }
+      const viejo = (x) => x.k === 'hist' || x.k === 'num' || (x.k === 'par' ? viejo(x.e) : x.k === 'lista' ? x.A.every(viejo) : x.k === 'id' && x.n === 'open');
+      if (o.lookahead && /lookahead_on$|^true$/.test(path(o.lookahead)) && o.expression && !viejo(o.expression)) info.futuro = true;
+      if (!o.expression || !o.timeframe) fail('A esta llamada le falta la temporalidad o el cálculo.', e.line);
+      return `R.sec(R.id(C,${++uid}),${ex(o.symbol, sc)},${ex(o.timeframe, sc)},${o.lookahead ? ex(o.lookahead, sc) : 'NaN'},${o.gaps ? ex(o.gaps, sc) : 'NaN'},()=>(${ex(o.expression, sc)}),${e.line})`;
+    }
+
+    /* instrucciones: "a" es la variable que recibe el valor de la última */
+    const val = (v, sc, a) => v.k === 'if' || v.k === 'for' || v.k === 'forin' || v.k === 'while' || v.k === 'switch' ? comp(v, sc, a) : `${a}=${ex(v, sc)};`;
+    const lista = (A, sc, a) => { const s = sub(sc); return A.map((x, i) => st(x, s, i === A.length - 1 ? a : null)).join(''); };
+    function comp(x, sc, a) {
+      if (x.k === 'if') return `R.ln=${x.line};if(${ex(x.c, sc)}){${lista(x.a, sc, a)}}${x.b ? `else{${lista(x.b, sc, a)}}` : ''}`;
+      if (x.k === 'while') return `while(${ex(x.c, sc)}){R.tic();${lista(x.a, sc, a)}}`;
+      if (x.k === 'for') { const s = sub(sc), f = ++uid, y = def(s, x.v), d = `d${f}`, t = `t${f}`, b = `b${f}`;
+        return `{const f${f}=${ex(x.from, sc)},${t}=${ex(x.to, sc)},${d}=f${f}<=${t}?1:-1,${b}=Math.abs(${x.by ? ex(x.by, sc) : 1})||1;for(let i${f}=f${f};${d}>0?i${f}<=${t}:i${f}>=${t};i${f}+=${d}*${b}){R.tic();let ${y.js}=i${f};${y.h ? `${y.h}[R.i]=${y.js};` : ''}${lista(x.a, s, a)}}}`; }
+      if (x.k === 'forin') { const s = sub(sc), f = ++uid, iy = x.i ? def(s, x.i) : null, y = def(s, x.v); return `for(const [k${f},w${f}] of F.pares(${ex(x.e, sc)})){R.tic();${iy ? `let ${iy.js}=k${f};` : ''}let ${y.js}=w${f};${lista(x.a, s, a)}}`; }
+      const v = `s${++uid}`; let h = x.s ? `const ${v}=${ex(x.s, sc)};` : '', first = true;
+      for (const m of x.arms) { h += `${first ? '' : 'else '}${m.c ? `if(${x.s ? `F.eq(${v},${ex(m.c, sc)})` : ex(m.c, sc)})` : first ? 'if(true)' : ''}{${lista(m.a, sc, a)}}`; first = false; }
+      return `{${h}}`;
+    }
+    function st(x, sc, a) {
+      const ln = `R.ln=${x.line};`;
+      switch (x.k) {
+        case 'expr': return ln + (['if', 'for', 'forin', 'while', 'switch'].includes(x.e.k) ? comp(x.e, sc, a) : a ? `${a}=${ex(x.e, sc)};` : ex(x.e, sc) + ';');
+        case 'let': {
+          const t = `q${++uid}`; nombreDe = x.n; let previo = null;
+          if (HN.has(x.n) && !look(sc, x.n) && ver < 4) previo = def(sc, x.n, x.fijo);   // hasta v3, s = nz(s[1]) + 1 se nombra a sí misma
+          const v = val(x.v, sc, t); nombreDe = null; const y = previo || def(sc, x.n, x.fijo), h = y.h ? `${y.h}[R.i]=${y.js};` : '', fin = a ? `${a}=${y.js};` : '';
+          return x.fijo ? `${ln}if(!('v${y.u}' in V${sc.fn.id})){let ${t}=NaN;${v}${y.js}=${t};}${h}${fin}` : `${ln}let ${t}=NaN;${v}let ${y.js}=${t};${h}${fin}`;
+        }
+        case 'tupla': { const t = `q${++uid}`, v = val(x.v, sc, t); return `${ln}let ${t}=[];${v}` + x.N.map((n, i) => { const y = def(sc, n); return `let ${y.js}=F.n(${t}[${i}]);${y.h ? `${y.h}[R.i]=${y.js};` : ''}`; }).join('') + (a ? `${a}=${t};` : ''); }
+        case 'set': {
+          const t = `q${++uid}`;
+          if (x.to.k === 'id') { const y = look(sc, x.to.n); if (!y) fail(`"${x.to.n}" todavía no existe: la primera vez se declara con "=", no con ":=".`, x.line);
+            return `${ln}{let ${t}=NaN;${val(x.v, sc, t)}${y.js}=${t};${y.h ? `${y.h}[R.i]=${t};` : ''}${a ? `${a}=${t};` : ''}}`; }
+          if (x.to.k === 'punto') return `${ln}{let ${t}=NaN;${val(x.v, sc, t)}F.pone(${ex(x.to.o, sc)},${str(x.to.n)},${t});${a ? `${a}=${t};` : ''}}`;
+          return fail('Sólo se le puede cambiar el valor a una variable.', x.line);
+        }
+        case 'fn': {
+          const id = ++uid, fn = { id, H: [] }, s = sub(sc, fn), P = x.P.map(q => ({ ...q, y: def(s, q.n) })), y = sc.v.get(x.n + '()') || { alt: [] }, este = { js: `f${id}`, P: x.P, metodo: x.metodo };
+          const b = lista(x.a, s, 'z'), pre = P.map(q => `${q.y.js}=${q.d ? `${q.y.js}===undefined?${ex(q.d, sc)}:${q.y.js}` : `F.n(${q.y.js})`};${q.y.h ? `${q.y.h}[R.i]=${q.y.js};` : ''}`).join('');
+          if (x.metodo) metodos.add(x.n); y.alt.push(este); sc.v.set(x.n + '()', y);   // recién ahora existe: Pine no tiene recursión
+          return `const f${id}=(C${P.map(q => ',' + q.y.js).join('')})=>{const V${id}=C.v${fn.H.map(h => `,${h}=C.h.${h}||(C.h.${h}=[])`).join('')};let z=NaN;${pre}${b}return z;};`;
+        }
+        case 'type': types[x.n] = x.F; return '';
+        case 'enum': enums[x.n] = new Map(x.F.map(f => [f.n, f.d && f.d.k === 'str' ? f.d.v : f.n])); return '';
+        case 'break': return 'break;'; case 'continue': return 'continue;';
+      }
+      return '';
+    }
+    const G = { v: new Map(), up: null, fn: { id: 0, H: [] } }; let js = '';
+    for (const x of S) { try { js += st(x, G, null) + '\n'; } catch (e) { if (e instanceof PineError && !e.line) e.line = x.line; throw e; } }
+    if (!info.kind) fail('Falta la línea indicator(…) o strategy(…), que va al principio del código. Fijate si se copió entero.', 1);
+    const fn = new Function('R', 'C', 'F', `"use strict";const V0=C.v${G.fn.H.map(h => `,${h}=C.h.${h}||(C.h.${h}=[])`).join('')};\n${js}`);
+    return { fn, ver, inputs, info };
+  }
+
+  /* ---- 4) lo que el código puede usar ---- */
+  const rgba = (r, g, b, t = 0) => { const q = (v) => Math.max(0, Math.min(255, Math.round(v))), a = Math.max(0, Math.min(1, 1 - (na(t) ? 0 : t) / 100)); return a >= 1 ? '#' + [r, g, b].map(v => q(v).toString(16).padStart(2, '0')).join('') : `rgba(${q(r)},${q(g)},${q(b)},${+a.toFixed(3)})`; };
+  const partes = (c) => { if (na(c)) return null; if (c[0] === '#') return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).concat(0); const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], (1 - m[3]) * 100]; };
+  const COL = { aqua: '#00bcd4', black: '#363a45', blue: '#2196f3', fuchsia: '#e040fb', gray: '#787b86', green: '#4caf50', lime: '#00e676', maroon: '#880e4f', navy: '#311b92', olive: '#808000', orange: '#ff9800', purple: '#9c27b0', red: '#f23645', silver: '#b2b5be', teal: '#089981', white: '#ffffff', yellow: '#fdd835' };
+  const L = (n) => { n = Math.trunc(n); return n >= 1 ? n : fail(na(n) ? 'Una longitud quedó vacía (na).' : `Una longitud tiene que ser 1 o más, y es ${n}.`); };
+  // memoria de una función: últimos valores (los vacíos no cuentan), de más nuevo a más viejo con ult(s, k)
+  const mete = (s, x) => { const b = s.b || (s.b = []); if (!na(x)) b.push(+x); return b; };
+  const ventana = (s, x, n) => { const b = mete(s, x); return b.length < n ? null : b.length === n ? b : b.slice(b.length - n); };
+  const hijo = (s, k) => s[k] || (s[k] = {});
+
+  const suav = (al) => (R, s, x, n) => { n = L(n); if (na(x)) return s.p ?? NA; if (s.p === undefined) { s.c = (s.c || 0) + 1; s.a = (s.a || 0) + x; if (s.c < n) return NA; return s.p = s.a / n; } const k = al(n); return s.p = k * x + (1 - k) * s.p; };
+  const media = (v) => { let a = 0; for (const x of v) a += x; return a / v.length; };
+  const vari = (v, sesgo = true) => { const m = media(v); let a = 0; for (const x of v) a += (x - m) ** 2; return a / (sesgo === false ? v.length - 1 : v.length); };
+  const orden = (v) => v.slice().sort((a, b) => a - b);
+  const pondera = (v, w) => { let a = 0, d = 0; for (let i = 0; i < v.length; i++) { a += v[i] * w[i]; d += w[i]; } return a / d; };
+  const verdad = (v) => !na(v) && v !== false;
+  const t = {   // las que se usan entre sí
+    ema: suav(n => 2 / (n + 1)), rma: suav(n => 1 / n),
+    sma: (R, s, x, n) => { n = L(n); const b = mete(s, x), c = b.length; if (!na(x)) { s.a = (s.a || 0) + x; if (s.n === n) { if (c > n) s.a -= b[c - 1 - n]; } else { s.n = n; s.a = 0; for (let i = Math.max(0, c - n); i < c; i++) s.a += b[i]; } if (c % 512 === 0) { s.a = 0; for (let i = Math.max(0, c - n); i < c; i++) s.a += b[i]; } } return c < n ? NA : s.a / n; },
+    wma: (R, s, x, n) => { n = L(n); const v = ventana(s, x, n); if (!v) return NA; let a = 0; for (let i = 0; i < n; i++) a += v[i] * (i + 1); return a / (n * (n + 1) / 2); },
+    sum: (R, s, x, n) => { n = L(n); return t.sma(R, s, x, n) * n; },
+    stdev: (R, s, x, n, b) => { const v = ventana(s, x, L(n)); return v ? Math.sqrt(vari(v, b)) : NA; },
+    hi: (R, s, x, n) => { const v = ventana(s, x, L(n)); if (!v) return NA; let m = -Infinity; for (const q of v) if (q > m) m = q; return m; },
+    lo: (R, s, x, n) => { const v = ventana(s, x, L(n)); if (!v) return NA; let m = Infinity; for (const q of v) if (q < m) m = q; return m; },
+    prev: (R, s, x, n = 1) => { const h = s.h || (s.h = []); h[R.i] = x; const v = h[R.i - Math.trunc(n)]; return v === undefined ? NA : v; },
+    tr: (R, na0) => { const h = R.h[R.i], l = R.l[R.i], c = R.c[R.i - 1]; return c === undefined ? (na0 ? h - l : NA) : Math.max(h - l, Math.abs(h - c), Math.abs(l - c)); },
+    cruza: (R, s, a, b, m) => { const p = s.p; s.p = [a, b]; if (!p) return false; const up = a > b && p[0] <= p[1], dn = a < b && p[0] >= p[1]; return m > 0 ? up : m < 0 ? dn : up || dn; },
+    rsi: (R, s, x, n) => { const p = s.x; s.x = na(x) ? p : x; const d = p === undefined ? NA : x - p, u = t.rma(R, hijo(s, 'u'), na(d) ? NA : Math.max(d, 0), n), w = t.rma(R, hijo(s, 'd'), na(d) ? NA : Math.max(-d, 0), n); return na(u) || na(w) ? NA : w === 0 ? 100 : u === 0 ? 0 : 100 - 100 / (1 + u / w); },
+    atr: (R, s, n) => t.rma(R, s, t.tr(R, true), n),
+    pivote: (R, s, x, a, b, m) => { const h = s.h || (s.h = []); h.push(x); a = Math.trunc(a); b = Math.trunc(b); const p = h.length - 1 - b; if (p - a < 0) return NA; const v = h[p]; if (na(v)) return NA; for (let k = 1; k <= a; k++) if (na(h[p - k]) || h[p - k] * m > v * m) return NA; for (let k = 1; k <= b; k++) if (na(h[p + k]) || h[p + k] * m >= v * m) return NA; return v; },
+    cum: (R, s, x) => s.a = (s.a || 0) + (na(x) ? 0 : +x),
+    recta: (v, off = 0) => { const n = v.length; let sx = 0, sy = 0, sxy = 0, sxx = 0; for (let j = 0; j < n; j++) { sx += j; sy += v[j]; sxy += j * v[j]; sxx += j * j; } const b = n > 1 ? (n * sxy - sx * sy) / (n * sxx - sx * sx) : 0; return (sy - b * sx) / n + b * (n - 1 - off); },
+    dia: (R) => Math.floor(R.t[R.i] / 864e5),
+  };
+  const bandas = (R, s, x, n, m) => { const b = t.sma(R, hijo(s, 'm'), x, n), d = m * t.stdev(R, hijo(s, 'd'), x, n); return [b, b + d, b - d]; };
+  const keltner = (R, s, x, n, m, tr = true) => { const b = t.ema(R, hijo(s, 'm'), x, n), r = t.ema(R, hijo(s, 'r'), tr ? t.tr(R, true) : R.h[R.i] - R.l[R.i], n) * m; return [b, b + r, b - r]; };
+  const dosArg = (R, s, a, b, f, serie) => b === undefined ? f(R, s, serie[R.i], a) : f(R, s, a, b);
+  const lejos = (R, s, x, n, m) => { const h = s.h || (s.h = []); h.push(x); n = L(n); if (h.length < n) return NA; let k = 0; for (let j = 1; j < n; j++) if (h[h.length - 1 - j] * m > h[h.length - 1 - k] * m) k = j; return -k; };
+  const clv = (R) => { const i = R.i, a = R.h[i], b = R.l[i]; return a === b ? 0 : (2 * R.c[i] - a - b) / (a - b) * R.v[i]; };
+  const volInd = (up) => (R, s) => { const i = R.i; if (s.a === undefined) s.a = 1; if (i && (up ? R.v[i] > R.v[i - 1] : R.v[i] < R.v[i - 1])) s.a += (R.c[i] - R.c[i - 1]) / R.c[i - 1] * s.a; return s.a; };
+  const vwapDia = (R, s, x, nuevo, m) => { const d = t.dia(R); if (nuevo === undefined ? d !== s.d : verdad(nuevo)) { s.d = d; s.p = s.q = s.r = 0; } if (s.p === undefined) s.p = s.q = s.r = 0; const v = R.v[R.i]; s.p += x * v; s.q += v; s.r += x * x * v; const w = s.q ? s.p / s.q : x; if (m === undefined) return w; const d2 = Math.sqrt(Math.max(0, s.r / s.q - w * w)) * m; return [w, w + d2, w - d2]; };
+
+  /* fechas y horarios */
+  const horas = new Map();
+  function fecha(ms, tz) {
+    if (na(ms)) return null; let off = 0; tz = na(tz) ? 'UTC' : tz;
+    const g = /^(?:UTC|GMT)([+-]\d{1,2})(?::?(\d\d))?$/.exec(tz);
+    if (g) off = (+g[1] * 60 + (g[1][0] === '-' ? -1 : 1) * (+g[2] || 0)) * 6e4;
+    else if (!/^(UTC|GMT|Etc\/UTC)$/.test(tz)) { const k = tz + Math.floor(ms / 9e5); if (!horas.has(k)) { if (horas.size > 2e5) horas.clear(); let p; try { p = Object.fromEntries(formato(tz).formatToParts(ms).map(x => [x.type, x.value])); } catch { fail(`No conozco el huso horario "${tz}".`); } horas.set(k, Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - Math.floor(ms / 1e3) * 1e3); } off = horas.get(k); }
+    const d = new Date(ms + off); d.off = off; return d;
+  }
+  const fmts = {}, formato = (tz) => fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+  const semana = (d) => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), k = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - k); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+  const PART = { year: d => d.getUTCFullYear(), month: d => d.getUTCMonth() + 1, dayofmonth: d => d.getUTCDate(), dayofweek: d => d.getUTCDay() + 1, hour: d => d.getUTCHours(), minute: d => d.getUTCMinutes(), second: d => d.getUTCSeconds(), weekofyear: semana };
+  function enSesion(ms, ses, tz) {   // "0930-1600:23456,1800-1900"
+    const d = fecha(ms, tz), m = d.getUTCHours() * 60 + d.getUTCMinutes(), [h, dias] = String(ses).split(':');
+    if (h === '24x7') return true; if (dias && !dias.includes(String(d.getUTCDay() + 1))) return false;
+    return h.split(',').some(r => { const q = /^(\d\d)(\d\d)-(\d\d)(\d\d)$/.exec(r.trim()); if (!q) fail(`No entiendo el horario "${ses}".`); const a = +q[1] * 60 + +q[2], b = +q[3] * 60 + +q[4]; return a < b ? m >= a && m < b : m >= a || m < b; });
+  }
+  // temporalidad de Pine ("60", "D", "1W"…) a milisegundos; los meses van aparte
+  function tfMs(R, tf) {
+    if (na(tf) || tf === '') return R.ms; const m = /^(\d*)([SDWMH]?)$/i.exec(String(tf).trim()); if (!m) fail(`No entiendo la temporalidad "${tf}".`);
+    const n = +(m[1] || 1); return { '': 6e4, S: 1e3, H: 36e5, D: 864e5, W: 6048e5, M: 2592e6 }[m[2].toUpperCase()] * n;
+  }
+  const tfTxt = (ms) => ms >= 2592e6 ? ms / 2592e6 + 'M' : ms >= 6048e5 ? ms / 6048e5 + 'W' : ms >= 864e5 ? ms / 864e5 + 'D' : ms >= 6e4 ? String(ms / 6e4) : ms / 1e3 + 'S';
+  const tramo = (ms, T) => { if (T >= 2592e6) { const d = new Date(ms), k = Math.round(T / 2592e6); return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / k) * k, 1); } return T >= 6048e5 ? Math.floor((ms - 3456e5) / T) * T + 3456e5 : Math.floor(ms / T) * T; };   // la semana empieza el lunes
+
+  /* textos */
+  function numero(v, f, R) {
+    if (na(v)) return typeof v === 'number' || v == null ? 'NaN' : String(v); if (typeof v !== 'number') return Array.isArray(v) ? '[' + v.map(x => numero(x, f, R)).join(', ') + ']' : String(v);
+    if (f === 'format.mintick') return v.toFixed(R.dp); if (f === 'format.percent') return v.toFixed(2) + '%'; if (f === 'format.volume') return v >= 1e9 ? (v / 1e9).toFixed(3) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(3) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(3) + 'K' : String(+v.toFixed(3));
+    const m = typeof f === 'string' && /[#0][#0,]*(?:\.([#0]+))?/.exec(f); if (!m) return String(+v.toPrecision(12));
+    const d = m[1] || '', min = (d.match(/0/g) || []).length, pc = f.includes('%'), s = (pc ? v * 100 : v).toFixed(d.length); let [a, b = ''] = s.split('.'); while (b.length > min && b.endsWith('0')) b = b.slice(0, -1);
+    if (m[0].includes(',')) a = a.replace(/\B(?=(\d{3})+$)/g, ','); return f.slice(0, m.index) + a + (b ? '.' + b : '') + f.slice(m.index + m[0].length);
+  }
+  const arr = (a) => Array.isArray(a) ? a : fail('Esta lista (array) todavía no existe: quedó vacía (na).');
+  const pos1 = (a, i) => { i = Math.trunc(i); if (i < 0) i += a.length; if (!(i >= 0 && i < a.length)) fail(`La lista tiene ${a.length} valores y se pidió el ${i}.`); return i; };
+  const nums = (a) => arr(a).filter(v => !na(v)), per = (v, p) => { v = orden(v); if (!v.length) return NA; const k = p / 100 * (v.length - 1), a = Math.floor(k); return v[a] + (k - a) * ((v[a + 1] ?? v[a]) - v[a]); };
+  const nuevo = (n = 0, v = NA) => new Array(Math.max(0, Math.trunc(n) || 0)).fill(v);
+  const ARR = {   // también valen como métodos: lista.push(x)
+    push: (a, v) => { if (arr(a).length > 1e5) fail('Una lista creció demasiado.'); a.push(v); }, pop: a => arr(a).length ? a.pop() : fail('La lista está vacía.'), shift: a => arr(a).length ? a.shift() : fail('La lista está vacía.'), unshift: (a, v) => { arr(a).unshift(v); }, size: a => arr(a).length, get: (a, i) => a[pos1(arr(a), i)], set: (a, i, v) => { a[pos1(arr(a), i)] = v; },
+    first: a => a[pos1(arr(a), 0)], last: a => a[pos1(arr(a), -1)], insert: (a, i, v) => { arr(a).splice(i, 0, v); }, remove: (a, i) => arr(a).splice(pos1(a, i), 1)[0], clear: a => { arr(a).length = 0; }, copy: a => arr(a).slice(), slice: (a, i, j) => arr(a).slice(i, j), concat: (a, b) => { arr(a).push(...arr(b)); return a; }, reverse: a => { arr(a).reverse(); }, fill: (a, v, i = 0, j) => { arr(a).fill(v, i, na(j) ? undefined : j); },
+    includes: (a, v) => arr(a).includes(v), indexof: (a, v) => arr(a).indexOf(v), lastindexof: (a, v) => arr(a).lastIndexOf(v), join: (a, s = ',') => arr(a).map(v => numero(v)).join(s), sum: a => nums(a).reduce((x, y) => x + y, 0), avg: a => nums(a).length ? media(nums(a)) : NA, max: (a, n = 0) => orden(nums(a)).reverse()[n] ?? NA, min: (a, n = 0) => orden(nums(a))[n] ?? NA, range: a => nums(a).length ? Math.max(...nums(a)) - Math.min(...nums(a)) : NA,
+    median: a => per(nums(a), 50), stdev: (a, b) => nums(a).length ? Math.sqrt(vari(nums(a), b)) : NA, variance: (a, b) => nums(a).length ? vari(nums(a), b) : NA, percentile_linear_interpolation: (a, p) => per(nums(a), p), percentile_nearest_rank: (a, p) => orden(nums(a))[Math.max(0, Math.ceil(p / 100 * nums(a).length) - 1)] ?? NA,
+    mode: a => { const m = new Map(); for (const v of orden(nums(a))) m.set(v, (m.get(v) || 0) + 1); let b = NA, k = 0; for (const [v, c] of m) if (c > k) { b = v; k = c; } return b; }, sort: (a, o) => { arr(a).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0) * (o === 'order.descending' ? -1 : 1)); }, sort_indices: (a, o) => arr(a).map((_, i) => i).sort((x, y) => (a[x] - a[y]) * (o === 'order.descending' ? -1 : 1)),
+    every: a => arr(a).every(verdad), some: a => arr(a).some(verdad), abs: a => arr(a).map(Math.abs), binary_search: (a, v) => arr(a).indexOf(v),
+  };
+  const MAP = { put: (m, k, v) => { const o = m.get(k); m.set(k, v); return o ?? NA; }, get: (m, k) => m.get(k) ?? NA, contains: (m, k) => m.has(k), remove: (m, k) => { const o = m.get(k); m.delete(k); return o ?? NA; }, size: m => m.size, keys: m => [...m.keys()], values: m => [...m.values()], clear: m => { m.clear(); }, copy: m => new Map(m), put_all: (m, o) => { for (const [k, v] of o) m.set(k, v); } };
+
+  /* [parámetros, función, usa memoria, recibe un objeto con nombres (dibujar y operar), acepta parámetros de más] */
+  const FN = {};
+  const pon = (pre, o, mem) => { for (const k in o) FN[pre + k] = [o[k][0] ? o[k][0].split(',') : [], o[k][1], mem, false, o[k][2]]; };
+  pon('ta.', {
+    sma: ['source,length', t.sma], ema: ['source,length', t.ema], rma: ['source,length', t.rma], wma: ['source,length', t.wma], stdev: ['source,length,biased', t.stdev], variance: ['source,length,biased', (R, s, x, n, b) => t.stdev(R, s, x, n, b) ** 2],
+    vwma: ['source,length', (R, s, x, n) => t.sma(R, hijo(s, 'a'), x * R.v[R.i], n) / t.sma(R, hijo(s, 'b'), na(x) ? NA : R.v[R.i], n)],
+    hma: ['source,length', (R, s, x, n) => t.wma(R, hijo(s, 'c'), 2 * t.wma(R, hijo(s, 'a'), x, Math.max(1, Math.floor(n / 2))) - t.wma(R, hijo(s, 'b'), x, n), Math.max(1, Math.floor(Math.sqrt(n))))],
+    swma: ['source', (R, s, x) => { const v = ventana(s, x, 4); return v ? pondera(v, [1, 2, 2, 1]) : NA; }], linreg: ['source,length,offset', (R, s, x, n, o) => { const v = ventana(s, x, L(n)); return v ? t.recta(v, o) : NA; }],
+    alma: ['series,length,offset,sigma,floor', (R, s, x, n, o, g, fl) => { n = L(n); const v = ventana(s, x, n); if (!v) return NA; const m = fl === true ? Math.floor(o * (n - 1)) : o * (n - 1), w = n / g; return pondera(v, v.map((_, i) => Math.exp(-((i - m) ** 2) / (2 * w * w)))); }],
+    rsi: ['source,length', t.rsi], tr: ['handle_na', (R, s, h) => t.tr(R, h === true)], atr: ['length', t.atr],
+    macd: ['source,fastlen,slowlen,siglen', (R, s, x, a, b, c) => { const m = t.ema(R, hijo(s, 'a'), x, a) - t.ema(R, hijo(s, 'b'), x, b), g = t.ema(R, hijo(s, 'c'), m, c); return [m, g, m - g]; }],
+    bb: ['series,length,mult', bandas], bbw: ['series,length,mult', (R, s, x, n, m) => { const [b, u, l] = bandas(R, s, x, n, m); return (u - l) / b * 100; }], kc: ['series,length,mult,useTrueRange', keltner], kcw: ['series,length,mult,useTrueRange', (R, s, x, n, m, tr) => { const [b, u, l] = keltner(R, s, x, n, m, tr); return (u - l) / b; }],
+    dmi: ['diLength,adxSmoothing', (R, s, n, m) => { const i = R.i, u = i ? R.h[i] - R.h[i - 1] : NA, d = i ? R.l[i - 1] - R.l[i] : NA, tr = t.rma(R, hijo(s, 't'), t.tr(R), n), p = t.rma(R, hijo(s, 'p'), na(u) ? NA : u > d && u > 0 ? u : 0, n), q = t.rma(R, hijo(s, 'q'), na(d) ? NA : d > u && d > 0 ? d : 0, n);
+      if (tr) { s.a = 100 * p / tr; s.b = 100 * q / tr; } const a = s.a ?? NA, b = s.b ?? NA, k = a + b; return [a, b, 100 * t.rma(R, hijo(s, 'x'), na(k) ? NA : Math.abs(a - b) / (k === 0 ? 1 : k), m)]; }],
+    supertrend: ['factor,atrPeriod', (R, s, f, n) => { const i = R.i, a = t.atr(R, hijo(s, 'a'), n); if (na(a)) return [NA, 1]; const m = (R.h[i] + R.l[i]) / 2, pc = i ? R.c[i - 1] : R.c[i], pu = s.u ?? 0, pl = s.l ?? 0; let u = m + f * a, l = m - f * a, d; if (!(l > pl || pc < pl)) l = pl; if (!(u < pu || pc > pu)) u = pu;
+      if (s.st === undefined) d = 1; else if (s.st === pu) d = R.c[i] > u ? -1 : 1; else d = R.c[i] < l ? 1 : -1; s.u = u; s.l = l; s.st = d < 0 ? l : u; return [s.st, d]; }],
+    sar: ['start,inc,max', (R, s, a, b, c) => { const i = R.i, H = R.h, W = R.l; if (i < 1) return NA; if (s.x === undefined) { s.up = H[1] + W[1] >= H[0] + W[0]; s.ep = s.up ? Math.max(H[0], H[1]) : Math.min(W[0], W[1]); s.x = s.up ? W[0] : H[0]; s.af = a; return s.x; }
+      s.x += s.af * (s.ep - s.x); s.x = s.up ? Math.min(s.x, W[i - 1], W[i - 2]) : Math.max(s.x, H[i - 1], H[i - 2]); if (s.up ? W[i] < s.x : H[i] > s.x) { s.up = !s.up; s.x = s.up ? Math.min(s.ep, W[i]) : Math.max(s.ep, H[i]); s.ep = s.up ? H[i] : W[i]; s.af = a; } else if (s.up ? H[i] > s.ep : W[i] < s.ep) { s.ep = s.up ? H[i] : W[i]; s.af = Math.min(c, s.af + b); } return s.x; }],
+    stoch: ['source,high,low,length', (R, s, x, h, l, n) => { const a = t.hi(R, hijo(s, 'h'), h, n), b = t.lo(R, hijo(s, 'l'), l, n); return a === b ? 0 : 100 * (x - b) / (a - b); }],
+    cci: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); if (!v) return NA; const m = media(v), d = media(v.map(q => Math.abs(q - m))); return d ? (x - m) / (0.015 * d) : 0; }], dev: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); if (!v) return NA; const m = media(v); return media(v.map(q => Math.abs(q - m))); }],
+    mfi: ['series,length', (R, s, x, n) => { const p = s.x; s.x = x; const f = x * R.v[R.i], u = t.sum(R, hijo(s, 'u'), p === undefined ? NA : x > p ? f : 0, n), d = t.sum(R, hijo(s, 'd'), p === undefined ? NA : x < p ? f : 0, n); return na(u) || na(d) ? NA : d < 1e-12 ? 100 : 100 - 100 / (1 + u / d); }],
+    cmo: ['series,length', (R, s, x, n) => { const p = s.x; s.x = x; const d = p === undefined ? NA : x - p, u = t.sum(R, hijo(s, 'u'), na(d) ? NA : Math.max(d, 0), n), w = t.sum(R, hijo(s, 'd'), na(d) ? NA : Math.max(-d, 0), n); return u + w === 0 ? 0 : 100 * (u - w) / (u + w); }],
+    mom: ['source,length', (R, s, x, n) => x - t.prev(R, s, x, n)], roc: ['source,length', (R, s, x, n) => { const p = t.prev(R, s, x, n); return 100 * (x - p) / p; }], change: ['source,length', (R, s, x, n = 1) => { const p = t.prev(R, s, x, n); return typeof x === 'boolean' ? !na(p) && p !== x : x - p; }],
+    tsi: ['source,short_length,long_length', (R, s, x, a, b) => { const p = s.x; s.x = x; const m = p === undefined ? NA : x - p, u = t.ema(R, hijo(s, 'b'), t.ema(R, hijo(s, 'a'), m, b), a), d = t.ema(R, hijo(s, 'd'), t.ema(R, hijo(s, 'c'), Math.abs(m), b), a); return d ? u / d : d === 0 ? 0 : NA; }],
+    wpr: ['length', (R, s, n) => { const a = t.hi(R, hijo(s, 'h'), R.h[R.i], n), b = t.lo(R, hijo(s, 'l'), R.l[R.i], n); return a === b ? 0 : 100 * (R.c[R.i] - a) / (a - b); }], cog: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); if (!v) return NA; let a = 0, d = 0; v.forEach((q, i) => { a += q * (v.length - i); d += q; }); return -a / d; }],
+    cross: ['source1,source2', (R, s, a, b) => t.cruza(R, s, a, b, 0)], crossover: ['source1,source2', (R, s, a, b) => t.cruza(R, s, a, b, 1)], crossunder: ['source1,source2', (R, s, a, b) => t.cruza(R, s, a, b, -1)],
+    highest: ['source,length', (R, s, a, b) => dosArg(R, s, a, b, t.hi, R.h)], lowest: ['source,length', (R, s, a, b) => dosArg(R, s, a, b, t.lo, R.l)], highestbars: ['source,length', (R, s, a, b) => dosArg(R, s, a, b, (r, q, x, n) => lejos(r, q, x, n, 1), R.h)], lowestbars: ['source,length', (R, s, a, b) => dosArg(R, s, a, b, (r, q, x, n) => lejos(r, q, x, n, -1), R.l)],
+    pivothigh: ['source,leftbars,rightbars', (R, s, x, a, b) => b === undefined ? t.pivote(R, s, R.h[R.i], x, a, 1) : t.pivote(R, s, x, a, b, 1)], pivotlow: ['source,leftbars,rightbars', (R, s, x, a, b) => b === undefined ? t.pivote(R, s, R.l[R.i], x, a, -1) : t.pivote(R, s, x, a, b, -1)],
+    median: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); return v ? per(v, 50) : NA; }], percentrank: ['source,length', (R, s, x, n) => { n = L(n); const v = ventana(s, x, n + 1); return v ? v.slice(0, -1).filter(q => q <= x).length / n * 100 : NA; }], range: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); return v ? Math.max(...v) - Math.min(...v) : NA; }], mode: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n)); return v ? ARR.mode(v) : NA; }],
+    percentile_linear_interpolation: ['source,length,percentage', (R, s, x, n, p) => { const v = ventana(s, x, L(n)); return v ? per(v, p) : NA; }], percentile_nearest_rank: ['source,length,percentage', (R, s, x, n, p) => { const v = ventana(s, x, L(n)); return v ? ARR.percentile_nearest_rank(v, p) : NA; }],
+    correlation: ['source1,source2,length', (R, s, a, b, n) => { const v = ventana(hijo(s, 'a'), a, L(n)), w = ventana(hijo(s, 'b'), b, L(n)); if (!v || !w) return NA; const p = media(v), q = media(w); let x = 0, y = 0, z = 0; v.forEach((c, i) => { x += (c - p) * (w[i] - q); y += (c - p) ** 2; z += (w[i] - q) ** 2; }); return y && z ? x / Math.sqrt(y * z) : NA; }],
+    cum: ['source', t.cum], max: ['source', (R, s, x) => s.m = na(x) ? s.m ?? NA : Math.max(s.m ?? -Infinity, x)], min: ['source', (R, s, x) => s.m = na(x) ? s.m ?? NA : Math.min(s.m ?? Infinity, x)],
+    valuewhen: ['condition,source,occurrence', (R, s, c, x, k = 0) => { const h = s.h || (s.h = []); if (verdad(c) && c !== 0) h.push(x); return h[h.length - 1 - k] ?? NA; }], barssince: ['condition', (R, s, c) => { if (verdad(c) && c !== 0) s.i = R.i; return s.i === undefined ? NA : R.i - s.i; }],
+    rising: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n) + 1); return !!v && v.every((q, i) => i === v.length - 1 || q < x); }], falling: ['source,length', (R, s, x, n) => { const v = ventana(s, x, L(n) + 1); return !!v && v.every((q, i) => i === v.length - 1 || q > x); }],
+    vwap: ['source,anchor,stdev_mult', vwapDia],
+  }, true);
+  pon('math.', {
+    abs: ['number', Math.abs], round: ['number,precision', (x, p) => na(p) ? Math.round(x) : Math.round(x * 10 ** p) / 10 ** p], ceil: ['number', Math.ceil], floor: ['number', Math.floor], sqrt: ['number', Math.sqrt], pow: ['base,exponent', Math.pow], exp: ['number', Math.exp], log: ['number', Math.log], log10: ['number', Math.log10], sign: ['number', Math.sign],
+    sin: ['angle', Math.sin], cos: ['angle', Math.cos], tan: ['angle', Math.tan], asin: ['angle', Math.asin], acos: ['angle', Math.acos], atan: ['angle', Math.atan], todegrees: ['radians', x => x * 180 / Math.PI], toradians: ['degrees', x => x * Math.PI / 180],
+    max: ['', (...a) => Math.max(...a), true], min: ['', (...a) => Math.min(...a), true], avg: ['', (...a) => media(a), true],
+  });
+  pon('math.', { sum: ['source,length', t.sum], random: ['min,max,seed', (R, s, a = 0, b = 1, q = 1) => { s.r = ((s.r ?? (Math.trunc(q) || 1) * 7919) * 16807 + 11) % 2147483647; return a + (b - a) * (s.r / 2147483647); }], round_to_mintick: ['number', (R, s, x) => +x.toFixed(R.dp)] }, true);
+  pon('str.', {
+    length: ['string', s => s.length], contains: ['source,str', (s, q) => s.includes(q)], startswith: ['source,str', (s, q) => s.startsWith(q)], endswith: ['source,str', (s, q) => s.endsWith(q)], upper: ['source', s => s.toUpperCase()], lower: ['source', s => s.toLowerCase()], trim: ['source', s => s.trim()], repeat: ['source,repeat,separator', (s, n, q = '') => new Array(Math.min(1e4, Math.max(0, n))).fill(s).join(q)],
+    replace: ['source,target,replacement,occurrence', (s, a, b, k = 0) => { let i = -1; do i = s.indexOf(a, i + 1); while (i >= 0 && k-- > 0); return i < 0 ? s : s.slice(0, i) + b + s.slice(i + a.length); }], replace_all: ['source,target,replacement', (s, a, b) => s.split(a).join(b)], split: ['string,separator', (s, q) => s.split(q)], substring: ['source,begin_pos,end_pos', (s, a, b) => s.slice(a, na(b) ? undefined : b)], pos: ['source,str', (s, q) => { const i = s.indexOf(q); return i < 0 ? NA : i; }], tonumber: ['string', s => /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(s) ? +s : NA],
+    format: ['', (f, ...a) => String(f).replace(/\{(\d+)(?:,\s*number(?:,\s*([^{}]+))?)?\}/g, (_, i, q) => q === 'percent' ? numero(a[i] * 100, '#') + '%' : numero(a[i], q === 'integer' ? '#' : q || '#.###')), true],
+  });
+  pon('str.', { tostring: ['value,format', (R, s, v, f) => numero(v, f, R)], format_time: ['time,format,timezone', (R, s, x, f = "yyyy-MM-dd'T'HH:mm:ssZ", tz) => { const d = fecha(x, tz), z = (n, k = 2) => String(n).padStart(k, '0'); if (!d) return 'NaN'; return f.replace(/'([^']*)'|yyyy|yy|MMM|MM|M|dd|d|HH|H|hh|h|mm|m|ss|s|a/g, (m, q) => q !== undefined ? q : ({ yyyy: d.getUTCFullYear(), yy: z(d.getUTCFullYear() % 100), MMM: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.getUTCMonth()], MM: z(d.getUTCMonth() + 1), M: d.getUTCMonth() + 1, dd: z(d.getUTCDate()), d: d.getUTCDate(), HH: z(d.getUTCHours()), H: d.getUTCHours(), hh: z(d.getUTCHours() % 12 || 12), h: d.getUTCHours() % 12 || 12, mm: z(d.getUTCMinutes()), m: d.getUTCMinutes(), ss: z(d.getUTCSeconds()), s: d.getUTCSeconds(), a: d.getUTCHours() < 12 ? 'AM' : 'PM' })[m]); }] }, true);
+  pon('color.', {
+    new: ['color,transp', (c, q) => { const p = partes(c); return p ? rgba(p[0], p[1], p[2], q) : NA; }], rgb: ['red,green,blue,transp', (r, g, b, q) => rgba(r, g, b, q)], r: ['color', c => (partes(c) || [NA])[0]], g: ['color', c => (partes(c) || [0, NA])[1]], b: ['color', c => (partes(c) || [0, 0, NA])[2]], t: ['color', c => (partes(c) || [0, 0, 0, NA])[3]],
+    from_gradient: ['value,bottom_value,top_value,bottom_color,top_color', (v, a, b, c, d) => { const p = partes(c), q = partes(d); if (na(v) || !p || !q) return NA; const k = Math.max(0, Math.min(1, b === a ? 0 : (v - a) / (b - a))); return rgba(...p.map((x, i) => x + (q[i] - x) * k)); }],
+  });
+  for (const k in ARR) FN['array.' + k] = [[], ARR[k], false, false, true];
+  for (const k in MAP) FN['map.' + k] = [[], MAP[k], false, false, true];
+  pon('array.', { from: ['', (...a) => a, true], new: ['size,initial_value', nuevo], ...Object.fromEntries(['float', 'int', 'bool', 'string', 'color', 'line', 'label', 'box', 'table', 'linefill'].map(k => ['new_' + k, ['size,initial_value', nuevo]])) });
+  pon('', {
+    na: ['x', na], nz: ['source,replacement', (x, r = 0) => na(x) ? r : x], iff: ['a,b,c', (a, b, c) => a ? b : c], int: ['x', x => na(x) ? NA : Math.trunc(x)], float: ['x', x => x], bool: ['x', x => !na(x) && !!x], string: ['x', x => x], color: ['x', x => x], line: ['x', x => x], label: ['x', x => x], box: ['x', x => x],
+    'map.new': ['', () => new Map()], 'chart.point.from_index': ['index,price', (x, y) => ({ $t: 'punto', index: x, time: NA, price: y })], 'chart.point.from_time': ['time,price', (x, y) => ({ $t: 'punto', index: NA, time: x, price: y })], 'chart.point.new': ['time,index,price', (q, x, y) => ({ $t: 'punto', index: x, time: q, price: y })],
+    'runtime.error': ['message', (m) => fail('El código avisa: ' + m)], max_bars_back: ['a,b', () => NA], alert: ['message,freq', () => NA], 'log.info': ['', () => NA, true], 'log.warning': ['', () => NA, true], 'log.error': ['', () => NA, true],
+  });
+  pon('', {
+    fixnan: ['source', (R, s, x) => na(x) ? s.v ?? NA : s.v = x], offset: ['source,offset', (R, s, x, n) => t.prev(R, s, x, n)], 'chart.point.now': ['price', (R, s, y) => ({ $t: 'punto', index: R.i, time: R.t[R.i], price: y })],
+    time: ['timeframe,session,timezone', (R, s, tf, ses, tz) => { const x = R.t[R.i]; return !na(ses) && ses !== '' && !enSesion(x, ses, tz) ? NA : tramo(x, tfMs(R, tf)); }], time_close: ['timeframe,session,timezone', (R, s, tf, ses, tz) => { const x = R.t[R.i], T = tfMs(R, tf); return !na(ses) && ses !== '' && !enSesion(x, ses, tz) ? NA : tramo(x, T) + T; }],
+    timestamp: ['', (R, s, ...a) => { if (typeof a[0] === 'string' && a.length === 1) { const v = Date.parse(/\d{4}-\d\d-\d\d$/.test(a[0].trim()) ? a[0] + 'T00:00Z' : /[Z+]|GMT|UTC|-\d{4}$/i.test(a[0]) ? a[0] : a[0] + ' UTC'); return v; } const tz = typeof a[0] === 'string' ? a.shift() : 'UTC', v = Date.UTC(a[0], a[1] - 1, a[2] ?? 1, a[3] || 0, a[4] || 0, a[5] || 0); return v - fecha(v, tz).off; }, true],
+    'timeframe.in_seconds': ['timeframe', (R, s, tf) => tfMs(R, tf) / 1e3], 'timeframe.change': ['timeframe', (R, s, tf) => R.i > 0 && tramo(R.t[R.i], tfMs(R, tf)) !== tramo(R.t[R.i - 1], tfMs(R, tf))], 'timeframe.from_seconds': ['seconds', (R, s, x) => tfTxt(x * 1e3)],
+    'ticker.new': ['prefix,ticker', (R) => R.sym, true], 'ticker.modify': ['tickerid', (R) => R.sym, true], 'ticker.standard': ['symbol', (R) => R.sym, true],
+    ...Object.fromEntries(Object.keys(PART).map(k => [k, ['time,timezone', (R, s, x, tz) => { const d = fecha(x, tz); return d ? PART[k](d) : NA; }]])),
+  }, true);
+  const VARS = {
+    'math.pi': 'Math.PI', 'math.e': 'Math.E', 'math.phi': '1.618033988749895', 'math.rphi': '0.618033988749895', last_bar_index: 'R.n1', last_bar_time: 'R.t[R.n1]', timenow: 'R.t[R.n1]', time_close: '(R.t[R.i]+R.ms)', time_tradingday: 'R.t[R.i]',
+    'barstate.isfirst': '(R.i===0)', 'barstate.islast': '(R.i===R.n1)', 'barstate.isconfirmed': 'true', 'barstate.ishistory': 'true', 'barstate.isrealtime': 'false', 'barstate.isnew': 'true', 'barstate.islastconfirmedhistory': '(R.i===R.n1-1)',
+    'syminfo.mintick': 'R.tick', 'syminfo.pointvalue': '1', 'syminfo.ticker': 'R.sym', 'syminfo.tickerid': 'R.sym', 'syminfo.root': 'R.sym', 'syminfo.description': 'R.sym', 'syminfo.prefix': '""', 'syminfo.type': '"crypto"', 'syminfo.session': '"24x7"', 'syminfo.timezone': '"Etc/UTC"', 'syminfo.currency': '"USDT"', 'syminfo.basecurrency': 'R.sym.replace(/USDT.*$/,"")', 'syminfo.minmove': '1', 'syminfo.pricescale': '(1/R.tick)', 'syminfo.volumetype': '"base"',
+    'timeframe.period': 'R.tf', 'timeframe.main_period': 'R.tf', 'timeframe.multiplier': '(parseInt(R.tf)||1)', 'timeframe.isintraday': '(R.ms<864e5)', 'timeframe.isminutes': '(R.ms<864e5)', 'timeframe.isseconds': 'false', 'timeframe.isticks': 'false', 'timeframe.isdaily': '(R.ms>=864e5&&R.ms<6048e5)', 'timeframe.isweekly': '(R.ms>=6048e5&&R.ms<2592e6)', 'timeframe.ismonthly': '(R.ms>=2592e6)', 'timeframe.isdwm': '(R.ms>=864e5)',
+    'session.ismarket': 'true', 'session.isfirstbar': '(R.i===0||F.dia(R,R.i)!==F.dia(R,R.i-1))', 'session.islastbar': 'false', 'session.ispremarket': 'false', 'session.ispostmarket': 'false', 'chart.fg_color': '"#d1d4dc"', 'chart.bg_color': '"#131722"', 'chart.is_standard': 'true', 'chart.is_heikinashi': 'false', 'chart.is_renko': 'false', 'chart.left_visible_bar_time': 'R.t[0]', 'chart.right_visible_bar_time': 'R.t[R.n1]',
+    'line.all': 'R.dib.filter(x=>x.$t==="line")', 'label.all': 'R.dib.filter(x=>x.$t==="label")', 'box.all': 'R.dib.filter(x=>x.$t==="box")',
+    ...Object.fromEntries(['equity', 'netprofit', 'openprofit', 'initial_capital', 'closedtrades', 'opentrades', 'wintrades', 'losstrades', 'grossprofit', 'grossloss', 'position_entry_name', 'max_drawdown', 'netprofit_percent', 'openprofit_percent', 'eventrades', 'account_currency'].map(k => ['strategy.' + k, `R.op.v(${JSON.stringify(k)})`])),
+    ...Object.fromEntries(Object.keys(PART).map(k => [k, `F.PART.${k}(F.fecha(R.t[R.i]))`])),
+    'ta.tr': (R) => t.tr(R, false), 'ta.vwap': (R, s) => vwapDia(R, s, (R.h[R.i] + R.l[R.i] + R.c[R.i]) / 3), 'ta.obv': (R, s) => t.cum(R, s, R.i ? Math.sign(R.c[R.i] - R.c[R.i - 1]) * R.v[R.i] : 0), 'ta.accdist': (R, s) => t.cum(R, s, clv(R)), 'ta.pvt': (R, s) => t.cum(R, s, R.i ? (R.c[R.i] - R.c[R.i - 1]) / R.c[R.i - 1] * R.v[R.i] : 0), 'ta.nvi': volInd(false), 'ta.pvi': volInd(true), 'ta.iii': (R) => { const i = R.i; return (2 * R.c[i] - R.h[i] - R.l[i]) / ((R.h[i] - R.l[i]) * R.v[i]); },
+  };
+
+  /* ---- 5) dibujar ---- */
+  const F = {
+    FN, VARS, COL, PART, fecha, hex: (h) => h.length === 9 ? rgba(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), (1 - parseInt(h.slice(7), 16) / 255) * 100) : h,
+    n: (v) => v === undefined || v === null ? NA : v, eq: (a, b) => !na(a) && !na(b) && a === b, ne: (a, b) => !na(a) && !na(b) && a !== b, Y: (a, b) => !!a && !!b, O: (a, b) => !!a || !!b, dia: (R, i) => Math.floor(R.t[i] / 864e5),
+    pares: (a) => Array.isArray(a) ? a.slice().entries() : a instanceof Map ? [...a.entries()] : fail('Esta lista todavía no existe: quedó vacía (na).'),
+    campo: (o, k) => na(o) ? fail(`Se pidió "${k}" de algo que está vacío (na).`) : typeof o !== 'object' || !Object.hasOwn(o, k) ? fail(`La app todavía no tiene "${k}".`) : o[k],
+    pone: (o, k, v) => { if (na(o)) fail(`Se quiso cambiar "${k}" de algo que está vacío (na).`); if (!Object.hasOwn(o, k)) fail(`No existe el campo "${k}".`); o[k] = v; }, copia: (o) => ({ ...o }),
+    // funciones de v3 y v4, que no llevaban ta. ni math.
+    alias: (q, n, ver) => {
+      if (q === 'study') return 'indicator'; if (q === 'security') return 'request.security'; if (q === 'color' && n > 1) return 'color.new'; if (q === 'tickerid') return 'ticker.new'; if (q === 'math.round' || q === 'round') return 'math.round';
+      if (FN[q] || q.includes('.') || ver > 4) return FN[q] ? q : q === 'indicator' || q === 'strategy' || q === 'input' ? q : q.includes('.') ? q : '';
+      return { tostring: 'str.tostring', tonumber: 'str.tonumber', sum: 'math.sum', kst: '' }[q] || (FN['ta.' + q] && !['max', 'min'].includes(q) ? 'ta.' + q : FN['math.' + q] ? 'math.' + q : q);
+    },
+    // line.set_x1(l, x), label.delete(l)…
+    objeto(R, k, [o, ...a]) {
+      if (na(o)) return NA; if (k === 'delete') { o.del = true; return NA; } if (k === 'copy') { const c = { ...o }; if (!R.sub) R.dib.push(c); return c; } if (k === 'clear') { o.cel = {}; return NA; }
+      if (k === 'get_price') return o.y1 + (o.y2 - o.y1) * (a[0] - o.x1) / (o.x2 - o.x1); if (k.startsWith('get_')) return Object.hasOwn(o, k.slice(4)) ? o[k.slice(4)] : NA;
+      const dos = { set_xy1: ['x1', 'y1'], set_xy2: ['x2', 'y2'], set_xy: ['x', 'y'], set_lefttop: ['left', 'top'], set_rightbottom: ['right', 'bottom'] }[k], pt = { set_first_point: ['x1', 'y1'], set_second_point: ['x2', 'y2'], set_point: ['x', 'y'], set_top_left_point: ['left', 'top'], set_bottom_right_point: ['right', 'bottom'] }[k];
+      if (dos) { o[dos[0]] = a[0]; o[dos[1]] = a[1]; } else if (pt) { o[pt[0]] = o.xloc === 'xloc.bar_time' ? a[0].time : a[0].index; o[pt[1]] = a[0].price; }
+      else if (k === 'set_xloc') { if (o.$t === 'line') { o.x1 = a[0]; o.x2 = a[1]; o.xloc = a[2]; } else { o.x = a[0]; o.xloc = a[1]; } } else if (k === 'cell_set_text') { const c = o.cel[a[0] + ',' + a[1]]; if (c) c.text = a[2]; } else if (k.startsWith('set_') && a.length === 1) o[k.slice(4)] = a[0];
+      return NA;
+    },
+    metodo(R, k, o, a, nom) {
+      if (Array.isArray(o) && ARR[k]) return F.n(ARR[k](o, ...a, ...Object.values(nom))); if (o instanceof Map && MAP[k]) return F.n(MAP[k](o, ...a));
+      if (na(o)) return /^(set_|delete|cell|clear)/.test(k) ? NA : fail(`Se llamó a "${k}" sobre algo que está vacío (na).`);
+      if (o.$t === 'table' && k === 'cell') return FN['table.cell'][1](R, '', { table_id: o, column: a[0], row: a[1], text: a[2], ...nom });
+      if (k === 'copy' && !o.del && !['line', 'label', 'box'].includes(o.$t)) return { ...o }; if (o.$t && /^(set_|get_|delete$|copy$|clear$|merge_cells$|cell_set_)/.test(k)) return F.objeto(R, k, [o, ...a, ...Object.values(nom)]);
+      return fail(`La app todavía no tiene la función "${k}".`);
+    },
+  };
+  for (const o of [FN, VARS, COL, PART, ARR, MAP, SERIES]) Object.setPrototypeOf(o, null);   // que un nombre como "constructor" no encuentre nada
+  const con = (P, f) => [P.split(','), f, false, true], pinta = (o) => o.transp !== undefined && !na(o.color) ? FN['color.new'][1](o.color, o.transp) : o.color;
+  const reg = (R, id, k, ini) => { let q = R.sal.get(id); if (!q) R.sal.set(id, q = { id, k, ln: R.ln, d: [], c: [], ...ini }); return q; };
+  const marca = (R, id, o, extra) => { if (!R.sub && verdad(o.series) && (typeof o.series === 'boolean' || o.series !== 0 || !extra.bool)) reg(R, id, 'marca').d.push({ i: R.i + (Math.trunc(o.offset) || 0), y: o.series, loc: o.location || 'location.abovebar', c: na(pinta(o)) ? '#2196f3' : pinta(o), text: na(o.text) ? '' : String(o.text).replace(/\n/g, ' ').trim(), ...extra }); return NA; };
+  const objN = (tipo, P, f) => con(P, (R, id, o) => { const q = { $t: tipo, ...f(o, R) }; if (!R.sub) R.dib.push(q); return q; });
+  const deP = (o, a, x, y, xl) => { if (o[a] && o[a].$t === 'punto') { const p = o[a]; o[x] = xl === 'xloc.bar_time' ? p.time : p.index; o[y] = p.price; } };
+  Object.assign(FN, {
+    plot: con('series,title,color,linewidth,style,trackprice,histbase,offset,join,editable,show_last,display,format,precision,force_overlay', (R, id, o) => { if (R.sub) return id; const q = reg(R, id, 'linea', { o }); q.d[R.i] = typeof o.series === 'boolean' ? +o.series : o.series; q.c[R.i] = 'color' in o ? pinta(o) : '#2196f3'; return id; }),
+    plotshape: con('series,title,style,location,color,offset,text,textcolor,editable,size,show_last,display', (R, id, o) => { if (!R.sub) { const s = reg(R, id, 'marca', { o }); (s.on || (s.on = []))[R.i] = verdad(o.series) && (typeof o.series === 'boolean' || o.series !== 0); } return marca(R, id, o, { st: o.style || 'shape.xcross', bool: true, size: o.size }); }),
+    plotchar: con('series,title,char,location,color,offset,text,textcolor,editable,size,show_last,display', (R, id, o) => { if (!R.sub) reg(R, id, 'marca', { o }); return o.display === 'display.none' ? NA : marca(R, id, o, { st: 'char', ch: o.char || '★', bool: true, size: o.size }); }),
+    plotarrow: con('series,title,colorup,colordown,offset', (R, id, o) => { const up = o.series > 0; return na(o.series) || !o.series ? NA : marca(R, id, { ...o, color: up ? o.colorup || COL.teal : o.colordown || COL.red, location: up ? 'location.belowbar' : 'location.abovebar' }, { st: up ? 'shape.arrowup' : 'shape.arrowdown' }); }),
+    plotcandle: con('open,high,low,close,title', (R) => { R.nota('No se dibujan las velas propias (plotcandle).'); return NA; }), plotbar: con('open,high,low,close,title', (R) => { R.nota('No se dibujan las barras propias (plotbar).'); return NA; }),
+    hline: con('price,title,color,linestyle,linewidth,editable,display', (R, id, o) => { if (!R.sub) reg(R, id, 'nivel', { o }); return id; }),
+    fill: con('plot1,plot2,color,title,editable,show_last,fillgaps', (R, id, o) => { if (R.sub) return NA; const c = typeof o.color === 'number' && !na(o.color) ? o.editable : 'color' in o ? pinta(o) : o.top_color ?? 'rgba(33,150,243,.2)'; reg(R, id, 'relleno', { a: o.plot1 ?? o.hline1, b: o.plot2 ?? o.hline2 }).c[R.i] = c; return NA; }),
+    bgcolor: con('color,offset,editable,show_last,title', (R, id, o) => { if (!R.sub && !na(o.color)) reg(R, id, 'fondo').c[R.i + (Math.trunc(o.offset) || 0)] = pinta(o); return NA; }), barcolor: con('color,offset,editable,show_last,title', (R, id, o) => { if (!R.sub && !na(o.color)) reg(R, id, 'velas').c[R.i + (Math.trunc(o.offset) || 0)] = pinta(o); return NA; }),
+    alertcondition: con('condition,title,message', (R, id, o) => { if (!R.sub) reg(R, id, 'aviso', { o }).d[R.i] = verdad(o.condition) && o.condition !== 0; return NA; }),
+    'line.new': objN('line', 'x1,y1,x2,y2,xloc,extend,color,style,width', (o) => { if (o.x1 && o.x1.$t === 'punto') o = { ...o, first_point: o.x1, second_point: o.y1, xloc: o.x2 || o.xloc, extend: o.y2 || o.extend }; deP(o, 'first_point', 'x1', 'y1', o.xloc); deP(o, 'second_point', 'x2', 'y2', o.xloc); return { color: COL.blue, width: 1, ...o }; }),
+    'label.new': objN('label', 'x,y,text,xloc,yloc,color,style,textcolor,size,textalign,tooltip', (o) => { if (o.x && o.x.$t === 'punto') o = { ...o, point: o.x, text: o.y, xloc: /^xloc\./.test(o.text) ? o.text : o.xloc }; deP(o, 'point', 'x', 'y', o.xloc); return { text: '', color: COL.blue, ...o }; }),
+    'box.new': objN('box', 'left,top,right,bottom,border_color,border_width,border_style,extend,xloc,bgcolor,text,text_size,text_color', (o) => { if (o.left && o.left.$t === 'punto') o = { ...o, top_left: o.left, bottom_right: o.top }; deP(o, 'top_left', 'left', 'top', o.xloc); deP(o, 'bottom_right', 'right', 'bottom', o.xloc); return { border_color: COL.blue, bgcolor: COL.blue, ...o }; }),
+    'linefill.new': objN('linefill', 'line1,line2,color', (o) => o), 'table.new': objN('table', 'position,columns,rows', (o) => ({ ...o, cel: {} })),
+    'table.cell': con('table_id,column,row,text', (R, id, o) => { if (!na(o.table_id)) o.table_id.cel[Math.trunc(o.column) + ',' + Math.trunc(o.row)] = { text: na(o.text) ? '' : String(o.text) }; return NA; }),
+    'strategy.entry': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.op.entra(o)), 'strategy.order': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.op.entra(o, true)),
+    'strategy.exit': con('id,from_entry,qty,qty_percent,profit,limit,loss,stop,trail_price,trail_points,trail_offset', (R, id, o) => R.op.sale(o)), 'strategy.close': con('id,comment,qty,qty_percent', (R, id, o) => R.op.cierra(o)), 'strategy.close_all': con('comment', (R, id, o) => R.op.cierra({ ...o, id: null })),
+    'strategy.cancel': con('id', (R, id, o) => R.op.cancela(o.id, o.when)), 'strategy.cancel_all': con('', (R, id, o) => R.op.cancela(null, o.when)),
+    'strategy.risk.allow_entry_in': con('value', (R, id, o) => { R.op.solo = /long/.test(o.value) ? 'long' : /short/.test(o.value) ? 'short' : null; return NA; }),
+  });
+  for (const k of ['max_drawdown', 'max_intraday_loss', 'max_position_size', 'max_intraday_filled_orders', 'max_cons_loss_days']) FN['strategy.risk.' + k] = con('value,type', (R) => { R.nota('No se aplican los límites de riesgo strategy.risk.'); return NA; });
+  for (const s of ['closedtrades', 'opentrades']) for (const k of ['entry_price', 'exit_price', 'entry_bar_index', 'exit_bar_index', 'entry_time', 'exit_time', 'profit', 'profit_percent', 'size', 'entry_id', 'exit_id']) FN[`strategy.${s}.${k}`] = [['trade_num'], (R, q, n) => F.n((s === 'closedtrades' ? R.op.T[n] : n === 0 && R.op.pos ? R.op.comoOp() : {})?.[k]), true];
+
+  /* ---- 6) operar: mientras corre el código se simula la posición con las mismas reglas que runBacktest, porque la estrategia la consulta ---- */
+  class Operador {
+    constructor(R, on) { this.R = R; this.on = on; this.T = []; this.lados = {}; this.pos = null; this.ex = new Map(); this.rest = new Map(); this.pend = null; this.eq = 1; this.nuevos(); this.le = []; this.se = []; this.cl = []; this.cs = []; this.lv = [[], []]; this.ord = []; this.fil = []; this.conStop = this.conCierre = false; }
+    nuevos() { this.q = { ent: {}, cierra: 0 }; }
+    si(o) { return this.on && (o.when === undefined || verdad(o.when)); }
+    entra(o, orden) {
+      if (!this.si(o)) return NA; const d = o.direction ?? o.long, lado = d === true || d === 'strategy.long' || d === 'strategy.direction.long' ? 1 : -1, id = String(o.id), R = this.R; this.lados[id] = lado;
+      if (o.qty !== undefined && !na(o.qty)) R.nota('El tamaño de cada operación lo define la app en "Cuánto arriesgar", no el qty del código.');
+      if (orden && this.pos && this.pos.side !== lado) { this.q.cierra |= this.pos.side === 1 ? 1 : 2; return NA; }
+      if (this.solo && (this.solo === 'long') !== (lado === 1)) { this.q.cierra |= lado === 1 ? 2 : 1; return NA; }
+      const st = na(o.stop) ? null : o.stop, li = na(o.limit) ? null : o.limit; if (st !== null || li !== null) { if (st !== null && li !== null) R.nota('Las entradas stop-limit se toman como stop.'); this.rest.set(id, { id, side: lado, p: st ?? li, stop: st !== null }); } else { this.rest.delete(id); this.q.ent[lado] = id; } return NA;
+    }
+    sale(o) {
+      if (!this.si(o)) return NA; const v = (k) => na(o[k]) ? null : +o[k], x = { id: String(o.id), de: na(o.from_entry) || o.from_entry === '' ? null : String(o.from_entry), stop: v('stop'), limit: v('limit'), loss: v('loss'), profit: v('profit'), tp: v('trail_price'), tpts: v('trail_points'), toff: v('trail_offset'), frac: v('qty_percent') === null ? 1 : Math.min(1, v('qty_percent') / 100), i: this.R.i };
+      if (v('qty') !== null) this.R.nota('Las salidas parciales con qty se toman completas: usá qty_percent para vender una parte.');
+      if (x.stop === null && x.limit === null && x.loss === null && x.profit === null && x.toff === null) { this.ex.delete(x.id + '|' + x.de); return NA; }
+      if (x.toff !== null) this.R.nota('El stop que acompaña al precio (trailing) se mueve al cierre de cada vela.'); if (x.stop !== null || x.loss !== null || x.toff !== null) this.conStop = true; this.ex.set(x.id + '|' + x.de, x); return NA;
+    }
+    cierra(o) { if (typeof o.comment === 'boolean') o.when = o.comment; if (!this.si(o)) return NA; this.conCierre = true; if (!na(o.qty_percent) && o.qty_percent < 100) this.R.nota('strategy.close con una parte cierra toda la posición.'); this.q.cierra |= o.id == null ? 3 : this.lados[o.id] === 1 ? 1 : this.lados[o.id] === -1 ? 2 : 0; return NA; }
+    cancela(id, w) { if (w !== undefined && !verdad(w)) return NA; if (id == null) this.rest.clear(); else this.rest.delete(String(id)); return NA; }
+    // stop y objetivos que valen para una entrada: los de su nombre y los que no nombran ninguna
+    niveles(id, side, entry, ext, hecho) {
+      const tk = this.R.tick; let sl = null; const tps = []; let k = 0;
+      const peor = (p) => { if (p !== null && (sl === null || (side === 1 ? p > sl : p < sl))) sl = p; };
+      for (const [q, x] of this.ex) {
+        if (x.de !== null && x.de !== id) continue; if (hecho && hecho.has(q)) continue; k++;
+        // con precio y ticks a la vez: hasta v5 manda el precio; desde v6, el que se toque primero
+        peor(x.stop); if (x.loss !== null && (x.stop === null || this.R.K.ver > 5)) peor(entry - side * x.loss * tk);
+        if (x.toff !== null && ext !== null) { const act = x.tp ?? entry + side * (x.tpts || 0) * tk; if (side === 1 ? ext >= act : ext <= act) peor(ext - side * x.toff * tk); }
+        const g = x.profit !== null ? entry + side * x.profit * tk : null, l = x.limit === null ? g : g === null || this.R.K.ver < 6 ? x.limit : side * Math.min(side * g, side * x.limit); if (l !== null) tps.push({ price: l, frac: x.frac, q });
+      }
+      tps.sort((a, b) => side * (a.price - b.price)); if (!k) return { sl: null, tp: null, tps: [] };
+      if (tps.length === 1 && tps[0].frac >= 1) return { sl, tp: tps[0].price, tps: [] };
+      return { sl, tp: null, tps, resto: tps.reduce((a, x) => a + x.frac, 0) + (hecho ? hecho.f : 0) < 0.999 };
+    }
+    poner(n) { const p = this.pos; p.sl = n.sl; p.tp = n.tp; p.tps = n.tps.slice(); p.resto = n.resto; }
+    abre(side, id, px, i, n, desde) { this.pos = { side, id, entry: px, i, desde, ext: null, hecho: Object.assign(new Set(), { f: 0 }), xv: 0, f: 1 }; this.poner(n); }
+    parte(px, f) { const p = this.pos; p.xv += px * f; p.f -= f; }
+    fin(px, i) {
+      const p = this.pos, sz = this.R.size; this.parte(px, p.f); const g = p.side * (p.xv / p.entry - 1), pr = this.eq * sz * g * this.R.cap; this.eq *= 1 + sz * (g - 2 * this.R.com);
+      this.T.push({ entry_price: p.entry, exit_price: p.xv, entry_bar_index: p.i, exit_bar_index: i, entry_time: this.R.t[p.i], exit_time: this.R.t[i], profit: pr, profit_percent: g * 100, size: p.side, entry_id: p.id }); this.pos = null;
+      for (const [k, x] of this.ex) if (x.de === null ? x.i < i - 1 || !this.entrando : this.lados[x.de] === p.side && !(this.entrando && this.entrando === x.de)) this.ex.delete(k);
+    }
+    comoOp() { const p = this.pos; return { entry_price: p.entry, entry_bar_index: p.i, entry_time: this.R.t[p.i], size: p.side, entry_id: p.id, profit: this.v('openprofit') }; }
+    antes(i) {   // lo pendiente se ejecuta en la apertura; después, stops y objetivos dentro de la vela
+      const R = this.R, o = R.o[i], h = R.h[i], l = R.l[i], P = this.pend; this.pend = null; if (!this.on) return;
+      if (P && P.sale && this.pos) this.fin(o, i);
+      if (P && P.side && (!this.pos || this.pos.side !== P.side)) { this.entrando = P.id; if (this.pos) this.fin(o, i); this.entrando = null; this.abre(P.side, P.id, o, i, P.n, i); }
+      const p = this.pos;
+      if (p && i >= p.desde) {
+        const fav = (a, b) => p.side === 1 ? a >= b : a <= b, stop = (a) => p.sl !== null && fav(p.sl, a), tp = (a) => p.tp !== null && fav(a, p.tp);
+        const parc = (a, gap) => { while (this.pos && p.tps.length && fav(a, p.tps[0].price)) { const z = p.tps.shift(), px = gap ? a : z.price; p.hecho.add(z.q); p.hecho.f += z.frac; if (!p.tps.length && !p.resto) { this.fin(px, i); return true; } this.parte(px, Math.min(p.f, z.frac)); } return !this.pos; };
+        if (stop(o)) this.fin(o, i); else if (tp(o)) this.fin(o, i); else if (!parc(o, true)) for (const q of h - o < o - l ? [h, l] : [l, h]) { if (stop(q)) { this.fin(p.sl, i); break; } if (tp(q)) { this.fin(p.tp, i); break; } if (parc(q)) break; }
+      }
+      // entradas a un precio (stop o límite): se toca primero la que está más cerca de la apertura
+      const T = [...this.rest.values()].filter(x => (x.side === 1) === x.stop ? h >= x.p : l <= x.p).sort((a, b) => Math.abs(a.p - o) - Math.abs(b.p - o)), x = T.find(q => !this.pos || this.pos.side !== q.side);
+      T.forEach(q => this.rest.delete(q.id));
+      if (x) { const px = (x.side === 1) === x.stop ? Math.max(o, x.p) : Math.min(o, x.p); this.entrando = x.id; if (this.pos) this.fin(px, i); this.entrando = null; const n = this.niveles(x.id, x.side, px, null); this.abre(x.side, x.id, px, i, n, i + 1); this.fil[i] = { side: x.side, price: px, lv: n }; }
+      if (this.pos) { const q = this.pos; q.ext = q.side === 1 ? Math.max(q.ext ?? -Infinity, q.i === i ? R.c[i] : h) : Math.min(q.ext ?? Infinity, q.i === i ? R.c[i] : l); }
+      R.ps[i] = this.pos ? this.pos.side * this.eq * R.size * R.cap / this.pos.entry * this.pos.f : 0; R.pa[i] = this.pos ? this.pos.entry : NA;
+    }
+    despues(i) {
+      if (!this.on) return; const R = this.R, q = this.q, p = this.pos, px = R.o[i + 1] ?? R.c[i]; this.nuevos();
+      this.le[i] = q.ent[1] !== undefined; this.se[i] = q.ent[-1] !== undefined; this.cl[i] = !!(q.cierra & 1); this.cs[i] = !!(q.cierra & 2);
+      for (const s of [1, -1]) if (q.ent[s] !== undefined) this.lv[s === 1 ? 0 : 1][i] = this.niveles(q.ent[s], s, px, null);
+      if (this.le[i] && !(p && p.side === 1)) this.pend = { side: 1, id: q.ent[1], n: this.lv[0][i] }; else if (this.se[i] && !(p && p.side === -1)) this.pend = { side: -1, id: q.ent[-1], n: this.lv[1][i] }; else if (p && (p.side === 1 ? this.cl[i] : this.cs[i])) this.pend = { sale: true };
+      if (p) { const n = this.niveles(p.id, p.side, p.entry, p.ext, p.hecho); this.poner(n); p.desde = Math.min(p.desde, i + 1); this.ord[i] = { side: p.side, ...n }; }
+      const vivos = new Set([p && p.id, this.pend && this.pend.id, ...this.rest.keys()]); for (const [k, x] of this.ex) if (x.de === null ? !p && !this.pend && !this.rest.size : !vivos.has(x.de)) this.ex.delete(k);
+    }
+    v(k) {
+      const R = this.R, p = this.pos, T = this.T, ab = p ? p.side * (R.c[R.i] / p.entry - 1) * R.size * this.eq * R.cap : 0, suma = (f) => T.reduce((a, x) => a + (f(x.profit) ? x.profit : 0), 0);
+      switch (k) { case 'initial_capital': return R.cap; case 'equity': return this.eq * R.cap + ab; case 'netprofit': return (this.eq - 1) * R.cap; case 'netprofit_percent': return (this.eq - 1) * 100; case 'openprofit': return ab; case 'openprofit_percent': return ab / (this.eq * R.cap) * 100; case 'closedtrades': return T.length; case 'opentrades': return p ? 1 : 0; case 'wintrades': return T.filter(x => x.profit > 0).length; case 'losstrades': return T.filter(x => x.profit < 0).length; case 'eventrades': return T.filter(x => x.profit === 0).length;
+        case 'grossprofit': return suma(x => x > 0); case 'grossloss': return -suma(x => x < 0); case 'position_entry_name': return p ? p.id : ''; case 'account_currency': return 'USDT'; }
+      R.nota(`No se calcula strategy.${k}: queda en cero.`); return 0;
+    }
+  }
+
+  /* ---- 7) correr ---- */
+  const nodo = (path) => ({ path, s: {}, v: {}, h: {}, k: {} });
+  class Corrida {
+    constructor(K, d, m, padre) {
+      this.K = K; this.sub = !!padre; this.p = m.p; this.sym = m.sym; this.ms = m.ms; this.tf = tfTxt(m.ms); this.dp = m.dp; this.tick = 1 / 10 ** m.dp; this.cap = m.capital || 1e3; this.size = (m.sizePct ?? 100) / 100; this.com = (m.commissionPct || 0) / 100; this.m = m;
+      for (const k of 'ohlcvt') this[k] = d[k]; const n = this.n1 = d.c.length - 1, z = (f) => Array.from({ length: n + 1 }, (_, i) => f(d.o[i], d.h[i], d.l[i], d.c[i], i));
+      this.hl2 = z((o, h, l) => (h + l) / 2); this.hlc3 = z((o, h, l, c) => (h + l + c) / 3); this.ohlc4 = z((o, h, l, c) => (o + h + l + c) / 4); this.hlcc4 = z((o, h, l, c) => (h + l + c + c) / 4); this.bi = z((o, h, l, c, i) => i); this.ps = new Array(n + 1).fill(0); this.pa = new Array(n + 1).fill(NA);
+      this.sal = new Map(); this.dib = []; this.notas = padre ? padre.notas : new Set(); this.secv = {}; this.H = {}; this.ln = 1; this.vez = 0; this.hasta = padre ? padre.hasta : Date.now() + 12e3; this.op = new Operador(this, K.info.kind === 'strategy' && !padre); this.src = {}; for (const x of K.inputs) if (x.src) this.src[x.key] = true;
+    }
+    nota(t) { this.notas.add(t); }
+    tic() { if (++this.vez % 2e4 === 0 && Date.now() > this.hasta) fail('Tarda demasiado: hay un bucle muy largo. Probá con menos velas.'); }
+    id(C, u) { return C.path + '/' + u; } S(C, u) { return C.s[u] || (C.s[u] = {}); } Q(C, u) { return C.k[u] || (C.k[u] = nodo(C.path + '/' + u)); }
+    G(a, n) { if (na(n)) return NA; if (n < 0) fail('No se puede mirar una vela del futuro: el número entre corchetes es negativo.'); const v = a[this.i - Math.trunc(n)]; return v === undefined ? NA : v; }
+    HX(C, u, v, n) { const h = C.h['x' + u] || (C.h['x' + u] = []); h[this.i] = v; return this.G(h, n); }
+    input(k, dv) { let v = this.p && k in this.p ? this.p[k] : dv; if (typeof dv === 'number' && typeof v !== 'number') v = parseFloat(v); if (typeof dv === 'number' && !isFinite(v)) v = dv; return this.src[k] ? this[SERIES[v] || 'c'][this.i] : v; }
+    sec(id, sym, tf, look, gaps, f) {
+      if (this.sub) { const v = f(); (this.secv[id] || (this.secv[id] = []))[this.i] = v; return v; }
+      const lim = (s) => String(s).toUpperCase().replace(/^[^:]*:/, ''); if (!na(sym) && sym !== '' && lim(sym) !== lim(this.sym)) fail(`Pide datos de ${sym}, otro símbolo, y la app sólo le da al código los del gráfico (${this.sym}).`);
+      const T = tfMs(this, tf); if (T === this.ms) return f(); if (T < this.ms) fail(`Pide datos de ${tfTxt(T)}, una temporalidad menor que la del gráfico. Probá con el gráfico en esa temporalidad.`);
+      let H = this.H[T]; if (!H) {
+        const d = { o: [], h: [], l: [], c: [], v: [], t: [] }, off = [], on = []; let j = -1;
+        for (let i = 0; i <= this.n1; i++) { const a = tramo(this.t[i], T); if (a !== d.t[j]) { j++; d.t.push(a); d.o.push(this.o[i]); d.h.push(this.h[i]); d.l.push(this.l[i]); d.v.push(0); } d.h[j] = Math.max(d.h[j], this.h[i]); d.l[j] = Math.min(d.l[j], this.l[i]); d.c[j] = this.c[i]; d.v[j] += this.v[i]; on[i] = j; off[i] = tramo(this.t[i] + this.ms, T) !== a ? j : j - 1; }
+        const r = new Corrida(this.K, d, { ...this.m, ms: T }, this); r.correr(); H = this.H[T] = { r, on, off };
+      }
+      const I = look === true || look === 'barmerge.lookahead_on' ? H.on : H.off, i = this.i; if ((gaps === true || gaps === 'barmerge.gaps_on') && I[i] === I[i - 1]) return NA;
+      const v = (H.r.secv[id] || [])[I[i]]; return v === undefined ? NA : v;
+    }
+    correr() {
+      const C = nodo(''), f = this.K.fn;
+      try { for (this.i = 0; this.i <= this.n1; this.i++) { if (this.i % 64 === 0 && Date.now() > this.hasta) fail('Tarda demasiado en calcular. Probá con menos velas.'); this.op.antes(this.i); f(this, C, F); this.op.despues(this.i); } }
+      catch (e) { if (e instanceof PineError) { e.line = e.line || this.ln; throw e; } throw new PineError(e instanceof RangeError ? 'El código se llama a sí mismo sin parar o arma algo demasiado grande.' : 'No se pudo calcular este renglón (' + e.message + ').', this.ln); }
+      return this;
+    }
+  }
+
+  /* ---- 8) lo que se dibuja, en el formato de los indicadores propios ---- */
+  function salida(R) {
+    const a = R.K.info.args, n = R.n1 + 1, sobre = !!a.overlay, plots = [], por = {}, usados = new Set(), markers = [], shapes = [], signals = {}, hlines = [], out = { overlay: true, plots, markers, hlines, shapes, signals };
+    const titulo = (t, alt) => { let b = na(t) || !String(t).trim() ? alt : String(t).trim(), x = b; for (let k = 2; usados.has(x); k++) x = b + ' ' + k; usados.add(x); return x; }, X = (x, loc) => { if (loc !== 'xloc.bar_time') return x; if (x >= R.t[R.n1]) return R.n1 + (x - R.t[R.n1]) / R.ms; let lo = 0, hi = R.n1; while (lo < hi) { const m = (lo + hi + 1) >> 1; R.t[m] <= x ? lo = m : hi = m - 1; } return lo; };
+    let c = 0;
+    for (const q of R.sal.values()) {
+      if (q.k === 'linea') {
+        const o = q.o, off = Math.trunc(o.offset) || 0, st = String(o.style || '').replace('plot.style_', ''), get = (A, i) => A[i - off], ult = na(o.show_last) ? 0 : n - o.show_last;
+        const data = Array.from({ length: n }, (_, i) => { const v = get(q.d, i); return i < ult || typeof v !== 'number' || !isFinite(v) ? null : v; }), cs = Array.from({ length: n }, (_, i) => { const v = get(q.c, i); return na(v) ? 'rgba(0,0,0,0)' : v; }), vis = new Set(cs.filter((_, i) => data[i] !== null));
+        const nada = o.display === 'display.none' || (vis.size === 1 && partes([...vis][0])[3] >= 99.9) || !vis.size, max = data.reduce((m, v) => v === null ? m : Math.max(m, Math.abs(v)), 0);
+        const p = { title: titulo(o.title, 'Línea ' + ++c), data, color: [...vis].reverse().find(v => partes(v)[3] < 99.9) || '#2196f3', width: Math.max(1, Math.min(4, o.linewidth || 1)), pane: !sobre && o.force_overlay !== true, dp: na(a.precision) ? (max >= 10 || !max ? 2 : max >= 1 ? 3 : 6) : a.precision };
+        if (vis.size > 1) p.colors = cs; if (st === 'histogram' || st === 'columns') p.hist = true; else if (/^stepline/.test(st)) p.step = true; else if (/^area/.test(st)) p.kind = 'area'; else if (st === 'circles' || st === 'cross') p.kind = 'dots'; if (/br$/.test(st)) p.gaps = true; if (nada) { p.aux = true; p.noLegend = true; } por[q.id] = p; plots.push(p);
+      } else if (q.k === 'nivel') { const o = q.o; if (na(o.price)) continue; const p = { nivel: o.price, title: titulo(o.title, 'Nivel ' + o.price), aux: true, noLegend: true, pane: !sobre, data: null, color: o.color || '#787b86' }; por[q.id] = p; if (o.display === 'display.none') continue; if (sobre) (out.levels || (out.levels = [])).push({ price: o.price, color: p.color, title: na(o.title) ? '' : o.title, style: 'dashed', label: false }); else hlines.push(o.price); }
+      else if (q.k === 'fondo') { const bg = out.bg || (out.bg = { pane: !sobre, c: new Array(n).fill(null) }); q.c.forEach((v, i) => { if (i >= 0 && i < n) bg.c[i] = v; }); } else if (q.k === 'velas') { const b = out.barColors || (out.barColors = new Array(n).fill(null)); q.c.forEach((v, i) => { if (i >= 0 && i < n) b[i] = v; }); }
+      else if (q.k === 'aviso') signals[titulo(q.o.title, 'Aviso').replace(/:/g, ' ')] = Array.from({ length: n }, (_, i) => !!q.d[i]);
+      else if (q.k === 'marca') {
+        if (q.on && q.o && q.on.some(Boolean)) { const t = na(q.o.title) || !q.o.title ? q.d[0] && q.d[0].text : q.o.title; if (t) (out.marcas || (out.marcas = {}))[String(t).replace(/:/g, ' ')] = Array.from({ length: n }, (_, i) => !!q.on[i]); } if (q.o && q.o.display === 'display.none') continue;
+        for (const m of q.d.slice(-3000)) {
+          const up = /up$/.test(m.st), dn = /down$/.test(m.st), txt = m.st === 'char' ? (m.ch + ' ' + m.text).trim() : m.text;
+          if (m.loc === 'location.absolute') { if (sobre) shapes.push({ k: 'txt', x: m.i, p: +m.y, text: m.st === 'char' ? txt : (up ? '▲' : dn ? '▼' : /square/.test(m.st) ? '■' : /cross/.test(m.st) ? '✕' : '●') + (txt ? ' ' + txt : ''), color: m.c, below: up }); else R.nota('Las marcas puestas dentro del panel propio no se ven.'); continue; }
+          markers.push({ i: m.i, position: /below|bottom/.test(m.loc) ? 'below' : 'above', shape: up ? 'arrowUp' : dn ? 'arrowDown' : /square|label|diamond|flag/.test(m.st) ? 'square' : 'circle', color: m.c, text: txt, size: m.st === 'char' ? 0.01 : m.size === 'size.tiny' ? 0.7 : m.size === 'size.large' || m.size === 'size.huge' ? 1.6 : 1 });
+        }
+      }
+    }
+    for (const q of R.sal.values()) if (q.k === 'relleno') {
+      const x = por[q.a], y = por[q.b]; if (!x || !y) continue; for (const z of [x, y]) if (z.nivel !== undefined && !z.data) { z.data = new Array(n).fill(z.nivel); plots.push(z); }
+      const cs = Array.from({ length: n }, (_, i) => na(q.c[i]) ? null : q.c[i]), u = cs.filter(Boolean); if (!u.length) continue; if (x.fill) { const w = { ...x, title: titulo('', 'Relleno'), aux: true, noLegend: true, fill: null }; plots.push(w); w.fill = { to: y.title, up: u[u.length - 1], at: cs }; } else x.fill = { to: y.title, up: u[u.length - 1], ...(cs.every(v => v === u[0]) ? {} : { at: cs }) };
+    }
+    if (!Object.keys(signals).length && out.marcas) Object.assign(signals, out.marcas); delete out.marcas;
+    // líneas, recuadros y textos: quedan los últimos, como en TradingView
+    const vivos = R.dib.filter(o => !o.del), cola = (k, max) => vivos.filter(o => o.$t === k).slice(-Math.min(500, max || 50)), nl = cola('line', a.max_lines_count), num = (...v) => v.every(q => typeof q === 'number' && isFinite(q)), op = (v) => !na(v) && partes(v)[3] < 99.9;
+    if (vivos.some(o => ['line', 'box', 'label'].includes(o.$t)) && !sobre) R.nota('Las líneas, cajas y textos dentro del panel propio no se ven.');
+    if (sobre) {
+      for (const o of cola('box', a.max_boxes_count)) { const x1 = X(o.left, o.xloc), x2 = X(o.right, o.xloc); if (num(x1, x2, o.top, o.bottom)) shapes.push({ k: 'box', x1: Math.min(x1, x2), x2: Math.max(x1, x2), p1: o.top, p2: o.bottom, fill: op(o.bgcolor) ? o.bgcolor : null, border: op(o.border_color) && o.border_width !== 0 ? o.border_color : null, text: na(o.text) ? '' : String(o.text).replace(/\n/g, ' '), color: na(o.text_color) ? '#d1d4dc' : o.text_color, ext: /right|both/.test(o.extend) }); }
+      for (const o of vivos.filter(x => x.$t === 'linefill')) { const p = o.line1, q = o.line2; if (!na(p) && !na(q) && !p.del && !q.del && nl.includes(p) && nl.includes(q) && num(p.y1, p.y2, q.y1, q.y2) && op(o.color)) shapes.push({ k: 'quad', x1: X(p.x1, p.xloc), x2: X(p.x2, p.xloc), a: [p.y1, p.y2], b: [q.y1, q.y2], fill: o.color }); }
+      for (const o of nl) { let x1 = X(o.x1, o.xloc), x2 = X(o.x2, o.xloc), p1 = o.y1, p2 = o.y2; if (!num(x1, x2, p1, p2) || !op(o.color)) continue; if (x1 > x2) [x1, x2, p1, p2] = [x2, x1, p2, p1]; if (/left|both/.test(o.extend) && x2 > x1) { p1 -= (p2 - p1) / (x2 - x1) * x1; x1 = 0; } shapes.push({ k: 'seg', x1, x2, p1, p2, color: o.color, w: o.width || 1, dash: /dash/.test(o.style) ? 'dashed' : /dot/.test(o.style) ? 'dotted' : false, ext: /right|both/.test(o.extend) }); }
+      for (const o of cola('label', a.max_labels_count)) {
+        const x = X(o.x, o.xloc), i = Math.round(x), s = String(o.style || 'label.style_label_down'), up = /up$/.test(s), txt = na(o.text) ? '' : String(o.text).replace(/\s*\n\s*/g, ' · ').trim(), gris = na(o.textcolor) || ['#ffffff', COL.black, COL.white].includes(o.textcolor), col = !/none|text_outline/.test(s) && gris && op(o.color) ? o.color : na(o.textcolor) ? '#d1d4dc' : o.textcolor; if (!num(x)) continue;
+        const y = o.yloc === 'yloc.abovebar' ? R.h[i] : o.yloc === 'yloc.belowbar' ? R.l[i] : o.y; if (!num(y)) continue; const ab = o.yloc === 'yloc.belowbar' || (o.yloc !== 'yloc.abovebar' && up);
+        if (/(triangle|arrow)/.test(s) || (!txt && !/none/.test(s))) { if (i >= 0 && i < n) markers.push({ i, position: ab ? 'below' : 'above', shape: up ? 'arrowUp' : /down$/.test(s) && /triangle|arrow/.test(s) ? 'arrowDown' : 'circle', color: col, text: txt }); } else if (txt) shapes.push({ k: 'txt', x, p: y, text: txt.slice(0, 80), color: col, below: ab });
+      }
+    }
+    const tb = vivos.filter(o => o.$t === 'table').pop(); if (tb) { const f = {}; for (const k in tb.cel) { const [x, y] = k.split(',').map(Number); if (tb.cel[k].text) (f[y] || (f[y] = [])).push([x, tb.cel[k].text.replace(/\s*\n\s*/g, ' · ')]); } const rows = Object.values(f).map(r => { r.sort((a, b) => a[0] - b[0]); return [r[0][1], r.slice(1).map(x => x[1]).join('  ')]; }); if (rows.length) out.table = rows.slice(0, 30); }
+    out.notas = [...R.notas]; return out;
+  }
+
+  /* ---- 9) lo que usa la app ---- */
+  const memo = new Map();
+  function compilar(code) {
+    let r = memo.get(code); if (!r) { try { r = { K: generar(code) }; } catch (e) { r = { e: e instanceof PineError ? e : new PineError('No pude leer el código (' + e.message + ').', 0) }; } memo.set(code, r); if (memo.size > 40) memo.delete(memo.keys().next().value); }
+    if (r.e) throw r.e; return r.K;
+  }
+  const es = (code) => /^\s*\/\/\s*@version\s*=/m.test(code || '') || /^\s*(?:indicator|study|strategy)\s*\(/m.test(code || '');
+  function meta(d, m = {}) {
+    let ms = m.ms; if (!ms) { const x = []; for (let i = Math.max(1, d.t.length - 60); i < d.t.length; i++) x.push(d.t[i] - d.t[i - 1]); x.sort((a, b) => a - b); ms = x[Math.floor(x.length / 4)] || 36e5; }
+    const p = d.c[d.c.length - 1] || 1; return { sym: 'BTCUSDT', dp: p >= 1000 ? 2 : p >= 10 ? 3 : p >= 1 ? 4 : p >= 0.01 ? 5 : 8, ...m, ms };
+  }
+  const specs = (K) => K.inputs.map(x => ({ key: x.key, dv: x.dv, label: x.label, opts: x.opts || null, ...(typeof x.dv === 'number' && !x.ent ? { dec: true } : {}) }));
+  function indicador(code, p, d, m) {
+    const K = compilar(code); if (K.info.kind === 'strategy') fail('Esto es una estrategia, no un indicador.', K.info.line); const R = new Corrida(K, d, { ...meta(d, m), p }).correr(); if (K.info.futuro) R.nota(FUT); return { r: salida(R), specs: specs(K) };
+  }
+  const FUT = 'Mira una temporalidad mayor con lookahead_on: en el pasado conoce el cierre antes de tiempo, así que el resultado sale mejor de lo que sería en la realidad.';
+  function estrategia(code, d, m) {
+    const K = compilar(code); if (K.info.kind !== 'strategy') fail('Esto es un indicador, no una estrategia.', K.info.line);
+    const R = new Corrida(K, d, meta(d, m)).correr(), O = R.op, a = K.info.args, s = salida(R), si = (A) => (i) => !!A[i]; if (K.info.futuro) R.nota(FUT); if (a.pyramiding > 1) R.nota('No se suman posiciones (pyramiding): con una operación abierta, otra señal igual se ignora.'); if (a.process_orders_on_close === true) R.nota('Las órdenes se ejecutan en la apertura siguiente, no al cierre de la misma vela.');
+    const lv = [...O.lv[0], ...O.lv[1]].some(x => x && (x.sl !== null || x.tp !== null || x.tps.length));
+    return { longEntry: si(O.le), shortEntry: si(O.se), longExit: si(O.cl), shortExit: si(O.cs), ...(lv ? { levels: (i, side) => O.lv[side === 1 ? 0 : 1][i] || { sl: null, tp: null, tps: [] } } : {}), orders: (i, side) => O.ord[i] && O.ord[i].side === side ? O.ord[i] : null, ...(O.fil.length ? { fills: (i) => O.fil[i] || null } : {}), ...(O.solo ? { direction: O.solo } : {}),
+      conStop: O.conStop || O.conCierre, plots: s.plots.filter(p => !p.pane && !p.aux && !p.hist && p.data), notas: [...R.notas], operaciones: O.T };
+  }
+  // capital, tamaño y comisión que trae strategy(…); lo que no dice queda como lo tenga la app
+  function capital(code) {
+    const a = compilar(code).info.args, o = {}; if (a.initial_capital > 0) o.capital = a.initial_capital; if (a.default_qty_type === 'strategy.percent_of_equity' && a.default_qty_value > 0) o.sizePct = Math.min(100, a.default_qty_value); if (a.default_qty_type === 'strategy.cash' && a.default_qty_value > 0) o.sizePct = Math.min(100, a.default_qty_value / (a.initial_capital || 1e6) * 100);
+    if (a.commission_value >= 0 && (a.commission_type || 'strategy.commission.percent') === 'strategy.commission.percent') o.commissionPct = a.commission_value; return o;
+  }
+  // ajustes de una estrategia: cada input se cambia en el propio código, así el editor y el panel dicen lo mismo
+  const ajustes = (code) => { try { return compilar(code).inputs.filter(x => !x.fijo && x.pos !== undefined).map(x => ({ key: x.key, label: x.label, type: typeof x.dv === 'boolean' ? 'bool' : typeof x.dv === 'number' ? 'num' : 'txt', cur: x.dv, opts: x.opts, ent: x.ent, src: x.src, pos: x.pos, end: x.end })); } catch { return []; } };
+  function cambiar(code, vals) { for (const x of ajustes(code).filter(q => q.key in vals && vals[q.key] !== null).sort((a, b) => b.pos - a.pos)) { let v = vals[x.key]; v = x.type === 'txt' && !x.src ? JSON.stringify(String(v)) : x.ent ? String(Math.round(v)) : String(v); code = code.slice(0, x.pos) + v + code.slice(x.end); } return code; }
+  const info = (code) => { const K = compilar(code); return { tipo: K.info.kind === 'strategy' ? 'strat' : 'ind', nombre: K.info.title, ver: K.ver }; };
+  return { es, info, compilar, indicador, estrategia, capital, ajustes, cambiar, PineError, tiene: () => Object.keys(FN).concat(Object.keys(VARS)) };
+})();
+/* pine:fin */
+
 /* ===== Exportar el constructor a Pine Script v5 ===== */
 function toPine(s, cfg, symbol) {
   if (s.entry === 'btfBuy') return pineBTF(s, cfg, symbol);
@@ -1868,7 +2701,8 @@ function toPine(s, cfg, symbol) {
   if (conSl || conTp) {
     L.push('');
     const args = (sl, tp) => [conSl ? `stop=${sl}` : '', conTp ? `limit=${tp}` : ''].filter(Boolean).join(', ');
-    const px = (k, v) => `strategy.position_avg_price * (1 ${k} ${v} / 100)`;
+    // 100.0 y no 100: en Pine v5, dividir dos enteros escritos en el código descarta los decimales (2 / 100 da 0)
+    const px = (k, v) => `strategy.position_avg_price * (1 ${k} ${v} / 100.0)`;
     if (enPct) {
       if (dirs[0]) L.push('if strategy.position_size > 0', `    strategy.exit("Salida L", "Largo", ${args(px('-', s.slPc), px('+', s.tpPc))})`);
       if (dirs[1]) L.push('if strategy.position_size < 0', `    strategy.exit("Salida C", "Corto", ${args(px('+', s.slPc), px('-', s.tpPc))})`);
@@ -1886,9 +2720,9 @@ function toPine(s, cfg, symbol) {
 function pineBTF(s, cfg, symbol) {
   const name = `Lab ${symbol} – BTF Buy${s.btfShortSell ? '/Sell' : ''}` + (s.btfUseTp ? ` + TP ${s.btfTpPct}%` : '');
   const ex = [], exS = [];
-  if (s.btfUseTp) { ex.push(`limit = strategy.position_avg_price * (1 + ${s.btfTpPct} / 100)`); exS.push(`limit = strategy.position_avg_price * (1 - ${s.btfTpPct} / 100)`); }
+  if (s.btfUseTp) { ex.push(`limit = strategy.position_avg_price * (1 + ${s.btfTpPct} / 100.0)`); exS.push(`limit = strategy.position_avg_price * (1 - ${s.btfTpPct} / 100.0)`); }
   if (s.btfUseBE) { ex.push('stop = stopL'); exS.push('stop = stopC'); }
-  else if (s.btfUseSl) { ex.push(`stop = strategy.position_avg_price * (1 - ${s.btfSlPct} / 100)`); exS.push(`stop = strategy.position_avg_price * (1 + ${s.btfSlPct} / 100)`); }
+  else if (s.btfUseSl) { ex.push(`stop = strategy.position_avg_price * (1 - ${s.btfSlPct} / 100.0)`); exS.push(`stop = strategy.position_avg_price * (1 + ${s.btfSlPct} / 100.0)`); }
   return `//@version=6
 // Entrada: Buy del Breakout Trend Follower (reglas de millerrh${s.btfConfirm || s.btfAboveMA ? ', con filtros extra: ' + [s.btfConfirm && 'ruptura confirmada al cierre', s.btfAboveMA && 'cierre sobre la media del filtro'].filter(Boolean).join(' y ') : ' originales'}).
 // ${s.btfShortSell ? 'El Sell del indicador abre un corto (y cierra el largo). ' : ''}Salida: ${[s.btfUseTp && `objetivo +${s.btfTpPct}% sobre el precio de entrada`, s.btfUseSl && `stop −${s.btfSlPct}%`, s.btfExitSell && 'Sell del indicador'].filter(Boolean).join(', ') || 'sin salida configurada'}.
@@ -1920,12 +2754,12 @@ var bool beC = false
 if strategy.position_size == 0
     beL := false
     beC := false
-if strategy.position_size > 0 and high >= strategy.position_avg_price * (1 + ${s.btfBEPct} / 100)
+if strategy.position_size > 0 and high >= strategy.position_avg_price * (1 + ${s.btfBEPct} / 100.0)
     beL := true
-if strategy.position_size < 0 and low <= strategy.position_avg_price * (1 - ${s.btfBEPct} / 100)
+if strategy.position_size < 0 and low <= strategy.position_avg_price * (1 - ${s.btfBEPct} / 100.0)
     beC := true
-stopL = beL ? strategy.position_avg_price * 1.002 : ${s.btfUseSl ? `strategy.position_avg_price * (1 - ${s.btfSlPct} / 100)` : 'na'}
-stopC = beC ? strategy.position_avg_price * 0.998 : ${s.btfUseSl ? `strategy.position_avg_price * (1 + ${s.btfSlPct} / 100)` : 'na'}
+stopL = beL ? strategy.position_avg_price * 1.002 : ${s.btfUseSl ? `strategy.position_avg_price * (1 - ${s.btfSlPct} / 100.0)` : 'na'}
+stopC = beC ? strategy.position_avg_price * 0.998 : ${s.btfUseSl ? `strategy.position_avg_price * (1 + ${s.btfSlPct} / 100.0)` : 'na'}
 
 ` : ''}if buyStudy
     strategy.entry('Largo', strategy.long)
@@ -3123,7 +3957,7 @@ function styleOuts(inst, outs) {
     if (!o.colorAt || s.c || s.a !== undefined) r.color = mix(o.color || inst.color, s);
     if (o.colorAt && s.m) r.colorAt = (i) => recolor(s.m, o.colorAt(i));
     if (s.w) { r.width = s.w; r.rad = s.w; } if (s.s) r.ls = s.s; if (s.t) r.kind = s.t;
-    if (o.fill) r.fill = (f.on ?? !o.fill.off) ? { ...o.fill, up: mix(o.fill.up, f.up), dn: mix(o.fill.dn || o.fill.up, f.dn || (o.fill.dn ? null : f.up)) } : null;
+    if (o.fill) r.fill = (f.on ?? !o.fill.off) ? { ...o.fill, up: mix(o.fill.up, f.up), dn: mix(o.fill.dn || o.fill.up, f.dn || (o.fill.dn ? null : f.up)), at: f.up || f.dn ? null : o.fill.at } : null;
     if (TA.isNum(st.dp) && !o.vol) r.dp = st.dp;
     r.pl = !o.noLegend && !o.aux && (st.pl ?? o.pl ?? (!def.overlay && inst.type !== 'user' && kindOf(r) !== 'hist')); if (!r.on) r.noLegend = true;
     return r;
@@ -3148,7 +3982,7 @@ function drawFills(g, items, from, to, X, Y) {
     for (let i = Math.max(0, from); i < Math.min(n - 1 + off, to); i++) {
       const a = val(o.out, i), b = val(q.out, i), c = val(o.out, i + 1), e = val(q.out, i + 1); if (![a, b, c, e].every(TA.isNum) || (f.cut && a > b !== c > e)) continue;
       const y = [a, c, e, b].map(Y); if (y.includes(null)) continue; const xa = Math.round(X(i)), xb = Math.round(X(i + 1));
-      g.fillStyle = a + c >= b + e ? f.up : f.dn || f.up; g.beginPath(); g.moveTo(xa, y[0]); g.lineTo(xb, y[1]); g.lineTo(xb, y[2]); g.lineTo(xa, y[3]); g.fill();
+      if (f.at && !f.at[i + 1]) continue; g.fillStyle = f.at ? f.at[i + 1] : a + c >= b + e ? f.up : f.dn || f.up; g.beginPath(); g.moveTo(xa, y[0]); g.lineTo(xb, y[1]); g.lineTo(xb, y[2]); g.lineTo(xa, y[3]); g.fill();
     }
   }
 }
@@ -3576,7 +4410,10 @@ $('#resetView').onclick = () => {
 let IndLib = store.get('indLib', []);
 const saveIndLib = () => store.set('indLib', IndLib);
 const userSig = {};   // claves de señales por instancia, para el formulario de alertas
+// el renglón del error va en el mensaje, para verlo también en la leyenda del gráfico
+const conLinea = (e) => { if (e.line && !/^Línea/.test(e.message)) e.message = `Línea ${e.line}: ${e.message}`; return e; };
 function runUser(def, p, cols) {
+  if (Pine.es(def.code)) try { return Pine.indicador(def.code, p, cols, { sym: S.symbol }); } catch (e) { throw conLinea(e); }
   const specs = [];
   const input = (key, dv, label, opts) => { if (!specs.find(s => s.key === key)) specs.push({ key, dv, label: label || key, opts: opts || null }); return p && key in p ? p[key] : dv; };
   const fn = new Function('open', 'high', 'low', 'close', 'volume', 'time', 'ta', 'input', 'lab', '"use strict";\n' + def.code);
@@ -3600,15 +4437,21 @@ function buildUser(inst) {
   (r.levels || []).forEach(l => { if (l.color !== undefined) l.color = fix(l.color); });
   if (Array.isArray(r.barColors)) r.barColors = r.barColors.map(c => c == null ? null : colOk(c) ? c : null);
   const plots = (r.plots || []).filter(pl => Array.isArray(pl.data) && pl.data.length === n), inPane = (pl) => r.overlay === false || !!pl.pane;
-  const outs = plots.map((pl) => ({ title: pl.title || def.name, data: pl.data, color: pl.color || inst.color, width: pl.width || 1.5, ls: pl.style, kind: pl.hist ? 'hist' : pl.step ? 'step' : 'line', hist: pl.hist, pl: !!pl.lastValue && !pl.hist, noLegend: pl.noLegend,
+  const outs = plots.map((pl) => ({ title: pl.title || def.name, data: pl.data, color: pl.color || inst.color, width: pl.width || 1.5, ls: pl.style, kind: pl.hist ? 'hist' : pl.step ? 'step' : pl.kind || 'line', hist: pl.hist, pl: !!pl.lastValue && !pl.hist, noLegend: pl.noLegend, aux: pl.aux, gaps: pl.gaps, fill: pl.fill,
     ...(pl.colors ? { colorAt: (i) => pl.colors[i] || null } : {}), ...(inPane(pl) ? { dp: pl.dp ?? 2 } : {}) }));
-  const raw = { outs, levels: inPane({}) || plots.some(inPane) ? r.hlines || [] : null, extra: { markers: r.markers, levels: r.levels, barColors: r.barColors && r.barColors.length === n ? r.barColors : null, table: r.table } }, dp = inst.st?.dp; built.set(inst.id, raw);
+  const raw = { outs, levels: inPane({}) || plots.some(inPane) ? r.hlines || [] : null, extra: { markers: r.markers, levels: r.levels, barColors: r.barColors && r.barColors.length === n ? r.barColors : null, table: r.table, shapes: r.shapes }, notas: r.notas }, dp = inst.st?.dp; built.set(inst.id, raw);
   const sty = styleOuts(inst, outs), x = styleExtra(inst, raw.extra), fmt = TA.isNum(dp) ? { priceFormat: { type: 'price', precision: dp, minMove: 1 / 10 ** dp } } : {}; let p = null;
   sty.forEach((out, j) => {
     const pl = plots[j], pan = inPane(pl); if (pan && !p) p = addPane(inst, def.name);
     const s = addOut(pan ? p.chart : main, out, inst, { ...fmt, ...(pl.autoscale === false && !pan ? { autoscaleInfoProvider: () => null } : {}) }); s.setData(lineData(out, T));
     (pan ? p.items : overlaySeries).push({ inst, out, series: s });
   });
+  if (x.shapes && x.shapes.length) SHAPES.set(SHAPES.list.concat(x.shapes));
+  if (r.bg && (!r.bg.pane || p)) {   // franjas de fondo (bgcolor)
+    const ch = r.bg.pane ? p.chart : main, id = 'fondo-' + inst.id, s = ch.addHistogramSeries({ priceScaleId: id, lastValueVisible: false, priceLineVisible: false, base: 0 });
+    ch.priceScale(id).applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false }); s.setData(T.map((t, i) => r.bg.c[i] ? { time: t, value: 1, color: r.bg.c[i] } : { time: t }));
+    (r.bg.pane ? p.items : overlaySeries).push({ inst, out: { title: '', data: [], noLegend: true, aux: true, on: false, k: 'fondo' }, series: s });
+  }
   if (p) { const ref = (p.items.find(i => i.out.on) || p.items[0]).series; addLevels(ref, inst, raw.levels); paneBack(p, ref, bgOf(inst, raw.levels)); }
   for (const m of x.markers || []) { if (m.i >= 0 && m.i < n) indMarkers.push({ time: T[m.i], position: m.position === 'above' ? 'aboveBar' : m.position === 'in' ? 'inBar' : 'belowBar', color: m.color || inst.color, shape: m.shape || 'circle', text: m.text || '', size: m.size || 1 }); }
   for (const lv of x.levels || []) { if (TA.isNum(lv.price)) userLines.push(candle.createPriceLine({ price: lv.price, color: lv.color || '#f7a600', lineWidth: lv.width || 1, lineStyle: LSTY[lv.style || 'dotted'] || 0, axisLabelVisible: lv.label !== false, title: lv.title || '' })); }
@@ -3744,7 +4587,7 @@ function renderLegends(idx) {
     if (!isOver(inst)) continue;
     const st = inst.st || {}; let vals = '';
     if (def.volume) vals = volItems.filter(o => o.inst === inst && !o.out.noLegend).map(o => `<span class="val" ${o.out.hist ? '' : `style="color:${o.out.color}"`}>${TA.isNum(o.out.data[i]) ? fvol(o.out.data[i]) : '—'}</span>`).join(' ');
-    else { const g = byInst.get(inst.id); if (!g && !def.reg) continue; vals = (g ? g.outs : []).filter(o => !o.noLegend && !(o.gaps && o.data[i] === null)).map(o => `<span class="val" style="color:${o.colorAt && o.colorAt(i) || o.color}">${o.vol ? outVal(o, i) : fp(o.data[i], TA.isNum(st.dp) ? st.dp : inst.type === 'cmp' ? o.dp : PDP)}</span>`).join(' '); }
+    else { const g = byInst.get(inst.id); if (!g && !def.reg && (inst.type !== 'user' || panes.some(p => p.inst === inst))) continue; vals = (g ? g.outs : []).filter(o => !o.noLegend && !(o.gaps && o.data[i] === null)).map(o => `<span class="val" style="color:${o.colorAt && o.colorAt(i) || o.color}">${o.vol ? outVal(o, i) : fp(o.data[i], TA.isNum(st.dp) ? st.dp : inst.type === 'cmp' ? o.dp : PDP)}</span>`).join(' '); }
     if (st.sv === false) vals = ''; vals += indNote(inst, def);
     const params = def.custom || inst.type === 'user' || inst.type === 'cmp' || st.si === false ? '' : esc(instText(inst));
     const nm = inst.type === 'user' ? ((IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio') + (inst.err ? ' ⚠' : '') : inst.type === 'cmp' ? inst.p.sym : def.short;
@@ -4130,6 +4973,7 @@ function clearStrategyDrawing() {
 }
 function compileCode(code = S.code, bars = null) {
   const src = bars ? columns(bars) : D;
+  if (Pine.es(code)) try { return Pine.estrategia(code, src, { sym: S.symbol, capital: S.cfg.capital, sizePct: S.cfg.sizePct, commissionPct: S.cfg.commissionPct }); } catch (e) { throw conLinea(e); }
   const d = { open: src.o, high: src.h, low: src.l, close: src.c, volume: src.v, time: src.t };
   const fn = new Function('open', 'high', 'low', 'close', 'volume', 'time', 'ta', '"use strict";\n' + code);
   const r = fn(d.open, d.high, d.low, d.close, d.volume, d.time, TA);
@@ -4150,7 +4994,7 @@ function runStrategy() {
   let sig;
   try { sig = S.mode === 'code' ? compileCode() : buildStrategy(S.bars, S.strat); }
   catch (e) { $('#codeErr').textContent = 'Error: ' + e.message; S.result = null; renderTester(); return; }
-  S.sig = sig;
+  S.sig = sig; if (S.mode === 'code' && $('#stratDrawer').classList.contains('open')) setTimeout(pintarPalabras, 0);
   try { S.result = runBacktest(S.bars, sig, S.cfg); }
   catch (e) { $('#codeErr').textContent = 'Error al ejecutar: ' + e.message; S.result = null; renderTester(); return; }
   S.plots = lineasDe(sig);
@@ -4185,7 +5029,7 @@ function drawStrategy(r) {
 function diagnose(r) {
   const s = r.stats, T = r.trades, o = r.openTrade, out = [], n2 = (v, d = 1) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const sig = S.sig || {};
-  const hasStop = !!(sig.stopDist || sig.slPct || sig.longExit || sig.shortExit || sig.levels || (sig.trail && !sig.soloBE));
+  const hasStop = sig.conStop ?? !!(sig.stopDist || sig.slPct || sig.longExit || sig.shortExit || sig.levels || (sig.trail && !sig.soloBE));
   const first = S.bars[Math.min(S.bars.length - 1, sig.warmup || 0)], last = S.bars[S.bars.length - 1];
   const days = Math.max(1, (last.t - first.t) / 864e5);
   const openLoss = o ? o.unrealized : 0, realNet = s.net + openLoss, realPct = realNet / S.cfg.capital * 100;
@@ -4311,6 +5155,7 @@ $('#trades').addEventListener('click', (e) => {
   main.timeScale().setVisibleLogicalRange({ from: t.entryIdx - pad, to: t.exitIdx + pad });
 });
 function renderPine() {
+  if (S.mode === 'code' && Pine.es(S.code)) { $('#copyPine').hidden = false; $('#pineNote').textContent = 'Esta estrategia ya está en Pine: es el mismo código, con los ajustes que tiene ahora.'; $('#pine').textContent = S.code; return; }
   if (S.mode === 'code') { $('#pineNote').textContent = 'La exportación a Pine funciona con las estrategias armadas paso a paso. Con código, tus reglas son JavaScript y hay que pasarlas a mano.'; $('#pine').textContent = ''; $('#copyPine').hidden = true; return; }
   $('#copyPine').hidden = false;
   $('#pineNote').textContent = 'Pegá este código en el Editor Pine de TradingView. Usa las mismas reglas, comisión y tamaño de posición, así podés comparar resultados.';
@@ -4471,7 +5316,7 @@ function inputsHtml(inst) {
   if (inst.type === 'user') {
     const ud = IndLib.find(x => x.id === inst.def) || { inputs: [] };
     h += (ud.inputs || []).map(s => field(s.key, s.label, s.dv, s.key in inst.p ? inst.p[s.key] : s.dv, { opts: s.opts, step: 'any' })).join('');
-    return h || '<p class="hint">Este indicador no tiene entradas para configurar.</p>';
+    return (h || '<p class="hint">Este indicador no tiene entradas para configurar.</p>') + (built.get(inst.id)?.notas || []).map(t => `<p class="hint">⚠ ${esc(t)}</p>`).join('');
   }
   h += Object.entries(def.params).map(([k, [lbl, dv, o]]) => field(k, lbl, dv, inst.p[k] ?? dv, { ...o, ...numSpec(inst, k) })).join('');
   const x = inst.x || {};
@@ -4670,7 +5515,7 @@ function palabras(mode, s, c) {
   const n = (v) => String(v).replace('.', ','), y = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0] || '', o = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0] || '';
   const arriesgar = `Usa el ${n(c.sizePct)}% del capital en cada operación`, monto = `${n(c.sizePct)}% de ${c.capital.toLocaleString('es-AR')} USDT · comisión ${n(c.commissionPct)}%`, avisos = [];
   if (c.sizePct > 100) avisos.push('Usar más del 100% es operar con plata prestada: este resultado no descuenta liquidaciones.');
-  if (mode === 'code') return { frase: `Las reglas están escritas en código. ${arriesgar}.`, arriesgar: monto, avisos };
+  if (mode === 'code') return { frase: `Las reglas están escritas en código. ${arriesgar}.`, arriesgar: monto, avisos: avisos.concat(c === S.cfg && S.sig && S.sig.notas || []) };
   const btf = esBtf(s), dir = btf ? (s.btfShortSell ? 'both' : 'long') : c.direction, ma = `${s.btfMaType} ${s.btfMaLen}`;
   const [L, C] = { emaCross: [`la EMA ${s.fastLen} cruza hacia arriba la EMA ${s.slowLen}`, `la EMA ${s.fastLen} cruza hacia abajo la EMA ${s.slowLen}`], priceCross: [`el precio cruza hacia arriba la EMA ${s.slowLen}`, `el precio cruza hacia abajo la EMA ${s.slowLen}`],
     macdCross: ['el MACD cruza hacia arriba su señal', 'el MACD cruza hacia abajo su señal'], stFlip: ['el SuperTrend pasa a alcista', 'el SuperTrend pasa a bajista'], btfBuy: ['el precio supera el último máximo', ''] }[s.entry] || ['aparece su señal', 'aparece su señal'];
@@ -4716,6 +5561,7 @@ function formHTML(fields) {
 document.addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('ssec')) { secOpen[d.dataset.sec] = d.open; store.set('secOpen', secOpen); } }, true);
 // ajustes de una estrategia en código: las líneas "const nombre = valor; // descripción" del principio
 function codeParams(code) {
+  if (Pine.es(code)) return Pine.ajustes(code);
   const out = [];
   (code || '').split('\n').slice(0, 60).forEach((ln, k) => {
     const m = ln.match(/^\s*const\s+(\w+)\s*=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;\s*(?:\/\/\s*(.*))?$/);
@@ -4723,13 +5569,21 @@ function codeParams(code) {
   });
   return out;
 }
+// cambia ajustes adentro del código: { clave: valor }
+const VALOR = /=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/;
+function setCodeParams(code, vals) {
+  if (Pine.es(code)) return Pine.cambiar(code, vals);
+  const L = code.split('\n'); codeParams(code).forEach(p => { if (p.key in vals) L[p.line] = L[p.line].replace(VALOR, `= ${vals[p.key]};`); }); return L.join('\n');
+}
 function renderCodeParams() {
   const box = $('#coderParams'); if (!box) return;
   const ps = codeParams(S.code);
   box.innerHTML = ps.length ? `<details class="ssec" data-sec="Ajustes" ${secOpen['Ajustes'] !== false ? 'open' : ''}><summary>Ajustes</summary>${ps.map(p => p.type === 'bool'
       ? `<div class="f"><label for="cp-${p.key}">${esc(p.label)}</label><input type="checkbox" id="cp-${p.key}" data-cp="${p.key}" ${p.cur ? 'checked' : ''}></div>`
+      : p.opts ? `<div class="f"><label for="cp-${p.key}">${esc(p.label)}</label><select id="cp-${p.key}" data-cp="${p.key}">${optHtml(p.opts, p.cur)}</select></div>`
+      : p.type === 'txt' ? `<div class="f"><label for="cp-${p.key}">${esc(p.label)}</label><input class="stxt" id="cp-${p.key}" data-cp="${p.key}" value="${esc(p.cur)}" spellcheck="false"></div>`
       : `<div class="f"><label for="cp-${p.key}">${esc(p.label)}</label><input type="number" step="any" id="cp-${p.key}" data-cp="${p.key}" value="${p.cur === null ? '' : p.cur}" placeholder="sin"></div>`).join('')}</details>`
-    : '<p class="hint">Esta estrategia no tiene ajustes con el formato <code>const nombre = valor; // descripción</code>.</p>';
+    : `<p class="hint">Esta estrategia no tiene ajustes. ${Pine.es(S.code) ? 'Aparecen acá los que el código declara con <code>input</code>.' : 'Aparecen acá las líneas <code>const nombre = valor; // descripción</code>.'}</p>`;
 }
 function renderStratForm() {
   try { renderCodeParams(); } catch {}
@@ -4776,10 +5630,9 @@ $('#code').value = S.code;
 $('#coderParams') && $('#coderParams').addEventListener('change', (e) => {
   const t = e.target, k = t.dataset.cp; if (!k) return;
   const p = codeParams(S.code).find(x => x.key === k); if (!p) return;
-  const v = p.type === 'bool' ? String(t.checked) : (t.value.trim() === '' ? 'null' : String(parseFloat(t.value.replace(',', '.'))));
-  if (v === 'NaN') return;
-  const lines = S.code.split('\n'); lines[p.line] = lines[p.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${v};`);
-  S.code = lines.join('\n'); $('#code').value = S.code; save(); autoRun();
+  const v = p.type === 'bool' ? t.checked : p.type === 'txt' ? t.value : t.value.trim() === '' ? null : parseFloat(t.value.replace(',', '.'));
+  if (Number.isNaN(v) || (v === null && p.pos !== undefined)) { t.value = p.cur; return; }
+  S.code = setCodeParams(S.code, { [p.key]: v }); $('#code').value = S.code; save(); autoRun();
 });
 $('#editCode').onclick = () => { const id = Lib.curId(); if (id && Lib.get(id).mode === 'code') Editor.openDoc('strat', id); else Lib.saveAs().then(ok => { if (ok) Editor.openDoc('strat', Lib.curId()); }); };
 $('#runBt').onclick = () => {
@@ -7282,7 +8135,7 @@ const Draw = (() => {
 
 /* ---------- Biblioteca de estrategias: guardar, cambiar, exportar e insertar sin subir la app ---------- */
 const Lib = (() => {
-  let list = store.get('stratLib', null), open = store.get('libOpen', false), paste = false, plant = false;
+  let list = store.get('stratLib', null), open = store.get('libOpen', false), plant = false;
   let cur = store.get('stratCur', null);   // id de la estrategia en uso
   const persist = () => { store.set('stratLib', list); store.set('stratCur', cur); store.set('libOpen', open); };
   const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -7336,50 +8189,34 @@ const Lib = (() => {
     try { await navigator.clipboard.writeText(txt); Alerts.toast('Copiada', 'La estrategia quedó en el portapapeles: podés pegarla en otro dispositivo o mandármela.', ''); }
     catch { prompt('Copiá este texto:', txt); }
   }
-  // insertar: acepta el archivo/JSON de una estrategia, o directamente código JavaScript
-  function insert(text, fallbackName) {
-    text = (text || '').trim(); if (!text) throw new Error('No hay nada para insertar.');
-    let x;
-    if (text.startsWith('{')) {
-      let j; try { j = JSON.parse(text); } catch { throw new Error('El texto parece JSON pero tiene un error de formato.'); }
-      if (j.tipo === 'indicador') throw new Error('Esto es un INDICADOR, no una estrategia. Pegalo en Indicadores → Mis indicadores → Insertar indicador.');
-      if (j.tipo !== 'estrategia' && j.type !== 'estrategia') throw new Error('Ese archivo no es una estrategia de esta app.');
-      const mode = j.modo === 'code' || (j.codigo && !j.configuracion) ? 'code' : 'builder';
-      x = { name: j.nombre || fallbackName || 'Estrategia insertada', mode, strat: { ...DEF_STRAT, ...(j.configuracion || {}) }, cfg: { ...DEF_CFG, ...(j.capital || {}) }, code: j.codigo || DEF_CODE };
-    } else {
-      if (/\binput\s*\(/.test(text) && !/longEntry\s*:/.test(text)) throw new Error('Esto es un INDICADOR, no una estrategia. Pegalo en Indicadores → Mis indicadores → Insertar indicador.');
-      if (/^\s*\/\/\s*@version|^\s*(indicator|strategy)\s*\(/m.test(text)) throw new Error('Esto es Pine Script de TradingView: la app no lo ejecuta directamente. Pasámelo y te lo convierto.');
-      const m = text.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im);
-      x = { name: (m && m[1].trim()) || fallbackName || 'Estrategia en código', mode: 'code', strat: { ...DEF_STRAT }, cfg: { ...S.cfg }, code: text };
-    }
-    if (x.mode === 'code' && S.bars.length) { try { compileCode(x.code, S.bars); } catch (e) { throw new Error('El código tiene un error: ' + e.message); } }
-    x.id = uid(); x.updated = Date.now(); list.unshift(x);
-    persist(); use(x.id); paste = false; render();
+  // nueva en la biblioteca y en uso: { name, mode, strat, cfg, code }
+  function agregar(o) {
+    let name = o.name; for (let k = 2; list.some(x => x.name === name); k++) name = `${o.name} ${k}`;
+    const x = { id: uid(), updated: Date.now(), mode: o.mode, strat: { ...DEF_STRAT, ...(o.strat || {}) }, cfg: { ...DEF_CFG, ...S.cfg, ...(o.cfg || {}) }, code: o.code || DEF_CODE, name };
+    list.unshift(x); plant = false; persist(); use(x.id); return x;
   }
+  // antes de cambiar de estrategia: lo que no se guardó se perdería
+  const libre = () => !(dirty() && current()) || confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`);
   function render() {
     const box = $('#stratLib'); if (!box) return;
     const c = current(), d = dirty();
     let h = `<div class="libcur"><div class="n"><b>${esc(c ? c.name : 'Sin guardar')}${d ? ' <span style="color:var(--amber)">· con cambios</span>' : ''}</b><span>${S.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${list.length} ${list.length === 1 ? 'guardada' : 'guardadas'}</span></div>
       ${d && c ? '<button class="mini" data-lib="save">Guardar</button>' : ''}<button class="mini" data-lib="saveas">Guardar como</button><button class="mini" data-lib="plant" aria-expanded="${plant}">Nueva</button><button class="mini" data-lib="toggle" aria-expanded="${open}">Mis estrategias</button></div>`;
-    if (plant) h += `<div class="plants"><p class="hint">Elegí un punto de partida y después cambiale lo que quieras. Son ejemplos para probar, no recomendaciones.</p>${PLANTILLAS.map((p, k) => `<button class="plant" data-plant="${k}"><b>${esc(p[0])}</b><span>${esc(palabras('builder', { ...DEF_STRAT, ...p[1] }, { ...DEF_CFG, ...p[2] }).frase)}</span></button>`).join('')}<button class="plant" data-lib="new"><b>Con código</b><span>Escribís tus propias reglas en el editor.</span></button></div>`;
+    if (plant) h += `<div class="plants"><p class="hint">Elegí un punto de partida y después cambiale lo que quieras. Son ejemplos para probar, no recomendaciones.</p>${PLANTILLAS.map((p, k) => `<button class="plant" data-plant="${k}"><b>${esc(p[0])}</b><span>${esc(palabras('builder', { ...DEF_STRAT, ...p[1] }, { ...DEF_CFG, ...p[2] }).frase)}</span></button>`).join('')}<button class="plant" data-lib="armar"><b>Armar mi propia señal</b><span>Elegís qué indicadores se cruzan, sin escribir código.</span></button><button class="plant" data-lib="paste"><b>Pegar código</b><span>Sirve el de TradingView (Pine Script) tal como se copia.</span></button></div>`;
     if (open) {
       h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${fdate(x.updated)}</span></div>
           ${x.id === cur ? '<span class="hint" style="margin:0 6px">en uso</span>' : `<button class="mini" data-use="${x.id}">Usar</button>`}
           ${x.mode === 'code' ? `<button class="mini" data-code="${x.id}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="mini" data-exp="${x.id}" title="Descargar archivo">⬇</button><button class="mini" data-copy="${x.id}" title="Copiar como texto">⧉</button><button class="mini" data-ren="${x.id}" title="Renombrar">✎</button><button class="mini danger" data-del="${x.id}" title="Borrar">×</button></div>`).join('')
-        + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar una</button><button class="btn ghost" data-lib="file">Desde archivo</button></div>`;
-      if (paste) h += `<div class="libpaste"><textarea id="libText" placeholder="Pegá acá la estrategia: el texto que te paso (empieza con { ) o código JavaScript con longEntry y shortEntry." spellcheck="false"></textarea>
-        <div class="err" id="libErr"></div><div class="datarow"><button class="btn ghost" data-lib="pastecancel">Cancelar</button><button class="btn" data-lib="pasteok">Insertar</button></div></div>`;
+        + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar código o archivo</button></div>`;
       h += `</div>`;
     }
     box.innerHTML = h;
     try { Editor.follow(); } catch {}
   }
-  const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.json,.js,.txt'; fileIn.hidden = true; document.body.appendChild(fileIn);
-  fileIn.addEventListener('change', async () => { const f = fileIn.files[0]; fileIn.value = ''; if (!f) return; try { insert(await f.text(), f.name.replace(/\.(json|js|txt)$/i, '')); } catch (e) { Alerts.toast('No se pudo insertar', e.message, 'sell'); } });
   $('#stratLib').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const L = b.dataset.lib, find = (id) => list.find(x => x.id === id);
-    if (L === 'toggle') { open = !open; paste = plant = false; persist(); }
+    if (L === 'toggle') { open = !open; plant = false; persist(); }
     if (L === 'plant') { plant = !plant; open = false; persist(); }
     if (b.dataset.plant) {
       if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Empezar otra igual?`)) return;
@@ -7387,14 +8224,11 @@ const Lib = (() => {
       const x = { id: uid(), name, updated: Date.now(), mode: 'builder', strat: { ...DEF_STRAT, ...st }, cfg: { ...DEF_CFG, ...cf }, code: DEF_CODE };
       list.unshift(x); plant = false; use(x.id); $('#stratDrawer .dbody').scrollTop = 0; return;
     }
-    if (L === 'new') return Editor.create('strat');
+    if (L === 'armar') return Crear.open('armar', 'strat');
     if (b.dataset.code) return Editor.openDoc('strat', b.dataset.code);
     if (L === 'save') return saveCur();
     if (L === 'saveas') return saveAs();
-    if (L === 'paste') { paste = true; render(); setTimeout(() => $('#libText') && $('#libText').focus(), 30); return; }
-    if (L === 'pastecancel') paste = false;
-    if (L === 'pasteok') { try { insert($('#libText').value); } catch (err) { $('#libErr').textContent = err.message; } return; }
-    if (L === 'file') { fileIn.click(); return; }
+    if (L === 'paste') return Crear.open('pegar', 'strat');
     if (b.dataset.use) { if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`)) return; use(b.dataset.use); }
     if (b.dataset.exp) exportOne(find(b.dataset.exp));
     if (b.dataset.copy) copyOne(find(b.dataset.copy));
@@ -7406,7 +8240,7 @@ const Lib = (() => {
     const x = { id: uid(), name, updated: Date.now(), mode: snap.mode, strat: JSON.parse(JSON.stringify(snap.strat || {})), cfg: { ...(snap.cfg || {}) }, code: snap.code || DEF_CODE };
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
-  return { render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
+  return { agregar, libre, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
 })();
 
 
@@ -7420,6 +8254,7 @@ const Opt = (() => {
   // parámetros que se pueden optimizar
   function params() {
     if (S.mode === 'code') {
+      if (Pine.es(S.code)) return Pine.ajustes(S.code).filter(p => p.type !== 'txt');
       const out = [];
       S.code.split('\n').slice(0, 40).forEach((ln, k) => {
         const m = ln.match(/^\s*const\s+(\w+)\s*=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;\s*(?:\/\/\s*(.*))?$/);
@@ -7451,9 +8286,8 @@ const Opt = (() => {
   // armar la estrategia con una combinación
   function build(bars, combo) {
     if (S.mode === 'code') {
-      const lines = S.code.split('\n');
-      for (const p of params()) if (p.key in combo) lines[p.line] = lines[p.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${combo[p.key] === null ? 'null' : combo[p.key]};`);
-      return { sig: compileCode(lines.join('\n'), bars), code: lines.join('\n') };
+      const code = setCodeParams(S.code, combo);
+      return { sig: compileCode(code, bars), code };
     }
     const st = { ...S.strat };
     for (const k in combo) { if (combo[k] === null) { st[k] = 0; } else st[k] = combo[k]; }
@@ -7510,7 +8344,8 @@ const Opt = (() => {
   }
   function updProg() { const b = $('#optBar'); if (b) b.style.width = (prog * 100).toFixed(1) + '%'; const t = $('#optPct'); if (t) t.textContent = Math.round(prog * 100) + '%'; }
   function apply(r) {
-    if (S.mode === 'code') { const lines = S.code.split('\n'); for (const p of params()) if (p.key in r.combo) lines[p.line] = lines[p.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${r.combo[p.key] === null ? 'null' : r.combo[p.key]};`); S.code = lines.join('\n'); $('#code').value = S.code; }
+    if (S.mode === 'code' && Pine.es(S.code)) { S.code = Pine.cambiar(S.code, r.combo); $('#code').value = S.code; }
+    else if (S.mode === 'code') { const lines = S.code.split('\n'); for (const p of params()) if (p.key in r.combo) lines[p.line] = lines[p.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${r.combo[p.key] === null ? 'null' : r.combo[p.key]};`); S.code = lines.join('\n'); $('#code').value = S.code; }
     else { for (const k in r.combo) S.strat[k] = r.combo[k] === null ? 0 : r.combo[k]; if ('btfSlPct' in r.combo) S.strat.btfUseSl = r.combo.btfSlPct !== null; }
     save(); renderStratForm(); runStrategy();
     Alerts.toast('Parámetros aplicados', 'Mirá el Resumen. Si te convence, guardala con un nombre en la biblioteca.', '');
@@ -7699,28 +8534,16 @@ const Ctx = (() => {
 
 /* ---------- "Insertar indicador": biblioteca de indicadores propios ---------- */
 const IndUI = (() => {
-  let paste = false;
   const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   function addToChart(def) {
     const used = new Set(S.inds.map(i => i.color));
     S.inds.push({ id: 'i' + Date.now().toString(36), type: 'user', def: def.id, p: {}, color: PALETTE.find(c => !used.has(c)) || PALETTE[0], ...indDef('u:' + def.id) });
     save(); buildIndicators(); try { IndDlg.render(); } catch {}
   }
-  function insert(text, fallback) {
-    text = (text || '').trim(); if (!text) throw new Error('No hay nada para insertar.');
-    let name, code;
-    if (text.startsWith('{')) {
-      let j; try { j = JSON.parse(text); } catch { throw new Error('El texto parece JSON pero tiene un error de formato.'); }
-      if (j.tipo !== 'indicador') throw new Error('Ese texto no es un indicador de esta app (si es una estrategia, insertala en Estrategia).');
-      name = j.nombre; code = j.codigo;
-    } else if (/^\s*\/\/\s*@version|indicator\s*\(|strategy\s*\(/m.test(text) && !/return\s*\{/.test(text)) {
-      throw new Error('Esto es Pine Script de TradingView: la app no lo ejecuta directamente. Pasámelo y te lo convierto al formato del laboratorio.');
-    } else { const m = text.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); name = m && m[1].trim(); code = text; }
-    const def = { id: uid(), name: name || fallback || 'Indicador propio', code, updated: Date.now() };
-    if (/longEntry\s*:/.test(code)) throw new Error('Esto es una ESTRATEGIA, no un indicador. Pegalo en Estrategia → Mis estrategias → Pegar una.');
-    if (D && D.c.length) { try { const { r } = runUser(def, {}, D); if (!r || typeof r !== 'object') throw new Error('el código tiene que devolver un objeto { plots, markers, … }'); } catch (e) { throw new Error('El código tiene un error: ' + e.message); } }
-    IndLib.unshift(def); saveIndLib(); paste = false; addToChart(def);
-    Alerts.toast('Indicador insertado', def.name + ' quedó en el gráfico y en "Mis indicadores".', '');
+  // nuevo en la biblioteca y en el gráfico
+  function agregar(n, code) {
+    let name = n; for (let k = 2; IndLib.some(x => x.name === name); k++) name = `${n} ${k}`;
+    const def = { id: uid(), name, code, updated: Date.now() }; IndLib.unshift(def); saveIndLib(); addToChart(def); return def;
   }
   function render() {
     const box = $('#indLib'); if (!box) return;
@@ -7729,24 +8552,20 @@ const IndUI = (() => {
         return `<div class="irow" data-ikey="${k}" role="button" tabindex="0"><button class="star ${favs.includes(k) ? 'on' : ''}" data-fav="${k}" aria-label="Favorito">${favs.includes(k) ? '★' : '☆'}</button>
           <div class="nm"><b>${esc(d.name)}</b><span>Indicador propio · tocá para agregar</span></div>${n ? `<span class="on-chart">en el gráfico${n > 1 ? ' ×' + n : ''}</span>` : ''}
           <button class="ibtn" data-uedit="${d.id}" title="Editar el código" aria-label="Editar el código">{ }</button><button class="ibtn" data-uexp="${d.id}" title="Copiar como texto" aria-label="Copiar">⧉</button><button class="ibtn" data-udel="${d.id}" title="Borrar" aria-label="Borrar">🗑</button></div>`; }).join('')
-        : `<p class="hint" style="padding:12px 16px">Todavía no tenés indicadores propios. Creá uno desde una plantilla de código o pegá uno que ya tengas.</p>`)
-      + `<div style="padding:8px 16px"><div class="datarow"><button class="btn" data-ulib="new">Crear indicador</button><button class="btn ghost" data-ulib="paste">Insertar</button></div></div>`
-      + (paste ? `<div class="libpaste" style="margin:0 16px 12px"><textarea id="indText" placeholder="Pegá acá el indicador que te paso (código que empieza con // nombre: …, o texto que empieza con { )." spellcheck="false"></textarea><div class="err" id="indErr"></div><div class="datarow"><button class="btn ghost" data-ulib="cancel">Cancelar</button><button class="btn" data-ulib="ok">Insertar</button></div></div>` : '');
+        : `<p class="hint" style="padding:12px 16px">Todavía no tenés indicadores propios. Podés pegar uno de TradingView, partir de una plantilla o armarlo sin escribir código.</p>`)
+      + `<div style="padding:8px 16px"><div class="datarow"><button class="btn" data-ulib="paste">Pegar código</button><button class="btn ghost" data-ulib="new">Crear uno</button></div></div>`;
   }
   document.addEventListener('click', async (e) => {
     if (!e.target.closest('#indLib')) return;
     const b = e.target.closest('button'); if (!b || b.dataset.fav) return;
-    if (b.dataset.ulib === 'paste') { paste = true; render(); setTimeout(() => $('#indText') && $('#indText').focus(), 30); return; }
-    if (b.dataset.ulib === 'new') { Editor.create('ind'); return; }
+    if (b.dataset.ulib) { Crear.open(b.dataset.ulib === 'new' ? 'plantillas' : 'pegar', 'ind'); return; }
     if (b.dataset.uedit) { Editor.openDoc('ind', b.dataset.uedit); return; }
-    if (b.dataset.ulib === 'cancel') { paste = false; render(); return; }
-    if (b.dataset.ulib === 'ok') { try { insert($('#indText').value); } catch (err) { $('#indErr').textContent = err.message; } return; }
     const d = IndLib.find(x => x.id === (b.dataset.uadd || b.dataset.uexp || b.dataset.udel)); if (!d) return;
     if (b.dataset.uadd) addToChart(d);
-    if (b.dataset.uexp) { const t = JSON.stringify({ app: 'laboratorio-estrategias', tipo: 'indicador', version: 1, nombre: d.name, codigo: d.code }); try { await navigator.clipboard.writeText(t); Alerts.toast('Copiado', 'Pegalo en otro dispositivo con Insertar indicador.', ''); } catch { prompt('Copiá este texto:', t); } }
+    if (b.dataset.uexp) { const t = JSON.stringify({ app: 'laboratorio-estrategias', tipo: 'indicador', version: 1, nombre: d.name, codigo: d.code }); try { await navigator.clipboard.writeText(t); Alerts.toast('Copiado', 'Pegalo en otro dispositivo con Pegar código.', ''); } catch { prompt('Copiá este texto:', t); } }
     if (b.dataset.udel && confirm(`¿Borrar "${d.name}"? También se quita del gráfico. Lo podés recuperar desde el Editor → Abrir.`)) { toTrash('ind', d); IndLib = IndLib.filter(x => x !== d); saveIndLib(); S.inds = S.inds.filter(i => i.def !== d.id); save(); buildIndicators(); Multi.quitarPropio(d.id); try { IndDlg.render(); Editor.follow(); } catch {} }
   });
-  return { render, addToChart };
+  return { render, addToChart, agregar };
 })();
 
 /* ---------- Diálogo para pedir un texto ---------- */
@@ -7805,106 +8624,131 @@ const Tpl = (() => {
 })();
 
 /* ---------- Editor de indicadores y estrategias, al pie del gráfico ---------- */
+// puntos de partida en Pine: [nombre, qué hace, código]
+const EJEMPLOS = {
+  ind: [
+    ['Media móvil', 'Una línea sobre el precio, con la longitud para ajustar.', `//@version=5
+indicator("Mi media móvil", overlay=true)
+
+len = input.int(21, "Longitud")
+fuente = input.source(close, "Fuente")
+
+media = ta.ema(fuente, len)
+plot(media, "Media", media > media[1] ? color.teal : color.red, 2)
+`],
+    ['Flechas de compra y venta', 'Dos medias, flechas donde se cruzan y avisos para usar en Alertas.', `//@version=5
+indicator("Mis señales", overlay=true)
+
+rapida = ta.ema(close, input.int(9, "Media rápida"))
+lenta = ta.ema(close, input.int(21, "Media lenta"))
+
+compra = ta.crossover(rapida, lenta)
+venta = ta.crossunder(rapida, lenta)
+
+plot(rapida, "Rápida", color.blue)
+plot(lenta, "Lenta", color.orange)
+plotshape(compra, "Compra", shape.triangleup, location.belowbar, color.teal, text="Compra")
+plotshape(venta, "Venta", shape.triangledown, location.abovebar, color.red, text="Venta")
+
+// aparecen como fuente en Alertas
+alertcondition(compra, "Compra")
+alertcondition(venta, "Venta")
+`],
+    ['Oscilador en panel propio', 'El RSI con su media, debajo del gráfico.', `//@version=5
+indicator("Mi oscilador", overlay=false)
+
+len = input.int(14, "Longitud")
+suave = input.int(9, "Suavizado")
+
+rsi = ta.rsi(close, len)
+plot(rsi, "RSI", color.purple, 2)
+plot(ta.sma(rsi, suave), "Media", color.orange)
+hline(70)
+hline(50)
+hline(30)
+`],
+    ['Bandas con relleno', 'Bandas de Bollinger que se pintan según la tendencia.', `//@version=5
+indicator("Mis bandas", overlay=true)
+
+len = input.int(20, "Longitud")
+desvios = input.float(2.0, "Desvíos")
+
+[media, sup, inf] = ta.bb(close, len, desvios)
+a = plot(sup, "Superior", color.gray)
+b = plot(inf, "Inferior", color.gray)
+plot(media, "Media", color.orange)
+fill(a, b, color.new(media > media[1] ? color.teal : color.red, 88))
+`],
+  ],
+  strat: [
+    ['Cruce de medias', 'Compra y vende en cada cruce, con stop y objetivo en %.', `//@version=5
+strategy("Mi cruce de medias", overlay=true)
+
+rapida = ta.ema(close, input.int(9, "Media rápida"))
+lenta = ta.ema(close, input.int(21, "Media lenta"))
+stopPct = input.float(2.0, "Stop (%)")
+objPct = input.float(4.0, "Objetivo (%)")
+
+if ta.crossover(rapida, lenta)
+    strategy.entry("Largo", strategy.long)
+if ta.crossunder(rapida, lenta)
+    strategy.entry("Corto", strategy.short)
+
+entrada = strategy.position_avg_price
+if strategy.position_size > 0
+    strategy.exit("Salida L", "Largo", stop=entrada * (1 - stopPct / 100), limit=entrada * (1 + objPct / 100))
+if strategy.position_size < 0
+    strategy.exit("Salida C", "Corto", stop=entrada * (1 + stopPct / 100), limit=entrada * (1 - objPct / 100))
+
+plot(rapida, "Rápida", color.blue)
+plot(lenta, "Lenta", color.orange)
+`],
+    ['Rebote con RSI', 'Sólo compra: entra cuando el RSI sale de sobreventa.', `//@version=5
+strategy("Mi rebote con RSI", overlay=true)
+
+rsi = ta.rsi(close, input.int(14, "RSI longitud"))
+sobreventa = input.int(30, "Comprar al salir de")
+salida = input.int(60, "Vender al llegar a")
+stopPct = input.float(4.0, "Stop (%)")
+
+if ta.crossover(rsi, sobreventa)
+    strategy.entry("Largo", strategy.long)
+if rsi >= salida
+    strategy.close("Largo")
+if strategy.position_size > 0
+    strategy.exit("Stop", "Largo", stop=strategy.position_avg_price * (1 - stopPct / 100))
+`],
+    ['Ruptura de canal', 'Entra cuando el precio rompe el máximo o el mínimo de 20 velas.', `//@version=5
+strategy("Mi ruptura de canal", overlay=true)
+
+len = input.int(20, "Velas del canal")
+sup = ta.highest(high, len)[1]
+inf = ta.lowest(low, len)[1]
+
+if close > sup
+    strategy.entry("Largo", strategy.long)
+if close < inf
+    strategy.entry("Corto", strategy.short)
+
+plot(sup, "Máximo", color.teal)
+plot(inf, "Mínimo", color.red)
+`],
+  ],
+};
 // versión anterior de un script de la biblioteca (se guardan las últimas 15)
 function pushVer(x, code) { if (typeof x.code === 'string' && x.code !== code) x.vers = [{ t: x.updated || Date.now(), code: x.code }, ...(x.vers || [])].slice(0, 15); }
 function toTrash(kind, x) { store.set('trash', [{ ...x, kind, gone: Date.now() }, ...store.get('trash', []).filter(y => y.id !== x.id)].slice(0, 30)); }
 const Editor = (() => {
   const T = $('#edText'), KN = { ind: 'Indicador', strat: 'Estrategia' };
-  const TPL = {
-    ind: [
-      ['Línea sobre el precio', `// nombre: Mi media móvil
-// input(clave, valor inicial, 'Etiqueta') crea un ajuste en Configuración
-const len = input('len', 21, 'Longitud');
-const media = ta.ema(close, len);
-
-return {
-  overlay: true,                 // true = sobre el precio, false = panel propio
-  plots: [
-    { title: 'Media', data: media, color: '#f7a600', width: 2 },
-  ],
-};
-`],
-      ['Oscilador en panel propio', `// nombre: Mi oscilador
-const len = input('len', 14, 'Longitud');
-const suave = input('suave', 9, 'Suavizado');
-const rsi = ta.rsi(close, len);
-const media = ta.sma(rsi, suave);
-
-return {
-  overlay: false,
-  plots: [
-    { title: 'RSI', data: rsi, color: '#7e57c2', width: 2 },
-    { title: 'Media', data: media, color: '#f7a600' },
-  ],
-  hlines: [70, 50, 30],
-};
-`],
-      ['Señales con flechas y alertas', `// nombre: Mis señales
-const rapida = ta.ema(close, input('rapida', 9, 'Media rápida'));
-const lenta = ta.ema(close, input('lenta', 21, 'Media lenta'));
-
-const compra = close.map((_, i) => ta.crossover(rapida, lenta, i));
-const venta = close.map((_, i) => ta.crossunder(rapida, lenta, i));
-
-const markers = [];
-compra.forEach((si, i) => si && markers.push({ i, position: 'below', shape: 'arrowUp', color: '#089981', text: 'Compra' }));
-venta.forEach((si, i) => si && markers.push({ i, position: 'above', shape: 'arrowDown', color: '#f23645', text: 'Venta' }));
-
-return {
-  overlay: true,
-  plots: [
-    { title: 'Rápida', data: rapida, color: '#2962ff' },
-    { title: 'Lenta', data: lenta, color: '#ff6d00' },
-  ],
-  markers,
-  signals: { Compra: compra, Venta: venta },   // aparecen como fuente en Alertas
-};
-`],
-    ],
-    strat: [
-      ['Cruce de medias con stop y objetivo', `// nombre: Mi cruce de medias
-const rapida = 9;      // Media rápida
-const lenta = 21;      // Media lenta
-const stopAtr = 1.5;   // Stop (ATR ×)
-const tpAtr = 3;       // Objetivo (ATR ×)
-
-const f = ta.ema(close, rapida);
-const s = ta.ema(close, lenta);
-const atr = ta.atr(high, low, close, 14);
-
-return {
-  longEntry:  i => ta.crossover(f, s, i),
-  shortEntry: i => ta.crossunder(f, s, i),
-  longExit:   i => false,
-  shortExit:  i => false,
-  stopDist:   i => atr[i] * stopAtr,   // null = sin stop
-  tpDist:     i => atr[i] * tpAtr,     // null = sin objetivo
-  plots: [
-    { title: 'Rápida', data: f, color: '#2962ff' },
-    { title: 'Lenta', data: s, color: '#ff6d00' },
-  ],
-};
-`],
-      ['Rebote con RSI, sólo compras', `// nombre: Mi rebote con RSI
-const largo = 14;        // RSI longitud
-const sobreventa = 30;   // Comprar cuando sale de
-const salida = 60;       // Vender cuando llega a
-const stopPct = 4;       // Stop (%)
-
-const rsi = ta.rsi(close, largo);
-
-return {
-  longEntry:  i => i > 0 && rsi[i - 1] !== null && rsi[i - 1] < sobreventa && rsi[i] >= sobreventa,
-  shortEntry: i => false,
-  longExit:   i => rsi[i] >= salida,
-  shortExit:  i => false,
-  stopDist:   i => close[i] * stopPct / 100,
-  tpDist:     i => null,
-  plots: [],
-};
-`],
-    ],
-  };
+  const HELP_PINE = [
+    ['Para empezar', [['//@version=5', 'Siempre en la primera línea', '//@version=5'], ['indicator("Nombre", overlay=true)', 'overlay=true: sobre el precio; false: panel propio', 'indicator("Mi indicador", overlay=true)'], ['strategy("Nombre", overlay=true)', 'Para una estrategia', 'strategy("Mi estrategia", overlay=true)']]],
+    ['Ajustes', [['input.int(14, "Longitud")', 'Número entero que se cambia sin tocar el código', 'len = input.int(14, "Longitud")'], ['input.float(1.5, "Factor")', 'Número con decimales', 'factor = input.float(1.5, "Factor")'], ['input.bool(true, "Usar")', 'Sí o no', 'usar = input.bool(true, "Usar")'], ['input.source(close, "Fuente")', 'Sobre qué precio se calcula', 'fuente = input.source(close, "Fuente")']]],
+    ['Datos de cada vela', [['open, high, low, close, volume', 'Precios y volumen', 'close'], ['close[1]', 'El cierre de la vela anterior', 'close[1]']]],
+    ['Indicadores', [['ta.ema(close, 21)', 'Media exponencial', 'ta.ema(close, 21)'], ['ta.sma(close, 50)', 'Media simple', 'ta.sma(close, 50)'], ['ta.rsi(close, 14)', 'RSI', 'ta.rsi(close, 14)'], ['ta.atr(14)', 'Rango promedio', 'ta.atr(14)'], ['ta.macd(close, 12, 26, 9)', 'MACD, señal e histograma', '[macd, senal, hist] = ta.macd(close, 12, 26, 9)'], ['ta.bb(close, 20, 2)', 'Bandas de Bollinger', '[media, sup, inf] = ta.bb(close, 20, 2)'], ['ta.supertrend(3, 10)', 'SuperTrend y dirección (-1 sube, 1 baja)', '[st, dir] = ta.supertrend(3, 10)'], ['ta.highest(high, 20)', 'Máximo de 20 velas', 'ta.highest(high, 20)'], ['ta.lowest(low, 20)', 'Mínimo de 20 velas', 'ta.lowest(low, 20)']]],
+    ['Señales', [['ta.crossover(a, b)', 'a cruza hacia arriba a b', 'ta.crossover(a, b)'], ['ta.crossunder(a, b)', 'a cruza hacia abajo a b', 'ta.crossunder(a, b)'], ['a > b and c < 30', 'Dos condiciones juntas', 'close > open and volume > volume[1]']]],
+    ['Dibujar y avisar', [['plot(serie, "Nombre", color.blue)', 'Una línea', 'plot(close, "Línea", color.blue)'], ['plotshape(señal, …)', 'Una flecha donde se cumple', 'plotshape(senal, "Compra", shape.triangleup, location.belowbar, color.green, text="Compra")'], ['hline(70)', 'Nivel horizontal', 'hline(70)'], ['alertcondition(señal, "Nombre")', 'Aparece como fuente en Alertas', 'alertcondition(senal, "Compra")']]],
+    ['Operar (sólo estrategias)', [['strategy.entry("Largo", strategy.long)', 'Compra', 'if senal\n    strategy.entry("Largo", strategy.long)'], ['strategy.exit(…, stop, limit)', 'Stop y objetivo', 'if strategy.position_size > 0\n    strategy.exit("Salida", "Largo", stop=strategy.position_avg_price * 0.98, limit=strategy.position_avg_price * 1.04)'], ['strategy.close("Largo")', 'Cierra la operación', 'strategy.close("Largo")']]],
+  ];
   const HELP = [
     ['Datos de cada vela', [['open, high, low, close', 'Precios', 'close'], ['volume', 'Volumen', 'volume'], ['time', 'Hora de apertura, en milisegundos', 'time']]],
     ['Ajustes (sólo indicadores)', [["input('clave', 14, 'Etiqueta')", 'Aparece en Configuración', "input('len', 14, 'Longitud')"], ["input('modo', 'A', 'Modo', ['A', 'B'])", 'Lista para elegir', "input('modo', 'A', 'Modo', ['A', 'B'])"]]],
@@ -7931,12 +8775,14 @@ return {
 
   /* ---- pintar ---- */
   const RX = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?|`(?:\\.|[^`\\])*`?)|\b(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b|\b(const|let|var|return|if|else|for|while|of|in|function|new|true|false|null|undefined|break|continue|typeof|do|switch|case|default)\b|\b(ta\.\w+|input|open|high|low|close|volume|time|lab)\b/g;
+  const RXP = /(\/\/[^\n]*)|('(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?)|(#[0-9a-fA-F]{6,8}\b|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|\b(if|else|for|while|switch|to|by|in|and|or|not|var|varip|type|method|enum|true|false|na|break|continue|import|export|int|float|bool|string|color(?!\.)|series|simple|const)\b|\b((?:ta|math|str|array|map|input|strategy|request|color|line|label|box|table|plot|shape|location|size|timeframe|syminfo|barstate)\.[\w.]+|open|high|low|close|volume|time|hl2|hlc3|ohlc4|bar_index|plot\w*|hline|fill|bgcolor|barcolor|alertcondition|indicator|study|strategy|input|nz)\b/g;
   function hl(s) {
     let out = '', p = 0;
-    s.replace(RX, (m, c, str, n, k, f, at) => { out += esc(s.slice(p, at)) + `<i class="${c ? 'hc' : str ? 'hs' : n ? 'hn' : k ? 'hk' : 'hf'}">${esc(m)}</i>`; p = at + m.length; return m; });
+    s.replace(Pine.es(s) ? RXP : RX, (m, c, str, n, k, f, at) => { out += esc(s.slice(p, at)) + `<i class="${c ? 'hc' : str ? 'hs' : n ? 'hn' : k ? 'hk' : 'hf'}">${esc(m)}</i>`; p = at + m.length; return m; });
     return out + esc(s.slice(p)) + '\n';
   }
   function paint() {
+    pintaAyuda();
     $('#edHl').innerHTML = hl(T.value);
     const n = T.value.split('\n').length; let h = '';
     for (let i = 1; i <= n; i++) h += (i === badLine ? `<span class="bad">${i}</span>` : i) + '\n';
@@ -7963,9 +8809,10 @@ return {
     d.name = x.name; doc = d; const dr = drafts[key]; load(d, textOf(dr)); show();
   }
   function openDraft(key) { const o = drafts[key]; if (!o) return; keepDraft(); load({ kind: o.kind, id: null, key, name: o.name }, o.code); show(); }
-  function create(kind, k = 0) {
+  // texto nuevo en el editor, todavía sin guardar
+  function create(kind, code, name, tocado) {
     keepDraft();
-    const code = TPL[kind][k][1]; load({ kind, id: null, key: 'new:' + uid(), name: 'Sin título', tpl: code }, code); show(); T.setSelectionRange(0, 0); T.focus({ preventScroll: true }); T.scrollTop = 0; scroll();
+    load({ kind, id: null, key: 'new:' + uid(), name: name || 'Sin título', tpl: code }, code); if (!tocado) doc.tpl = null; keepDraft(); show(); T.setSelectionRange(0, 0); if (!esCel()) T.focus({ preventScroll: true }); T.scrollTop = 0; scroll();
   }
   function show() { closeDrawers(); IndDlg.close(); $('.tab[data-tab="edit"]').click(); if ($('#tester').getBoundingClientRect().height < 260) { $('#tester').style.height = Math.min(innerHeight - 180, 360) + 'px'; } scroll(); }
 
@@ -7987,31 +8834,34 @@ return {
       });
     }
   }
-  const PINE = /^\s*\/\/\s*@version|^\s*(?:indicator|strategy)\s*\(/m;
+  // revisa cómo está escrito, sin calcular nada
+  const escrito = async (code) => { if (!Pine.es(code)) return syntax(code); try { Pine.compilar(code); return null; } catch (e) { return { msg: e.message, line: e.line }; } };
   let tested = null;   // ya revisado al guardar: no volver a pisar ese mensaje
-  const lintSoon = debounce(async () => { if (T.value === tested) return; const id = ++checkId, e = await syntax(T.value); if (id !== checkId) return; if (PINE.test(T.value)) return say('Esto es Pine Script. El editor usa JavaScript con las mismas funciones ta.*, así que hay que convertirlo.', 'bad'); e ? say(`Línea ${e.line || '?'}: ${e.msg}`, 'bad', e.line) : say(''); }, 600);
+  const lintSoon = debounce(async () => { if (T.value === tested) return; const id = ++checkId, e = await escrito(T.value); if (id !== checkId) return; e ? say(`Línea ${e.line || '?'}: ${e.msg}`, 'bad', e.line) : say(''); }, 600);
   // corre el código con las velas del gráfico. El borrador ya está guardado, así que un código que cuelga no se queda pegado al gráfico.
   async function test() {
     const code = T.value; checkId++; tested = code;
-    if (PINE.test(code)) { say('Esto es Pine Script. El editor usa JavaScript con las mismas funciones ta.*, así que hay que convertirlo.', 'bad'); return null; }
-    const se = await syntax(code); if (se) { say(`Línea ${se.line || '?'}: ${se.msg}`, 'bad', se.line); return null; }
+    const se = await escrito(code); if (se) { say(`Línea ${se.line || '?'}: ${se.msg}`, 'bad', se.line); return null; }
+    const pi = Pine.es(code) && Pine.info(code);
+    if (pi && pi.tipo !== doc.kind) { if (doc.id) { say(`Esto es ${pi.tipo === 'ind' ? 'un indicador' : 'una estrategia'} y acá se guardaba ${doc.kind === 'ind' ? 'un indicador' : 'una estrategia'}. Usá Nuevo → Pegar código.`, 'bad'); return null; } doc.kind = pi.tipo; bar(); }
     if (!D || !D.c.length) return { note: 'No se pudo probar porque el gráfico no tiene velas.' };
     try {
       if (doc.kind === 'ind') {
         const { r } = runUser({ code }, {}, D);
-        if (typeof r.longEntry === 'function') throw new Error('Esto es una estrategia. Creala con Nuevo → Estrategia.');
+        if (typeof r.longEntry === 'function') throw new Error('Esto es una estrategia. Pegala con Nuevo → Pegar código.');
         const bad = (r.plots || []).filter(p => !Array.isArray(p.data) || p.data.length !== D.c.length);
         if (bad.length) throw new Error(`La línea "${bad[0].title || 'sin título'}" necesita data con un valor por vela.`);
+        if (r.notas && r.notas.length) return { note: 'Guardado. ' + r.notas.join(' ') };
         if (!['plots', 'markers', 'levels', 'barColors', 'table'].some(k => r[k])) throw new Error('Falta devolver algo para dibujar: return { plots: [...] }.');
         return {};
       }
-      const st = runBacktest(S.bars, compileCode(code, S.bars), S.cfg).stats;
-      return { st };
-    } catch (e) { const l = lineOf(e); say((l ? `Línea ${l}: ` : '') + e.message, 'bad', l); return null; }
+      const sig = compileCode(code, S.bars), st = runBacktest(S.bars, sig, S.cfg).stats;
+      return { st, ...(sig.notas && sig.notas.length ? { note: result(st) + ' ' + sig.notas.join(' ') } : {}) };
+    } catch (e) { const l = e.line || lineOf(e); say((l && !e.line ? `Línea ${l}: ` : '') + e.message, 'bad', l); return null; }
   }
 
   /* ---- guardar ---- */
-  const titleIn = (code) => { const m = code.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); return m ? m[1].trim() : ''; };
+  const titleIn = (code) => { const m = code.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); if (m) return m[1].trim(); try { return Pine.es(code) ? Pine.info(code).nombre : ''; } catch { return ''; } };
   let saving = false;
   async function saveDoc(copy) {
     if (saving) return false; saving = true;
@@ -8082,7 +8932,7 @@ return {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeList(); });
   const at = (b, t, items) => { const r = b.getBoundingClientRect(); Ctx.show(r.left, r.bottom + 4, t, items); };
   $('#edName').onclick = openList;
-  $('#edNew').onclick = (e) => at(e.currentTarget, 'Nuevo indicador', [...TPL.ind.map(([n], k) => ({ label: n, run: () => create('ind', k) })), { head: 'Nueva estrategia' }, ...TPL.strat.map(([n], k) => ({ label: n, run: () => create('strat', k) }))]);
+  $('#edNew').onclick = () => Crear.open('pegar');
   $('#edMore').onclick = (e) => { const x = item(); at(e.currentTarget, esc(doc.name), [
     { label: 'Abrir…', run: openList },
     ...(x ? [{ label: 'Versiones anteriores…', run: versions }, { label: 'Renombrar…', run: rename }, { label: 'Guardar una copia…', run: () => saveDoc(true) }] : []),
@@ -8091,7 +8941,7 @@ return {
   async function rename() { const x = item(), n = await ask('Renombrar', { value: x.name }); if (!n) return; if (doc.kind === 'ind') { x.name = n; x.updated = Date.now(); saveIndLib(); buildIndicators(); Multi.leyendas(); } else Lib.rename(x.id, n); doc.name = n; keepDraft(); bar(); }
   $('#edSave').onclick = () => saveDoc(); $('#edAdd').onclick = add;
   function help(on) { store.set('edHelp', on); $('#edHelp').hidden = !on; $('#edHelpBt').setAttribute('aria-pressed', on); }
-  $('#edHelp').innerHTML = HELP.map(([g, r]) => `<div class="tvgrp">${g}</div>` + r.map(([s, d, ins]) => `<button data-ins="${esc(ins)}"><code>${esc(s)}</code>${esc(d)}</button>`).join('')).join('');
+  let ayuda = null; function pintaAyuda() { const L = Pine.es(T.value) || !T.value.trim() ? HELP_PINE : HELP; if (L === ayuda) return; ayuda = L; $('#edHelp').innerHTML = L.map(([g, r]) => `<div class="tvgrp">${g}</div>` + r.map(([s, d, ins]) => `<button data-ins="${esc(ins)}"><code>${esc(s)}</code>${esc(d)}</button>`).join('')).join(''); }
   $('#edHelp').addEventListener('click', (e) => { const b = e.target.closest('[data-ins]'); if (b) { T.focus(); put(b.dataset.ins); } });
   $('#edHelpBt').onclick = () => help($('#edHelp').hidden);
 
@@ -8122,7 +8972,7 @@ return {
     if (!doc) return;
     if (doc.kind === 'strat' && inUse() && S.code !== seen) {
       const was = seen; if (T.value === was) { T.value = S.code; paint(); }
-      else { const L = T.value.split('\n'); codeParams(S.code).forEach(p => { const o = codeParams(was).find(q => q.key === p.key), m = codeParams(T.value).find(q => q.key === p.key); if (o && m && o.cur !== p.cur) L[m.line] = L[m.line].replace(/=\s*(-?\d+(?:\.\d+)?|null|true|false)\s*;/, `= ${p.cur};`); }); T.value = L.join('\n'); paint(); }
+      else { const antes = codeParams(was), V = {}; codeParams(S.code).forEach(p => { const o = antes.find(q => q.key === p.key); if (o && o.cur !== p.cur) V[p.key] = p.cur; }); T.value = setCodeParams(T.value, V); paint(); }
     }
     seen = S.code; if (doc.id && !item()) { doc.id = null; doc.key = 'new:' + uid(); keepDraft(); } bar();
   }
@@ -8131,10 +8981,161 @@ return {
     const x = c && c.id && item({ kind: c.kind, id: c.id });
     if (x) { const d = { kind: c.kind, id: c.id, key: c.key, name: x.name }; doc = d; load(d, textOf(drafts[c.key])); return; }
     if (c && drafts[c.key]) { const o = drafts[c.key]; load({ kind: o.kind, id: null, key: c.key, name: o.name }, o.code); return; }
-    load({ kind: 'ind', id: null, key: 'new:' + uid(), name: 'Sin título', tpl: TPL.ind[0][1] }, TPL.ind[0][1]);
+    load({ kind: 'ind', id: null, key: 'new:' + uid(), name: 'Sin título', tpl: EJEMPLOS.ind[0][2] }, EJEMPLOS.ind[0][2]);
   }
   help(store.get('edHelp', false)); first();
   return { openDoc, create, openList, follow };
+})();
+
+/* ---------- Crear: pegar código, partir de una plantilla o armar una señal sin escribir ----------
+   Las tres terminan en lo mismo: un código que se revisa a la vista, con su nombre, y un botón para usarlo. */
+const Crear = (() => {
+  const X = $('#crText'), box = $('#crInfo'), KN = { ind: 'Indicador', strat: 'Estrategia' };
+  let tab = 'pegar', tipo = 'ind', listo = null, nombre = '', suNombre = false, archivo = '', capital = true, vez = 0, corre = 0;   // corre: líneas que agregué arriba de lo pegado
+
+  /* ---- entender lo pegado ---- */
+  // lo que copian las webs y los chats: ``` alrededor y comillas tipográficas
+  function limpiar(t) { const m = /```[^\n]*\n([\s\S]*?)```/.exec(t); if (m) t = m[1]; return /^\s*\{/.test(t) ? t : t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); }
+  function leer(texto, fb) {
+    let code = limpiar(texto); const out = { notas: [] }; corre = 0;
+    if (/^\s*\{/.test(code)) {
+      let j; try { j = JSON.parse(code); } catch { throw new Error('Parece un archivo de esta app, pero está cortado o tiene un error de formato.'); }
+      if (j.tipo === 'indicador' && j.codigo) return { ...leer(j.codigo), nombre: j.nombre };
+      if (j.tipo !== 'estrategia' && j.type !== 'estrategia') throw new Error('Este archivo no es un indicador ni una estrategia de esta app.');
+      if (j.modo === 'code' || (j.codigo && !j.configuracion)) return { ...leer(j.codigo), nombre: j.nombre, cfg: j.capital };
+      return { kind: 'strat', modo: 'builder', nombre: j.nombre || 'Mi estrategia', strat: j.configuracion, cfg: j.capital, notas: [], leng: 'archivo de esta app' };
+    }
+    const js = /\breturn\s*\{/.test(code) || /\b(?:const|let|function)\s+\w+/.test(code);
+    if (!Pine.es(code) && !js) {
+      if (!/\bta\.\w+\s*\(|\bplot(?:shape)?\s*\(|strategy\.entry|^\s*(?:study|indicator)\b/m.test(code)) throw new Error('No reconozco este código. Sirve el de TradingView (Pine Script) y el JavaScript de esta app.');
+      code = `//@version=5\n${/strategy\.(entry|order)/.test(code) ? 'strategy' : 'indicator'}("${(fb || 'Mi código').replace(/["\\]/g, '')}", overlay=true)\n` + code; corre = 2; out.notas.push('Le faltaba la primera línea y la agregué. Si en TradingView iba en un panel aparte, cambiá overlay=true por false.');
+    }
+    out.code = code;
+    if (Pine.es(code)) { const i = Pine.info(code), c = i.tipo === 'strat' ? Pine.capital(code) : {}; return { ...out, pine: true, kind: i.tipo, nombre: i.nombre, leng: /@version/.test(code) ? 'Pine v' + i.ver : 'Pine', ...(Object.keys(c).length ? { cfg: c } : {}) }; }
+    new Function(code);   // sólo mira si está bien escrito: el JavaScript ajeno no se ejecuta hasta que se toca el botón
+    const m = code.match(/^\s*\/\/\s*(?:nombre|name)\s*:\s*(.+)$/im); out.notas.push('Es JavaScript, que puede leer todo lo que hay en la app. Usalo sólo si es tuyo o confiás en quien te lo pasó.');
+    return { ...out, kind: /\blongEntry\b/.test(code) ? 'strat' : 'ind', nombre: m ? m[1].trim() : '', leng: 'JavaScript' };
+  }
+  // una frase con lo que hace, probándolo con las velas del gráfico
+  function probar(L) {
+    if (!L.pine || !D || D.c.length < 2) return '';
+    if (L.kind === 'strat') {
+      const cfg = { ...S.cfg, ...(capital ? L.cfg : {}) }, sig = compileCode(L.code, S.bars), r = runBacktest(S.bars, sig, cfg), st = r.stats; L.notas.push(...sig.notas);
+      const tot = (st.net + (r.openTrade ? r.openTrade.unrealized : 0)) / cfg.capital * 100, n = st.trades;
+      return n || r.openTrade ? `En ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1] || ''} cerró ${n} ${n === 1 ? 'operación' : 'operaciones'}${r.openTrade ? ' y tiene 1 abierta' : ''}, con un resultado de ${pct(tot)}.` : 'En las velas de este gráfico no hizo ninguna operación.';
+    }
+    const { r } = runUser(L, {}, D); L.notas.push(...r.notas); const p = r.plots.filter(q => !q.aux && q.data.some(TA.isNum)).length, a = [p && `${p} ${p === 1 ? 'línea' : 'líneas'}`, r.markers.length && 'flechas', r.shapes.length && 'dibujos', r.barColors && 'velas de color', r.bg && 'fondo', r.table && 'una tabla'].filter(Boolean), av = Object.keys(r.signals).length;
+    return (a.length ? `Dibuja ${a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0]}` : 'No dibuja nada en estas velas') + (r.plots.some(q => q.pane) ? ' en un panel propio' : '') + (av ? `. Trae ${av} ${av === 1 ? 'señal' : 'señales'} para Alertas` : '') + '.';
+  }
+  function revisar() {
+    const id = ++vez, t = tab === 'armar' ? generar() : X.value; listo = null; pie();
+    if (tab === 'plantillas') { box.innerHTML = ''; return; }
+    if (!t.trim()) { box.innerHTML = '<p class="hint">En TradingView: abrí el código del script, seleccioná todo, copialo y volvé acá. También sirven los archivos de esta app.</p>'; return; }
+    let L; try { L = leer(t, archivo); L.dice = probar(L); } catch (e) { if (id === vez) error(e, t); return; }
+    if (!suNombre) nombre = L.nombre || archivo || (tab === 'armar' ? 'Mi señal' : L.kind === 'ind' ? 'Mi indicador' : 'Mi estrategia'); listo = L; pintar();
+  }
+  const capTxt = (c) => [c.capital !== undefined && `${c.capital.toLocaleString('es-AR')} de capital`, c.sizePct !== undefined && `${String(+c.sizePct.toFixed(2)).replace('.', ',')}% por operación`, c.commissionPct !== undefined && `comisión ${String(c.commissionPct).replace('.', ',')}%`].filter(Boolean).join(', ');
+  function pintar() {
+    const L = listo, foco = document.activeElement && document.activeElement.id === 'crNombre';
+    if (foco) return pie();
+    box.innerHTML = `<div class="crcard"><div class="t"><b>${KN[L.kind]}</b><span>${esc(L.leng)}</span></div>${L.dice ? `<p>${esc(L.dice)}</p>` : ''}${[...new Set(L.notas)].map(n => `<p class="nota">${esc(n)}</p>`).join('')}
+      ${L.cfg && L.modo !== 'builder' ? `<label class="toggle"><input type="checkbox" id="crCap" ${capital ? 'checked' : ''}> Usar lo que trae el código: ${esc(capTxt(L.cfg))}</label>` : ''}
+      <input class="txt" id="crNombre" value="${esc(nombre)}" maxlength="80" aria-label="Nombre" placeholder="Nombre" autocomplete="off"></div>`; pie();
+  }
+  function error(e, t) {
+    const l = Math.max(0, (e.line || +(/^Línea (\d+)/.exec(e.message) || [])[1] || 0) - corre), ln = l && limpiar(t).split('\n')[l - 1], m = e.message.replace(/^Línea \d+: /, '');
+    box.innerHTML = `<div class="crcard bad"><b class="neg">${l ? `Hay un problema en la línea ${l}` : 'No se puede usar todavía'}</b><p>${esc(m)}</p>${ln ? `<code>${esc(ln.trim().slice(0, 200))}</code>` : ''}</div>`; pie();
+  }
+  function pie() { $('#crPie').hidden = tab === 'plantillas'; $('#crOk').disabled = !listo; $('#crOk').textContent = listo && listo.kind === 'strat' ? 'Usar estrategia' : 'Agregar al gráfico'; $('#crEditor').disabled = !(tab === 'armar' ? listo : X.value.trim()) || !!(listo && listo.modo === 'builder'); }
+
+  /* ---- usarlo ---- */
+  function usar() {
+    const L = listo; if (!L) return; const n = nombre.trim() || 'Sin título';
+    try { if (!L.pine && L.modo !== 'builder' && D && D.c.length) { if (L.kind === 'ind') { const { r } = runUser(L, {}, D); if (!r || typeof r !== 'object') throw new Error('El código tiene que terminar con return { plots: [...] }.'); } else compileCode(L.code, S.bars); } } catch (e) { listo = null; return error(e, X.value); }
+    if (L.kind === 'ind') { IndUI.agregar(n, L.code); cerrar(); IndDlg.close(); closeDrawers(); Alerts.toast('Indicador agregado', n + ' está en el gráfico y en Mis indicadores.', ''); }
+    else { if (!Lib.libre()) return; Lib.agregar({ name: n, mode: L.modo || 'code', strat: L.strat, cfg: capital || L.modo ? L.cfg : {}, code: L.code }); cerrar(); IndDlg.close(); renderStratForm(); if (esCel()) Cel.ir('estrategia'); $('#runBt').click(); }
+    X.value = archivo = ''; suNombre = false;
+  }
+
+  /* ---- plantillas ---- */
+  const plantillas = () => { $('[data-crp="plantillas"]').innerHTML = ['ind', 'strat'].sort(a => a === tipo ? -1 : 1).map(k => `<div class="tvgrp" style="padding:4px 0 0">${k === 'ind' ? 'Indicadores' : 'Estrategias'}</div><div class="plants">${EJEMPLOS[k].map((e, i) => `<button class="plant" data-crj="${k}:${i}"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></button>`).join('')}</div>`).join(''); };
+
+  /* ---- armar sin código: cada regla compara dos cosas ---- */
+  // [nombre, valor inicial, escribe la serie en Pine, sobre el precio, oscila de 0 a 100]
+  const COSAS = {
+    close: ['El precio', null, () => 'close', true], ema: ['Media exponencial (EMA)', 21, n => `ta.ema(close, ${n})`, true], sma: ['Media simple (SMA)', 50, n => `ta.sma(close, ${n})`, true], vwap: ['VWAP', null, () => 'ta.vwap(hlc3)', true],
+    sup: ['Banda de Bollinger superior', 20, n => `ta.sma(close, ${n}) + 2 * ta.stdev(close, ${n})`, true], inf: ['Banda de Bollinger inferior', 20, n => `ta.sma(close, ${n}) - 2 * ta.stdev(close, ${n})`, true], max: ['Máximo de las últimas velas', 20, n => `ta.highest(high, ${n})[1]`, true], min: ['Mínimo de las últimas velas', 20, n => `ta.lowest(low, ${n})[1]`, true],
+    rsi: ['RSI', 14, n => `ta.rsi(close, ${n})`, false, true], sto: ['Estocástico', 14, n => `ta.sma(ta.stoch(close, high, low, ${n}), 3)`, false, true], macd: ['MACD', null, () => 'ta.ema(close, 12) - ta.ema(close, 26)', false], sen: ['Señal del MACD', null, () => 'ta.ema(ta.ema(close, 12) - ta.ema(close, 26), 9)', false], vol: ['Volumen', null, () => 'volume', false], volm: ['Volumen promedio', 20, n => `ta.sma(volume, ${n})`, false], num: ['Un número', 30, null, false],
+  };
+  const COMO = [['up', 'cruza hacia arriba'], ['dn', 'cruza hacia abajo'], ['gt', 'está por encima de'], ['lt', 'está por debajo de']];
+  let A = { reglas: [{ a: 'ema', an: 9, c: 'up', b: 'ema', bn: 21 }], al: 'ambas', stop: 2, obj: 4 };
+  function armar() {
+    const sel = (i, k, v) => `<select data-crk="${i}:${k}" aria-label="${k === 'a' ? 'Qué se mira' : 'Contra qué'}">${Object.entries(COSAS).filter(([q]) => k === 'b' || q !== 'num').map(([q, x]) => `<option value="${q}" ${q === v ? 'selected' : ''}>${x[0]}</option>`).join('')}</select>`;
+    const num = (i, k, q, v) => COSAS[q][1] === null ? '' : `<input type="number" inputmode="decimal" data-crk="${i}:${k}" value="${v}" min="${q === 'num' ? '' : 1}" aria-label="${q === 'num' ? 'Número' : 'Velas'}" title="${q === 'num' ? 'Número' : 'Velas'}">`;
+    $('[data-crp="armar"]').innerHTML = `<div class="seg" role="group" aria-label="Qué crear" style="margin:0 0 12px">${['ind', 'strat'].map(k => `<button data-crq="${k}" aria-pressed="${tipo === k}">${k === 'ind' ? 'Flechas y avisos' : 'Estrategia'}</button>`).join('')}</div>
+      ${A.reglas.map((r, i) => `<div class="crreg"><div class="q"><span>${i ? 'y además' : 'Comprar cuando'}</span>${i ? `<button class="mini" data-crm="${i}">Quitar</button>` : ''}</div><div class="p">${sel(i, 'a', r.a)}${num(i, 'an', r.a, r.an)}</div><div class="p"><select data-crk="${i}:c" aria-label="Cómo">${COMO.map(([v, l]) => `<option value="${v}" ${v === r.c ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div class="p">${sel(i, 'b', r.b)}${num(i, 'bn', r.b, r.bn)}</div></div>`).join('')}
+      ${A.reglas.length < 4 ? '<button class="btn ghost" data-crmas style="width:100%;margin-bottom:10px">Agregar otra condición</button>' : ''}
+      <div class="f"><label for="crAl">Vender</label><select id="crAl" data-cra="al">${[['ambas', tipo === 'ind' ? 'Con lo contrario' : 'En corto, con lo contrario'], ['cierra', tipo === 'ind' ? 'No marcar ventas' : 'Sólo cerrar la compra']].map(([v, l]) => `<option value="${v}" ${v === A.al ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      ${tipo === 'strat' ? `<div class="f"><label for="crSt">Stop (%, 0 = sin stop)</label><input type="number" min="0" step="any" id="crSt" data-cra="stop" value="${A.stop}"></div><div class="f"><label for="crOb">Objetivo (%, 0 = sin objetivo)</label><input type="number" min="0" step="any" id="crOb" data-cra="obj" value="${A.obj}"></div>` : ''}`;
+  }
+  function generar() {
+    const L = [], ser = new Map(), usados = {}, cond = (r, inv) => {
+      const osc = COSAS[r.a][4] && r.b === 'num', bn = inv && osc ? 100 - r.bn : r.bn, c = inv ? { up: 'dn', dn: 'up', gt: 'lt', lt: 'gt' }[r.c] : r.c, a = serie(r.a, r.an), b = r.b === 'num' ? String(bn) : serie(inv && r.b === 'max' ? 'min' : inv && r.b === 'min' ? 'max' : inv && r.b === 'sup' ? 'inf' : inv && r.b === 'inf' ? 'sup' : r.b, r.bn);
+      return c === 'up' ? `ta.crossover(${a}, ${b})` : c === 'dn' ? `ta.crossunder(${a}, ${b})` : `${a} ${c === 'gt' ? '>' : '<'} ${b}`;
+    };
+    function serie(q, n) { if (q === 'close') return 'close'; const k = q + (COSAS[q][1] === null ? '' : n); if (!ser.has(k)) { const v = q + (usados[q] ? ++usados[q] : (usados[q] = 1, '')); ser.set(k, { v, q, n }); } return ser.get(k).v; }
+    // el volumen y los filtros "está por…" del volumen no se dan vuelta: valen igual para comprar y para vender
+    const lado = (inv) => A.reglas.map(r => cond(r, inv && !['vol', 'volm'].includes(r.a))).join(' and '), compra = lado(false), hayV = tipo === 'strat' || A.al === 'ambas', venta = hayV ? lado(true) : '';
+    const N = [...ser.values()], sobre = N.some(x => COSAS[x.q][3]) || !N.length || tipo === 'strat', T = (x) => COSAS[x.q][0].replace(/ \(.*/, '') + (COSAS[x.q][1] === null ? '' : ' ' + x.n);
+    L.push('//@version=5', `${tipo === 'ind' ? 'indicator' : 'strategy'}("Mi señal", overlay=true)`, '');
+    N.forEach(x => { const i = COSAS[x.q][1] === null ? '' : `n_${x.v}`; if (i) L.push(`${i} = input.int(${x.n}, "${T(x).replace(/ \d+$/, '')}${usados[x.q] > 1 ? ' ' + (x.v.slice(x.q.length) || 1) : ''}: velas")`); L.push(`${x.v} = ${COSAS[x.q][2](i)}`); });
+    if (tipo === 'strat') { if (A.stop > 0) L.push(`stopPct = input.float(${A.stop}, "Stop (%)")`); if (A.obj > 0) L.push(`objPct = input.float(${A.obj}, "Objetivo (%)")`); }
+    L.push('', `compra = ${compra}`); if (hayV) L.push(`venta = ${venta}`); L.push('');
+    if (tipo === 'ind') { L.push('plotshape(compra, "Compra", shape.triangleup, location.belowbar, color.teal, text="Compra")', 'alertcondition(compra, "Compra")'); if (hayV) L.push('plotshape(venta, "Venta", shape.triangledown, location.abovebar, color.red, text="Venta")', 'alertcondition(venta, "Venta")'); }
+    else {
+      L.push('if compra', '    strategy.entry("Largo", strategy.long)', 'if venta', A.al === 'ambas' ? '    strategy.entry("Corto", strategy.short)' : '    strategy.close("Largo")');
+      const sal = (s) => [A.stop > 0 && `stop=entrada * (1 ${s} stopPct / 100)`, A.obj > 0 && `limit=entrada * (1 ${s === '-' ? '+' : '-'} objPct / 100)`].filter(Boolean).join(', ');
+      if (sal('-')) { L.push('', 'entrada = strategy.position_avg_price', 'if strategy.position_size > 0', `    strategy.exit("Salida L", "Largo", ${sal('-')})`); if (A.al === 'ambas') L.push('if strategy.position_size < 0', `    strategy.exit("Salida C", "Corto", ${sal('+')})`); }
+    }
+    const col = ['blue', 'orange', 'purple', 'gray', 'lime', 'red']; if (sobre) { const d = N.filter(x => COSAS[x.q][3]); if (d.length) L.push('', ...d.map((x, i) => `plot(${x.v}, "${T(x)}", color.${col[i % 6]})`)); }
+    return L.join('\n') + '\n';
+  }
+
+  /* ---- ventana ---- */
+  function ver(t) {
+    tab = t; $$('[data-crt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.crt === t)); $$('[data-crp]').forEach(p => { p.hidden = p.dataset.crp !== t; });
+    if (t === 'plantillas') plantillas(); if (t === 'armar') armar(); $('.crbody').scrollTop = 0; suNombre = false; revisar();
+  }
+  function open(t = 'pegar', k) { if (k) tipo = k; $('#crPegar').hidden = !(navigator.clipboard && navigator.clipboard.readText); $('#crearDlg').hidden = false; ver(t); if (t === 'pegar' && !esCel()) setTimeout(() => X.focus(), 30); }
+  function cerrar() { $('#crearDlg').hidden = true; }
+  const pronto = debounce(revisar, 350);
+  X.addEventListener('input', pronto);
+  // el código pegado entra de una vez: se revisa sin esperar
+  X.addEventListener('paste', () => { suNombre = false; archivo = ''; setTimeout(revisar, 0); });
+  $('#crPegar').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw 0; X.value = t; suNombre = false; archivo = ''; revisar(); } catch { box.innerHTML = `<p class="hint">El navegador no dejó leer lo copiado. ${esCel() ? 'Mantené apretado el cuadro de arriba y elegí Pegar.' : 'Hacé clic en el cuadro de arriba y apretá Ctrl+V.'}</p>`; X.focus(); } };
+  const F = document.createElement('input'); F.type = 'file'; F.accept = '.pine,.txt,.json,.js'; F.hidden = true; document.body.appendChild(F); $('#crArchivo').onclick = () => F.click();
+  F.addEventListener('change', async () => { const f = F.files[0]; F.value = ''; if (!f) return; X.value = await f.text(); suNombre = false; archivo = f.name.replace(/\.\w+$/, ''); ver('pegar'); });
+  $('#crearDlg').addEventListener('click', (e) => {
+    if (e.target.id === 'crearDlg' || e.target.closest('[data-crx]')) return cerrar();
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.crt) return ver(d.crt);
+    if (d.crj) { const [k, i] = d.crj.split(':'); X.value = EJEMPLOS[k][+i][2]; archivo = ''; return ver('pegar'); }
+    if (d.crq) { tipo = d.crq; armar(); return revisar(); }
+    if (d.crm) { A.reglas.splice(+d.crm, 1); armar(); return revisar(); }
+    if ('crmas' in d) { A.reglas.push({ a: 'rsi', an: 14, c: 'lt', b: 'num', bn: 70 }); armar(); return revisar(); }
+    if (b.id === 'crOk') return usar();
+    if (b.id === 'crEditor') { const t = tab === 'armar' ? generar() : limpiar(X.value), L = listo; cerrar(); IndDlg.close(); closeDrawers(); if (esCel()) Cel.ir('estrategia'); Editor.create(L ? L.kind : /\bstrategy\s*\(|longEntry/.test(t) ? 'strat' : 'ind', L ? L.code : t, nombre, true); }
+  });
+  $('#crearDlg').addEventListener('input', (e) => { if (e.target.id === 'crNombre') { nombre = e.target.value; suNombre = true; } });
+  $('#crearDlg').addEventListener('change', (e) => {
+    const t = e.target; if (t.id === 'crCap') { capital = t.checked; return revisar(); }
+    if (t.dataset.cra) { const v = t.tagName === 'SELECT' ? t.value : Math.max(0, parseFloat(t.value) || 0); A[t.dataset.cra] = v; return revisar(); }
+    if (!t.dataset.crk) return; const [i, k] = t.dataset.crk.split(':'), r = A.reglas[+i]; if (k === 'an' || k === 'bn') { const v = parseFloat(t.value); if (!isFinite(v)) { t.value = r[k]; return; } r[k] = k === 'bn' && r.b === 'num' ? v : Math.max(1, Math.round(v)); }
+    else { r[k] = t.value; if (k === 'a') r.an = COSAS[t.value][1]; if (k === 'b') r.bn = COSAS[t.value][1]; }
+    armar(); revisar();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#crearDlg').hidden) { e.stopPropagation(); cerrar(); } }, true);
+  return { open };
 })();
 
 /* ---------- Vista de celular: pestañas abajo, barra del gráfico, menú y hojas que suben ----------
@@ -8267,6 +9268,7 @@ const Cel = (() => {
       + (s.on ? '<button class="celsalir" data-m="salir">Cerrar sesión</button>' : '') + `<p class="hint" style="padding:8px 16px 0">Precios: ${esc($('#statusTxt').textContent)}</p></div>`;
   }
   const HACER = {
+    crear: () => Crear.open('pegar'),
     alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
     edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
     dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
@@ -8297,7 +9299,7 @@ const Cel = (() => {
     abrirHoja(`${cab('Centro de análisis')}<div class="celmos borde">${mos('diseno', 'diseno', 'Gráficos en pantalla')}${mos('config', 'rueda', 'Configuración del gráfico')}${mos('zoom', 'zoom', 'Ver todo')}</div><hr>
       <div class="celmos">${mos('operar', 'operar', 'Operar en la cuenta simulada', 'g op')}</div>
       <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}</div>
-      <h4>Más</h4><div class="celmos">${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>
+      <h4>Más</h4><div class="celmos">${mos('crear', 'codigo', 'Crear o pegar código', 'm')}${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>
       <h4>Botones del gráfico</h4><div class="celgrilla celsync">${[[false, 'Nuevos'], [true, 'Anteriores']].map(([v, l]) => `<button data-hb="${v ? 1 : 0}" aria-pressed="${antes === v}">${l}</button>`).join('')}</div>`);
   }
   function hojaDiseno() {
