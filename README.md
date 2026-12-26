@@ -55,6 +55,20 @@ El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpo
 
 El panel explica la estrategia en una frase y la ordena en cuatro pasos: cuándo entrar, qué señales descartar, cuándo salir y cuánto arriesgar. Cada paso muestra sólo lo que usa la señal elegida; lo menos común está en **Más opciones**. **Nueva** ofrece plantillas para empezar y **Mis estrategias** es la biblioteca. Los campos se declaran en `SF` (paso a paso) y `CF` (con código) de `index.html`, y la frase la arma `palabras()`: una opción nueva va en los dos lados.
 
+## Crear indicadores y estrategias
+
+**Indicadores → Mis indicadores → Pegar código** o **Crear uno** (en el celular también ••• → Crear o pegar código) abre una sola ventana con tres caminos:
+
+- **Pegar código:** acepta el Pine Script de TradingView tal como se copia (versiones 2 a 6), el JavaScript de esta app y los archivos exportados. Antes de agregarlo dice qué es, qué dibuja o cuántas operaciones hizo, y si hay un error, en qué línea.
+- **Plantillas:** siete ejemplos en Pine para partir de algo que ya anda.
+- **Sin código:** se eligen condiciones ("la EMA 9 cruza hacia arriba la EMA 21") y la app escribe el código.
+
+Los `input` del código aparecen como ajustes, y se pueden optimizar los numéricos y los de sí o no.
+
+No se puede: librerías con `import`, datos de otros símbolos, temporalidades menores que la del gráfico, `matrix`, `polyline`, Heikin Ashi, varias entradas a la vez en el mismo sentido (`pyramiding`) ni cantidades por orden. En esos casos la app lo avisa.
+
+El intérprete está en `index.html` entre `pine:inicio` y `pine:fin`; `tests/pine.test.mjs` lo compara con las fórmulas y el backtest de la app.
+
 ## Dibujos
 
 La barra de dibujo agrupa unas 57 herramientas: tendencia y tridentes, Gann y Fibonacci, patrones (XABCD, Elliott, ciclos y otros), formas, anotaciones, posiciones, medición y borrador. Los patrones se marcan punto por punto: el primer tramo se arrastra y los demás puntos se tocan. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
