@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 5, "dia": "2026-12-25", "cambios": ["Al tocar Estrategia en el gráfico aparecen sus opciones, igual que en Vol", "Se puede ocultar, configurar, quitar del gráfico o ver los resultados"]},
   {"v": 4, "dia": "2026-12-25", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
   {"v": 3, "dia": "2026-12-25", "cambios": ["La fecha de la cruz se ve como en TradingView: mié 23 Dic '26   13:00"]},
   {"v": 2, "dia": "2026-12-25", "cambios": ["Estrategia más fácil: explicada en una frase y ordenada en cuatro pasos", "Plantillas para empezar, y stop y objetivo en % con cualquier señal", "Automático respeta la señal opuesta, y el resultado cuenta la operación abierta", "Empezar de cero ahora está en Ajustes y datos"]},
@@ -4559,11 +4560,21 @@ hookSync(main);
 
 /* leyendas al estilo TradingView */
 let indSel = null;   // celular: el indicador tocado en la leyenda
-const marcarInd = () => { if (esCel()) $$('.legend .ind').forEach(x => x.classList.toggle('tap', !!indSel && !!x.querySelector(`[data-edit="${indSel}"]`))); };
+const marcarInd = () => { if (esCel()) $$('.legend .ind').forEach(x => x.classList.toggle('tap', !!indSel && !!x.querySelector(indSel === 'estrategia' ? '[data-est="cfg"]' : `[data-edit="${indSel}"]`))); };
 document.addEventListener('pointerdown', (e) => { if (indSel && !e.target.closest('.legend .ind.tap')) { indSel = null; marcarInd(); } }, true);
 function indRowActions(inst) {
   if (esCel()) return `<span class="acts"><button data-lhide="${inst.id}" aria-label="Ocultar">${Cel.IC.ojo}</button><button data-edit="${inst.id}" aria-label="Configuración">${Cel.IC.rueda}</button><button data-del="${inst.id}" aria-label="Quitar">${Cel.IC.borrar}</button><button data-indmas="${inst.id}" aria-label="Más opciones">${Cel.IC.mas}</button></span>`;
   return `<span class="acts"><button class="act" data-lhide="${inst.id}" title="Ocultar" aria-label="Ocultar">👁</button><button class="act" data-edit="${inst.id}" title="Configuración" aria-label="Configuración">⚙</button>${inst.type === 'user' ? `<button class="act" data-src="${esc(inst.def)}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="act" data-del="${inst.id}" title="Quitar" aria-label="Quitar">🗑</button></span>`;
+}
+// la estrategia tiene los mismos botones. S.stratOn: true = a la vista, 0 = oculta (queda el renglón para volver a mostrarla), false = fuera del gráfico
+const verEstrategia = (v) => { S.stratOn = v; $('#stratOn').checked = !!v; save(); runStrategy(); renderLegends(null); };
+const ESTRATEGIA = {
+  ojo: () => verEstrategia(S.stratOn ? 0 : true), cfg: () => $('#openStrat').click(), mas: () => Ctx.stratMenu(0, 0), codigo: () => $('#editCode').click(),
+  del: () => { verEstrategia(false); Alerts.toast('Estrategia fuera del gráfico', 'No se borró: para volver a verla, tocá Mostrar estrategia en el gráfico, en los ajustes de Estrategia.', ''); },
+};
+function stratRowActions() {
+  const c = esCel(), b = (k, l, cara) => `<button${c ? '' : ' class="act"'} data-est="${k}" title="${l}" aria-label="${l}">${cara}</button>`;
+  return `<span class="acts">${b('ojo', 'Ocultar', c ? Cel.IC.ojo : '👁')}${b('cfg', 'Configuración', c ? Cel.IC.rueda : '⚙')}${!c && S.mode === 'code' ? b('codigo', 'Editar el código', '{ }') : ''}${b('del', 'Quitar', c ? Cel.IC.borrar : '🗑')}${c ? b('mas', 'Más opciones', Cel.IC.mas) : ''}</span>`;
 }
 // por qué un indicador no muestra datos (cargando, par sin futuros, etc.)
 const indNote = (inst, def) => { const t = inst.err ? '⚠ ' + inst.err : notes.get(inst.id) || (def.note ? def.note(inst.p) : ''); return t ? `<span class="val" style="color:var(--muted)">${esc(t)}</span>` : ''; };
@@ -4593,7 +4604,8 @@ function renderLegends(idx) {
     const nm = inst.type === 'user' ? ((IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio') + (inst.err ? ' ⚠' : '') : inst.type === 'cmp' ? inst.p.sym : def.short;
     h += `<div class="row ind"><span>${esc(nm)} ${params}</span> ${vals}${indRowActions(inst)}</div>`;
   }
-  if (S.stratOn && S.plots.length) h += `<div class="row"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}</div>`;
+  if (S.stratOn === 0) h += '<div class="row ind" style="opacity:.55"><span>Estrategia (oculta)</span><button class="act" data-est="ojo" style="pointer-events:auto" title="Mostrar" aria-label="Mostrar">👁</button></div>';
+  else if (S.stratOn && S.plots.length) h += `<div class="row ind"><span>Estrategia</span> ${S.plots.map(o => `<span class="val" style="color:${o.color}">${esc(o.title)} ${fp(o.data[i])}</span>`).join(' ')}${stratRowActions()}</div>`;
   CAJA.leg.innerHTML = h + pie;
   for (const p of panes) {
     const def = IND[p.inst.type], st = p.inst.st || {};
@@ -4605,6 +4617,7 @@ function setLegend(v) { S.legendShow = v; store.set('legendShow', v); const c = 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-legtoggle]')) { setLegend(!S.legendShow); return; }
   const uh = e.target.closest('[data-unhide]'); if (uh) { const inst = S.inds.find(x => x.id === uh.dataset.unhide); if (inst) { inst.hidden = false; save(); buildIndicators(); } return; }
+  const es = e.target.closest('[data-est]'); if (es) { ESTRATEGIA[es.dataset.est](); return; }
   const src = e.target.closest('[data-src]'); if (src) { Editor.openDoc('ind', src.dataset.src); return; }
   const im = e.target.closest('[data-indmas]'); if (im) { const inst = S.inds.find(x => x.id === im.dataset.indmas); if (inst) Ctx.indMenu(inst, 0, 0); return; }
   const del = e.target.closest('[data-del]'), edit = e.target.closest('[data-edit]');
@@ -4612,7 +4625,7 @@ document.addEventListener('click', (e) => {
   if (edit) { openSettings(edit.dataset.edit); return; }
   const hd = e.target.closest('[data-lhide]'); if (hd) { const inst = S.inds.find(i => i.id === hd.dataset.lhide); if (inst) { inst.hidden = true; save(); buildIndicators(); } return; }
   // celular: tocar el nombre del indicador en la leyenda muestra sus botones (como TradingView)
-  const lr = e.target.closest('.legend .ind'); if (lr && esCel()) { const k = lr.querySelector('[data-edit],[data-unhide]'), inst = k && S.inds.find(i => i.id === (k.dataset.edit || k.dataset.unhide)); if (!inst) return; if (k.dataset.unhide) { Ctx.indMenu(inst, 0, 0); return; } indSel = inst.id; marcarInd(); return; }
+  const lr = e.target.closest('.legend .ind'); if (lr && esCel()) { if (lr.querySelector('[data-est]')) { if (S.stratOn) { indSel = 'estrategia'; marcarInd(); } else Ctx.stratMenu(0, 0); return; } const k = lr.querySelector('[data-edit],[data-unhide]'), inst = k && S.inds.find(i => i.id === (k.dataset.edit || k.dataset.unhide)); if (!inst) return; if (k.dataset.unhide) { Ctx.indMenu(inst, 0, 0); return; } indSel = inst.id; marcarInd(); return; }
   if (lr) { const on = lr.classList.contains('tap'); $$('.legend .ind.tap').forEach(x => x.classList.remove('tap')); if (!on) lr.classList.add('tap'); }
 });
 
@@ -8501,6 +8514,16 @@ const Ctx = (() => {
     it.push({ sep: true }, { icon: ic('🗑', 'borrar'), label: 'Quitar del gráfico', danger: true, run: () => { S.inds = S.inds.filter(i => i !== inst); save(); buildIndicators(); } });
     show(x, y, def.label, it);
   }
+  function stratMenu(x, y) {
+    const ic = (emoji, k) => esCel() ? Cel.IC[k] : emoji;
+    show(x, y, esc(Lib.name() || 'Estrategia'), [
+      { icon: ic('⚙', 'ajustes'), label: 'Configuración', run: ESTRATEGIA.cfg },
+      ...(S.mode === 'code' ? [{ icon: ic('{ }', 'codigo'), label: 'Editar el código', run: ESTRATEGIA.codigo }] : []),
+      { icon: ic('📊', 'estrategia'), label: 'Ver resultados', run: () => $('.tab[data-tab="sum"]').click() },
+      { icon: S.stratOn ? ic('🙈', 'noojo') : ic('👁', 'ojo'), label: S.stratOn ? 'Ocultar' : 'Mostrar', run: ESTRATEGIA.ojo },
+      { sep: true }, { icon: ic('🗑', 'borrar'), label: 'Quitar del gráfico', danger: true, run: ESTRATEGIA.del },
+    ]);
+  }
   // ¿dónde se presionó?
   function at(cx, cy) {
     const mainR = $('#mainChart').getBoundingClientRect();
@@ -8528,7 +8551,7 @@ const Ctx = (() => {
   // no se corta: si al gráfico no le llega el final del toque, después hacen falta dos para sacar la cruz
   charts.addEventListener('touchend', (e) => { clearTimeout(timer); if (fired) { e.preventDefault(); fired = false; } start = null; }, { capture: true });
   charts.addEventListener('contextmenu', (e) => { if (open(e.clientX, e.clientY)) e.preventDefault(); });
-  return { indMenu, hide, show };
+  return { indMenu, stratMenu, hide, show };
 })();
 
 
