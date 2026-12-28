@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 9, "dia": "2026-12-28", "cambios": ["Usar en el gráfico, desde el Editor, ya no pierde los cambios sin guardar: pregunta antes", "Al borrar una estrategia aparece Deshacer, y en Borrados hay Recuperar y usar", "El nombre de la estrategia en uso se ve siempre junto a los resultados", "Ya no se juntan borradores repetidos en el Editor"]},
   {"v": 8, "dia": "2026-12-28", "cambios": ["En el celular, Fibonacci, líneas y las demás herramientas se dibujan como la regla", "Deslizá para mover la cruz y tocá para marcar cada punto: el dedo ya no lo tapa", "Mientras dibujás, los ejes muestran el precio y la fecha de cada punto"]},
   {"v": 7, "dia": "2026-12-28", "cambios": ["Velas de segundos corregidas: abren en la primera operación, como en TradingView", "Futuros en segundos: más historia, y cambiar de 5s a 15s ya no baja todo de nuevo", "En pares con pocas operaciones, la vela de segundos cierra a tiempo"]},
   {"v": 6, "dia": "2026-12-28", "cambios": ["Todas las temporalidades de TradingView: tics, segundos, minutos, horas, meses y rangos", "Añadir intervalo personalizado: 7m, 90m, 2 semanas o el que quieras", "En PC, las favoritas van en la barra y la flecha abre la lista completa", "En el celular, letras y números del mismo tamaño que en la app de TradingView"]},
@@ -133,7 +134,16 @@ body.cel .cell .legend *{pointer-events:none}
 .thead{display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
 .tab{background:none;border:0;padding:9px 10px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--blue)}
-.thead .sum{margin-left:auto;white-space:nowrap;padding:0 8px;font-variant-numeric:tabular-nums}
+.enuso{background:none;border:0;color:var(--muted);font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.enuso b{color:var(--text);font-weight:500}
+.thead .enuso{margin-left:auto;padding:0 8px;flex:0 1 auto;min-width:150px;max-width:420px}
+.enuso.tira{display:none}
+.ednota{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12px;color:var(--muted);background:var(--panel2);border-bottom:1px solid var(--line)}
+.ednota[hidden]{display:none}
+.ednota span{flex:1;min-width:0}
+.ednota b{color:var(--text);font-weight:500}
+.ednota .mini{flex:none;color:var(--blue);background:none}
+.thead .sum{white-space:nowrap;padding:0 8px;font-variant-numeric:tabular-nums}
 .tbody{flex:1;min-height:0;overflow:auto}
 .tpanel{padding:12px}
 .tpanel[hidden]{display:none}
@@ -209,6 +219,7 @@ textarea.code{width:100%;min-height:340px;background:var(--bg);border:1px solid 
 .toast{background:var(--panel2);border-left:3px solid var(--blue);border-radius:4px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:auto}
 .toast b{display:block}
 .toast span{color:var(--muted);font-size:12px}
+.toast button{float:right;margin:-4px -4px 0 10px;background:none;border:0;color:var(--blue);font-weight:600;padding:8px;cursor:pointer}
 .toast.buy{border-left-color:var(--up)} .toast.sell{border-left-color:var(--down)}
 .mgrid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
 .mgrid>*{min-width:0}
@@ -713,7 +724,8 @@ body.cel>.splitter::after{left:calc(50% - 18px);right:auto;width:36px;top:7px;he
 body.cel #tester .thead{padding:0 4px}
 body.cel #tester .tab{padding:10px 12px;font-size:14px}
 body.cel #tester .x{position:sticky;right:0;background:var(--panel);padding:8px 12px}
-body.cel #tester .sum{display:none}
+body.cel #tester .sum,body.cel #tester .thead .enuso{display:none}
+body.cel #tester[data-grupo=estrategia]:not(.collapsed) .enuso.tira{display:block;flex:none;width:100%;padding:9px 12px;border-bottom:1px solid var(--line)}
 body.cel #tester th{background:var(--panel)}
 body.cel #tester[data-grupo=operar] .tab:not([data-tab=manual],[data-tab=auto]),body.cel #tester[data-grupo=estrategia] :is([data-tab=manual],[data-tab=auto]){display:none}
 body.cel #tester .x{margin-left:auto}
@@ -1039,10 +1051,12 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <button class="tab" role="tab" data-tab="pine" aria-selected="false">Exportar a Pine</button>
     <button class="tab" role="tab" data-tab="manual" aria-selected="false">Operar</button>
     <button class="tab" role="tab" data-tab="auto" aria-selected="false">Automático <span class="autodot" id="autoDot" hidden></span></button>
+    <button class="enuso" title="Abrir los ajustes de la estrategia"></button>
     <span class="sum" id="sumLine"></span>
     <button class="mini celaj" id="celAjustes" title="Cambiar la estrategia">Ajustes</button>
     <button class="x" id="toggleTester" aria-label="Contraer o expandir probador" aria-expanded="true">▾</button>
   </div>
+  <button class="enuso tira"></button>
   <div class="tbody">
     <div class="tpanel" data-panel="sum"><div id="diag"></div><div class="stats" id="stats"></div><div id="equity"></div></div>
     <div class="tpanel" data-panel="trades" hidden><div class="tblwrap" id="trades"></div></div>
@@ -1060,6 +1074,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
         <button class="mini" id="edSave" title="Ctrl+S">Guardar</button>
         <button class="mini pri" id="edAdd" title="Ctrl+Enter">Agregar al gráfico</button>
       </div>
+      <div class="ednota" id="edNota" hidden><span></span><button class="mini">Abrir ajustes</button></div>
       <div class="edmain">
         <div class="edwrap"><pre id="edNums" aria-hidden="true"></pre><div class="edcode"><pre id="edHl" aria-hidden="true"></pre><textarea id="edText" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código"></textarea></div></div>
         <div id="edHelp" hidden></div>
@@ -5369,8 +5384,17 @@ const money = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-AR', 
 const pct = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-AR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + '%';
 const sg = (v) => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
 const fdate = (t) => new Date(t).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-let eqChart = null, eqSeries = null;
+let eqChart = null, eqSeries = null, enUsoAntes = '';
+// la estrategia en uso, siempre a la vista junto a los resultados
+function pintarEnUso() {
+  let h; try { h = `En uso: <b>${esc(Lib.name() || 'sin guardar')}</b>${Lib.name() && Lib.dirty() ? ' (con cambios)' : ''} · ${S.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${esc(tfLbl(S.tf))}`; } catch { return; }   // Lib se define más abajo
+  if (h === enUsoAntes) return;
+  enUsoAntes = h; $$('.enuso').forEach(b => { b.innerHTML = h; });
+  try { Editor.follow(); } catch {}
+}
+$$('.enuso').forEach(b => { b.onclick = () => $('#openStrat').click(); });
 function renderTester() {
+  pintarEnUso();
   const r = S.result;
   if (!r) {
     $('#sumLine').textContent = ''; $('#diag').innerHTML = ''; $('#stats').innerHTML = '<p class="empty">Sin resultados. Revisá la estrategia.</p>'; $('#trades').innerHTML = '';
@@ -6107,9 +6131,11 @@ const Alerts = (() => {
         g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (snd === 'suave' ? 0.4 : 0.18)); o.start(t0); o.stop(t0 + 0.45); });
     } catch {}
   }
-  function toast(title, body, kind) {
+  // accion: [texto, función], por ejemplo Deshacer
+  function toast(title, body, kind, accion) {
     const el = document.createElement('div'); el.className = 'toast ' + (kind || '');
-    el.innerHTML = `<b>${esc(title)}</b><span>${esc(body)}</span>`;
+    el.innerHTML = `${accion ? `<button>${esc(accion[0])}</button>` : ''}<b>${esc(title)}</b><span>${esc(body)}</span>`;
+    if (accion) $('button', el).onclick = () => { el.remove(); accion[1](); };
     $('#toasts').appendChild(el); setTimeout(() => el.remove(), 7000);
   }
   // opts: { popup, sound, push, vib }  (las notificaciones de la app usan todo)
@@ -7288,6 +7314,7 @@ const Auto = (() => {
     if (b.dataset.csv) { const s = sessions.find(x => x.id === b.dataset.csv); if (s) csv(s); return; }
     if (b.dataset.snapload) {
       const s = sessions.find(x => x.id === b.dataset.snapload); if (!s) return;
+      if (!Lib.libre()) return;
       Lib.addSnap(s.snap, `${stratName(s.snap)} (de sesión ${s.sym} ${tfLbl(s.tf)})`);
       C.sym = s.sym; C.tf = s.tf; C.lev = s.lev; C.capital = s.capital; C.marginMode = s.marginMode; C.marginPct = s.marginPct; C.marginUsdt = s.marginUsdt; persist();
       page = 'new'; render(); renderStratForm(); openDrawer('#stratDrawer');
@@ -8512,8 +8539,8 @@ const Lib = (() => {
   const dirty = () => { const c = current(); return !c || !same(c); };
   function use(id, quiet) {
     const x = list.find(e => e.id === id); if (!x) return;
-    S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE; if (!quiet) S.stratOn = true;
-    $('#code').value = S.code; cur = id; save(); persist(); renderStratForm(); runStrategy();
+    if (!quiet) S.stratOn = true;
+    cur = id; persist(); poner(x);
     if (!quiet) Alerts.toast('Estrategia cargada', x.name, '');
   }
   function saveCur() { const c = current(); if (!c) return saveAs(); if (S.mode === 'code' && c.mode === 'code') pushVer(c, S.code); Object.assign(c, snapshot(), { updated: Date.now() }); persist(); render(); Alerts.toast('Estrategia guardada', c.name, ''); }
@@ -8531,7 +8558,27 @@ const Lib = (() => {
   }
   function rename(id, name) { const x = list.find(y => y.id === id); if (x) { x.name = name; x.updated = Date.now(); persist(); render(); } }
   function soltar() { cur = null; persist(); render(); }   // lo que está en pantalla deja de ser una de las guardadas
-  function restore(x) { list.unshift(x); persist(); render(); }
+  function restore(x, pos = 0) { list.splice(pos, 0, x); persist(); render(); }
+  // a la papelera, con Deshacer. Si estaba en uso, pasa a usarse otra; al deshacer vuelve como estaba, con lo que no se guardó
+  function borrar(id) {
+    const pos = list.findIndex(y => y.id === id), x = list[pos]; if (!x) return;
+    if (list.length < 2) { Alerts.toast('No se borró', 'Es la única estrategia guardada. Creá otra antes de borrarla.', ''); return; }
+    const antes = cur === id ? snapshot() : null;
+    toTrash('strat', x); list = list.filter(y => y !== x); persist();
+    if (antes) use(list[0].id, true); else render();
+    const otra = cur;
+    Alerts.toast('Enviada a la papelera', x.name + (antes ? `. Ahora está en uso ${current().name}.` : ''), '', ['Deshacer', () => {
+      if (get(id)) return;   // ya se recuperó desde el Editor
+      store.set('trash', store.get('trash', []).filter(y => y.id !== id)); restore(x, pos); Editor.volvio('strat', id);
+      if (antes && cur === otra && !dirty()) { use(id, true); poner(antes); }
+    }]);
+  }
+  const get = (id) => list.find(x => x.id === id);
+  // valores en pantalla, sin cambiar cuál es la que está en uso
+  function poner(x) {
+    S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE;
+    $('#code').value = S.code; save(); renderStratForm(); runStrategy();
+  }
   const fileOf = (x) => ({ app: 'laboratorio-estrategias', tipo: 'estrategia', version: 1, nombre: x.name, modo: x.mode, configuracion: x.mode === 'code' ? undefined : x.strat, capital: x.cfg, codigo: x.mode === 'code' ? x.code : undefined });
   function exportOne(x) {
     const blob = new Blob([JSON.stringify(fileOf(x), null, 2)], { type: 'application/json' });
@@ -8550,7 +8597,8 @@ const Lib = (() => {
     list.unshift(x); plant = false; persist(); use(x.id); return x;
   }
   // antes de cambiar de estrategia: lo que no se guardó se perdería
-  const libre = () => !(dirty() && current()) || confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`);
+  const libre = () => current() ? !dirty() || confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`)
+    : firma(S) === firma({ mode: 'builder' }) || confirm('La estrategia que está en pantalla no está guardada. ¿Cambiar igual?');
   function render() {
     const box = $('#stratLib'); if (!box) return;
     const c = current(), d = dirty();
@@ -8564,7 +8612,7 @@ const Lib = (() => {
         + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar código o archivo</button></div>`;
       h += `</div>`;
     }
-    box.innerHTML = h;
+    box.innerHTML = h; pintarEnUso();
     try { Editor.follow(); } catch {}
   }
   $('#stratLib').addEventListener('click', (e) => {
@@ -8573,7 +8621,7 @@ const Lib = (() => {
     if (L === 'toggle') { open = !open; plant = false; persist(); }
     if (L === 'plant') { plant = !plant; open = false; persist(); }
     if (b.dataset.plant) {
-      if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Empezar otra igual?`)) return;
+      if (!libre()) return;
       const [n, st, cf] = PLANTILLAS[+b.dataset.plant]; let name = n; for (let k = 2; list.some(x => x.name === name); k++) name = `${n} ${k}`;
       const x = { id: uid(), name, updated: Date.now(), mode: 'builder', strat: { ...DEF_STRAT, ...st }, cfg: { ...DEF_CFG, ...cf }, code: DEF_CODE };
       list.unshift(x); plant = false; use(x.id); $('#stratDrawer .dbody').scrollTop = 0; return;
@@ -8583,18 +8631,18 @@ const Lib = (() => {
     if (L === 'save') return saveCur();
     if (L === 'saveas') return saveAs();
     if (L === 'paste') return Crear.open('pegar', 'strat');
-    if (b.dataset.use) { if (dirty() && current() && !confirm(`"${current().name}" tiene cambios sin guardar. ¿Cambiar igual?`)) return; use(b.dataset.use); }
+    if (b.dataset.use) { if (!libre()) return; use(b.dataset.use); }
     if (b.dataset.exp) exportOne(find(b.dataset.exp));
     if (b.dataset.copy) copyOne(find(b.dataset.copy));
     if (b.dataset.ren) { const x = find(b.dataset.ren); ask('Renombrar estrategia', { value: x.name }).then(n => n && rename(x.id, n)); return; }
-    if (b.dataset.del) { const x = find(b.dataset.del); if (list.length > 1 && confirm(`¿Borrar "${x.name}" de la biblioteca? La podés recuperar desde el Editor → Abrir.`)) { toTrash('strat', x); list = list.filter(y => y.id !== x.id); persist(); if (cur === x.id) use(list[0].id, true); } }   // en pantalla quedan los valores de la que pasa a estar en uso
+    if (b.dataset.del) return borrar(b.dataset.del);
     render();
   });
   function addSnap(snap, name) {
     const x = { id: uid(), name, updated: Date.now(), mode: snap.mode, strat: JSON.parse(JSON.stringify(snap.strat || {})), cfg: { ...(snap.cfg || {}) }, code: snap.code || DEF_CODE };
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
-  return { agregar, libre, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get: (id) => list.find(x => x.id === id), all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
+  return { agregar, libre, dirty, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get, all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
 })();
 
 
@@ -9101,7 +9149,10 @@ plot(inf, "Mínimo", color.red)
 };
 // versión anterior de un script de la biblioteca (se guardan las últimas 15)
 function pushVer(x, code) { if (typeof x.code === 'string' && x.code !== code) x.vers = [{ t: x.updated || Date.now(), code: x.code }, ...(x.vers || [])].slice(0, 15); }
-function toTrash(kind, x) { store.set('trash', [{ ...x, kind, gone: Date.now() }, ...store.get('trash', []).filter(y => y.id !== x.id)].slice(0, 30)); }
+function toTrash(kind, x) {
+  const f = (y) => JSON.stringify([y.kind, y.name, y.mode, y.code, y.strat, y.cfg]), n = { ...x, kind, gone: Date.now() };
+  store.set('trash', [n, ...store.get('trash', []).filter(y => y.id !== x.id && f(y) !== f(n))].slice(0, 30));   // las idénticas quedan una sola vez
+}
 const Editor = (() => {
   const T = $('#edText'), KN = { ind: 'Indicador', strat: 'Estrategia' };
   const HELP_PINE = [
@@ -9135,6 +9186,18 @@ const Editor = (() => {
     else { const o = drafts[doc.key]; if (o && o.code === T.value && o.name === doc.name) return; drafts[doc.key] = { kind: doc.kind, id: doc.id, name: doc.name, code: T.value, t: Date.now(), ...(inUse() && T.value === S.code ? { live: 1 } : {}) }; }
     store.set('edDrafts', drafts);
   };
+  // borradores repetidos: del mismo código queda el último, y ninguno si ya está guardado tal cual. El que está abierto no se toca
+  function sinRepetir() {
+    const visto = new Set([...IndLib.map(x => 'ind' + x.code), ...Lib.all().filter(x => x.mode === 'code').map(x => 'strat' + x.code)]), n = Object.keys(drafts).length;
+    if (doc && drafts[doc.key]) visto.add(doc.kind + drafts[doc.key].code);
+    Object.entries(drafts).filter(([k, d]) => !(doc && k === doc.key) && !item(d)).sort((a, b) => b[1].t - a[1].t).forEach(([k, d]) => { const c = d.kind + d.code; if (visto.has(c)) delete drafts[k]; else visto.add(c); });
+    if (Object.keys(drafts).length !== n) store.set('edDrafts', drafts);
+  }
+  // volvió de la papelera: el borrador que tenía vuelve a ser el suyo
+  function volvio(kind, id) {
+    const key = kind + ':' + id, d = drafts[key]; if (d && !d.id) { d.id = id; store.set('edDrafts', drafts); }
+    if (doc.key === key) { doc.id = id; store.set('edCur', { key, kind, id }); keepDraft(); bar(); }
+  }
   const draftSoon = debounce(() => { keepDraft(); bar(); }, 300);
 
   /* ---- pintar ---- */
@@ -9156,8 +9219,10 @@ const Editor = (() => {
   function bar() {
     const x = item(), d = dirty(), on = onChart();
     $('#edName span').textContent = doc.name || 'Sin título'; $('#edKind').textContent = KN[doc.kind];
-    $('#edSt').textContent = !doc.id ? 'Borrador sin guardar' : d ? 'Cambios sin guardar (el borrador queda en este navegador)' : 'Guardado · ' + fdate(x.updated);
+    $('#edSt').textContent = !doc.id ? (T.value === doc.tpl ? 'Código de ejemplo' : 'Borrador sin guardar') : d ? 'Cambios sin guardar (el borrador queda en este navegador)' : 'Guardado · ' + fdate(x.updated);
     $('#edSave').disabled = !!doc.id && !d;
+    const paso = S.mode !== 'code', nota = $('#edNota'); nota.hidden = !paso;
+    if (paso) nota.firstElementChild.innerHTML = `<b>${esc(Lib.name() || 'La estrategia en uso')}</b> se edita paso a paso, no acá. ${T.value === doc.tpl ? 'Este código es sólo un ejemplo.' : 'Este código es aparte.'}`;
     $('#edAdd').disabled = on && !d; $('#edAdd').textContent = on ? (d ? 'Actualizar en el gráfico' : 'En el gráfico') : doc.kind === 'ind' ? 'Agregar al gráfico' : 'Usar en el gráfico';
   }
   function say(t, kind = '', line = 0) { const m = $('#edMsg'); m.textContent = t; m.className = kind; m.hidden = !t; if (badLine !== line) { badLine = line; paint(); } }
@@ -9176,7 +9241,8 @@ const Editor = (() => {
   // texto nuevo en el editor, todavía sin guardar
   function create(kind, code, name, tocado) {
     keepDraft();
-    load({ kind, id: null, key: 'new:' + uid(), name: name || 'Sin título', tpl: code }, code); if (!tocado) doc.tpl = null; keepDraft(); show(); T.setSelectionRange(0, 0); if (!esCel()) T.focus({ preventScroll: true }); T.scrollTop = 0; scroll();
+    const ya = Object.entries(drafts).find(([, d]) => d.kind === kind && d.code === code && !item(d));   // el mismo código ya estaba como borrador
+    load({ kind, id: null, key: ya ? ya[0] : 'new:' + uid(), name: name || 'Sin título', tpl: code }, code); if (!tocado) doc.tpl = null; keepDraft(); show(); T.setSelectionRange(0, 0); if (!esCel()) T.focus({ preventScroll: true }); T.scrollTop = 0; scroll();
   }
   function show() { closeDrawers(); IndDlg.close(); $('.tab[data-tab="edit"]').click(); if ($('#tester').getBoundingClientRect().height < 260) { $('#tester').style.height = Math.min(innerHeight - 180, 360) + 'px'; } scroll(); }
 
@@ -9255,21 +9321,22 @@ const Editor = (() => {
   async function add() {
     if ((dirty() || !doc.id) && !await saveDoc()) return;
     if (doc.kind === 'ind') { if (!onChart()) IndUI.addToChart(item()); }
-    else { if (!S.stratOn) { S.stratOn = true; $('#stratOn').checked = true; } if (!inUse()) Lib.use(doc.id, true); }
+    else { if (!inUse() && !Lib.libre()) { bar(); return; } if (!S.stratOn) { S.stratOn = true; $('#stratOn').checked = true; } if (!inUse()) { Lib.use(doc.id, true); Alerts.toast('Estrategia en uso', doc.name, ''); } }
     bar();
   }
 
   /* ---- listas y menús ---- */
   const row = (a, x, sub, extra = '') => `<div class="irow" data-oa="${a}" data-id="${esc(x.id)}" data-kind="${x.kind || ''}" role="button" tabindex="0"><div class="nm"><b>${esc(x.name || 'Sin título')}</b><span>${esc(sub)}</span></div>${extra}</div>`;
   function openList() {
-    keepDraft();
-    const dr = Object.entries(drafts).filter(([, d]) => !d.id || !item(d)).sort((a, b) => b[1].t - a[1].t), st = Lib.all().filter(x => x.mode === 'code'), tr = store.get('trash', []);
+    keepDraft(); sinRepetir();
+    const st = Lib.all().filter(x => x.mode === 'code'), tr = store.get('trash', []);
+    const dr = Object.entries(drafts).filter(([, d]) => !item(d) && !tr.some(x => x.kind === d.kind && x.code === d.code && x.mode !== 'builder')).sort((a, b) => b[1].t - a[1].t);   // lo que está igual en Borrados no se muestra dos veces
     const mark = (k) => drafts[k] ? ' · con cambios sin guardar' : '';
     $('#openTitle').textContent = 'Abrir';
     $('#openList').innerHTML = (dr.length ? '<div class="tvgrp">Borradores sin guardar</div>' + dr.map(([k, d]) => row('draft', { id: k, name: titleIn(d.code) || d.name }, KN[d.kind] + ' · ' + fdate(d.t), `<button class="ibtn" data-oa="deldraft" data-id="${esc(k)}" title="Descartar" aria-label="Descartar borrador">🗑</button>`)).join('') : '')
       + '<div class="tvgrp">Mis indicadores</div>' + (IndLib.map(x => row('open', { ...x, kind: 'ind' }, (x.updated ? fdate(x.updated) : 'Indicador') + mark('ind:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguno.</p>')
       + '<div class="tvgrp">Estrategias en código</div>' + (st.map(x => row('open', { ...x, kind: 'strat' }, fdate(x.updated) + mark('strat:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguna.</p>')
-      + (tr.length ? '<div class="tvgrp">Borrados</div>' + tr.map(x => row('untrash', x, `${KN[x.kind]} · borrado ${fdate(x.gone)}`, '<span class="ichip">Recuperar</span>')).join('') : '');
+      + (tr.length ? '<div class="tvgrp">Borrados</div>' + tr.map(x => row('untrash', x, `${KN[x.kind]} · borrado ${fdate(x.gone)}`, '<button class="mini">Recuperar</button>' + (x.kind === 'strat' ? `<button class="mini" data-oa="untrashuse" data-id="${esc(x.id)}">Recuperar y usar</button>` : ''))).join('') : '');
     $('#openDlg').hidden = false;
   }
   function versions() {
@@ -9286,10 +9353,13 @@ const Editor = (() => {
     if (a === 'draft') openDraft(id);
     if (a === 'open') openDoc(b.dataset.kind, id);
     if (a === 'ver') { T.value = item().vers[+id].code; badLine = 0; paint(); keepDraft(); bar(); say('Versión anterior cargada. Guardá para que quede como la actual.'); }
-    if (a === 'untrash') {
+    if (a === 'untrash' || a === 'untrashuse') {
+      if (a === 'untrashuse' && !Lib.libre()) return;
       const tr = store.get('trash', []), x = tr.find(y => y.id === id); if (!x) return;
       const { kind, gone, ...it } = x; if (kind === 'ind') { IndLib.unshift(it); saveIndLib(); } else Lib.restore(it);
-      store.set('trash', tr.filter(y => y !== x)); Alerts.toast('Recuperado', it.name, ''); if (kind === 'ind' || it.mode === 'code') openDoc(kind, id);
+      store.set('trash', tr.filter(y => y !== x)); volvio(kind, id);
+      if (a === 'untrashuse') Lib.use(id); else Alerts.toast('Recuperado', it.name + (it.mode === 'builder' ? '. Está en Estrategia → Mis estrategias.' : ''), '');
+      if (kind === 'ind' || it.mode === 'code') openDoc(kind, id);
     }
     closeList();
   });
@@ -9338,7 +9408,13 @@ const Editor = (() => {
       const was = seen; if (T.value === was) { T.value = S.code; paint(); }
       else { const antes = codeParams(was), V = {}; codeParams(S.code).forEach(p => { const o = antes.find(q => q.key === p.key); if (o && o.cur !== p.cur) V[p.key] = p.cur; }); T.value = setCodeParams(T.value, V); paint(); }
     }
-    seen = S.code; if (doc.id && !item()) { doc.id = null; doc.key = 'new:' + uid(); keepDraft(); } bar();
+    seen = S.code;
+    if (doc.id && !item()) {   // se borró: si no tenía cambios ya está en la papelera, si los tenía quedan como borrador
+      const b = store.get('trash', []).find(y => y.id === doc.id);
+      if (b && b.code === T.value) { delete drafts[doc.key]; store.set('edDrafts', drafts); store.set('edCur', null); return first(); }
+      doc.id = null; keepDraft();
+    }
+    bar();
   }
   function first() {
     doc = null; const c = store.get('edCur', null);
@@ -9347,8 +9423,9 @@ const Editor = (() => {
     if (c && drafts[c.key]) { const o = drafts[c.key]; load({ kind: o.kind, id: null, key: c.key, name: o.name }, o.code); return; }
     load({ kind: 'ind', id: null, key: 'new:' + uid(), name: 'Sin título', tpl: EJEMPLOS.ind[0][2] }, EJEMPLOS.ind[0][2]);
   }
+  $('#edNota button').onclick = () => $('#openStrat').click();
   help(store.get('edHelp', false)); first();
-  return { openDoc, create, openList, follow };
+  return { openDoc, create, openList, follow, volvio };
 })();
 
 /* ---------- Crear: pegar código, partir de una plantilla o armar una señal sin escribir ----------
