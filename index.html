@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 13, "dia": "2026-12-28", "cambios": ["Comparar: 2 o 3 estrategias o temporalidades lado a lado, junto a comprar y mantener", "Todas se miden en las mismas fechas, con el mismo capital y la misma comisión"]},
   {"v": 12, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
   {"v": 10, "dia": "2026-12-28", "cambios": ["Mis estrategias tiene dos pestañas: Guardadas y Papelera", "Desde la Papelera recuperás, recuperás y usás, o borrás para siempre"]},
   {"v": 9, "dia": "2026-12-28", "cambios": ["Usar en el gráfico, desde el Editor, ya no pierde los cambios sin guardar: pregunta antes", "Al borrar una estrategia aparece Deshacer, y en Borrados hay Recuperar y usar", "El nombre de la estrategia en uso se ve siempre junto a los resultados", "Ya no se juntan borradores repetidos en el Editor"]},
@@ -353,6 +354,21 @@ body.cel .favbar button{width:42px;height:40px} body.cel .favbar .fgrip{width:32
 @media (max-width:700px){.pbox .pfoot{flex-wrap:wrap;justify-content:flex-start} .pfoot span{flex:1 1 100%}}
 .pfoot{flex:none;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 @media (max-width:700px){.pick{padding:0}.pbox{width:100%;max-height:100%;height:100%;border-radius:0}.ppx{width:84px}.pcat{display:none}}
+.cefila{display:flex;align-items:center;gap:8px;margin:8px 0}
+.cefila select{min-width:0;height:36px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 6px}
+.cefila select:first-of-type{flex:1;width:0}
+.cmpacc{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cmpt{overflow-x:auto;margin:10px 0}
+.cmpt table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.cmpt :is(th,td){padding:8px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:top}
+.cmpt tr>:first-child{position:sticky;left:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:400}
+.cmpt thead th{white-space:normal;min-width:104px;max-width:190px;font-weight:600;color:var(--text)}
+.cmpt thead small{display:block;color:var(--muted);font-weight:400}
+.cmpt .mejor{font-weight:700}
+.cmpt .mejor::before{content:"★ ";color:var(--amber)}
+.cmpt td.mal{white-space:normal;max-width:190px;color:var(--down)}
+body.cel .cmpt tr>:first-child{background:var(--panel)}
+body.cel .cmpt :is(th,td){padding:8px 10px}
 .libtabs{display:flex;background:var(--bg);border-radius:4px;padding:2px;margin:10px 0 4px}
 .libtabs button{flex:1;background:none;border:0;padding:8px 6px;border-radius:3px;color:var(--muted);cursor:pointer}
 .libtabs button[aria-selected="true"]{background:var(--panel2);color:var(--text)}
@@ -1068,6 +1084,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <button class="tab" role="tab" data-tab="sum" aria-selected="true">Resumen</button>
     <button class="tab" role="tab" data-tab="trades" aria-selected="false">Operaciones</button>
     <button class="tab" role="tab" data-tab="opt" aria-selected="false">Optimizar</button>
+    <button class="tab" role="tab" data-tab="cmpest" aria-selected="false">Comparar</button>
     <button class="tab" role="tab" data-tab="edit" aria-selected="false">Editor</button>
     <button class="tab" role="tab" data-tab="pine" aria-selected="false">Exportar a Pine</button>
     <button class="tab" role="tab" data-tab="manual" aria-selected="false">Operar</button>
@@ -1083,6 +1100,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <div class="tpanel" data-panel="trades" hidden><div class="tblwrap" id="trades"></div></div>
     <div class="tpanel" data-panel="manual" hidden><div id="manual"></div></div>
     <div class="tpanel" data-panel="opt" hidden><div id="opt"></div></div>
+    <div class="tpanel" data-panel="cmpest" hidden><div id="cmpEst"></div></div>
     <div class="tpanel" data-panel="auto" hidden><div id="auto"></div></div>
     <div class="tpanel" data-panel="edit" hidden>
       <div class="edbar">
@@ -2531,7 +2549,7 @@ const Pine = (() => {
     'box.new': objN('box', 'left,top,right,bottom,border_color,border_width,border_style,extend,xloc,bgcolor,text,text_size,text_color', (o) => { if (o.left && o.left.$t === 'punto') o = { ...o, top_left: o.left, bottom_right: o.top }; deP(o, 'top_left', 'left', 'top', o.xloc); deP(o, 'bottom_right', 'right', 'bottom', o.xloc); return { border_color: COL.blue, bgcolor: COL.blue, ...o }; }),
     'linefill.new': objN('linefill', 'line1,line2,color', (o) => o), 'table.new': objN('table', 'position,columns,rows', (o) => ({ ...o, cel: {} })),
     'table.cell': con('table_id,column,row,text', (R, id, o) => { if (!na(o.table_id)) o.table_id.cel[Math.trunc(o.column) + ',' + Math.trunc(o.row)] = { text: na(o.text) ? '' : String(o.text) }; return NA; }),
-    'strategy.entry': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.op.entra(o)), 'strategy.order': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.op.entra(o, true)),
+    'strategy.entry': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.i < R.desde ? NA : R.op.entra(o)), 'strategy.order': con('id,direction,qty,limit,stop,oca_name,oca_type,comment', (R, id, o) => R.i < R.desde ? NA : R.op.entra(o, true)),   // desde: Comparar no opera antes de su período
     'strategy.exit': con('id,from_entry,qty,qty_percent,profit,limit,loss,stop,trail_price,trail_points,trail_offset', (R, id, o) => R.op.sale(o)), 'strategy.close': con('id,comment,qty,qty_percent', (R, id, o) => R.op.cierra(o)), 'strategy.close_all': con('comment', (R, id, o) => R.op.cierra({ ...o, id: null })),
     'strategy.cancel': con('id', (R, id, o) => R.op.cancela(o.id, o.when)), 'strategy.cancel_all': con('', (R, id, o) => R.op.cancela(null, o.when)),
     'strategy.risk.allow_entry_in': con('value', (R, id, o) => { R.op.solo = /long/.test(o.value) ? 'long' : /short/.test(o.value) ? 'short' : null; return NA; }),
@@ -2620,7 +2638,7 @@ const Pine = (() => {
   const nodo = (path) => ({ path, s: {}, v: {}, h: {}, k: {} });
   class Corrida {
     constructor(K, d, m, padre) {
-      this.K = K; this.sub = !!padre; this.p = m.p; this.sym = m.sym; this.ms = m.ms; this.tf = tfTxt(m.ms); this.dp = m.dp; this.tick = 1 / 10 ** m.dp; this.cap = m.capital || 1e3; this.size = (m.sizePct ?? 100) / 100; this.com = (m.commissionPct || 0) / 100; this.m = m;
+      this.K = K; this.sub = !!padre; this.p = m.p; this.desde = m.desde || 0; this.sym = m.sym; this.ms = m.ms; this.tf = tfTxt(m.ms); this.dp = m.dp; this.tick = 1 / 10 ** m.dp; this.cap = m.capital || 1e3; this.size = (m.sizePct ?? 100) / 100; this.com = (m.commissionPct || 0) / 100; this.m = m;
       for (const k of 'ohlcvt') this[k] = d[k]; const n = this.n1 = d.c.length - 1, z = (f) => Array.from({ length: n + 1 }, (_, i) => f(d.o[i], d.h[i], d.l[i], d.c[i], i));
       this.hl2 = z((o, h, l) => (h + l) / 2); this.hlc3 = z((o, h, l, c) => (h + l + c) / 3); this.ohlc4 = z((o, h, l, c) => (o + h + l + c) / 4); this.hlcc4 = z((o, h, l, c) => (h + l + c + c) / 4); this.bi = z((o, h, l, c, i) => i); this.ps = new Array(n + 1).fill(0); this.pa = new Array(n + 1).fill(NA);
       this.sal = new Map(); this.dib = []; this.notas = padre ? padre.notas : new Set(); this.secv = {}; this.H = {}; this.ln = 1; this.vez = 0; this.hasta = padre ? padre.hasta : Date.now() + 12e3; this.op = new Operador(this, K.info.kind === 'strategy' && !padre); this.src = {}; for (const x of K.inputs) if (x.src) this.src[x.key] = true;
@@ -5201,7 +5219,7 @@ function setBars(bars, fit, breve) {
   if (S.src === 'csv') setStatus('', 'CSV · ' + bars.length.toLocaleString('es-AR') + ' velas');
   step('operación manual', () => breve ? Manual.drawLines() : Manual.onLoad());
   step('dibujos', () => Draw.load());
-  try { if (!$('[data-panel=opt]').hidden) Opt.render(); } catch {}
+  try { if (!$('[data-panel=opt]').hidden) Opt.render(); CompEst.render(); } catch {}
   try { Alerts.mediaInfo(); Alerts.chartLines(); } catch {}
 }
 
@@ -5504,7 +5522,7 @@ $$('.tab').forEach(b => b.onclick = () => {
   $$('.tpanel').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
   setTester(true);
 });
-function setTester(open) { $('#tester').classList.toggle('collapsed', !open); try { if (!$('[data-panel=auto]').hidden) Auto.render(); if (!$('[data-panel=opt]').hidden) Opt.render(); } catch {} $('#toggleTester').textContent = open ? '▾' : '▴'; $('#toggleTester').setAttribute('aria-expanded', open);
+function setTester(open) { $('#tester').classList.toggle('collapsed', !open); try { if (!$('[data-panel=auto]').hidden) Auto.render(); if (!$('[data-panel=opt]').hidden) Opt.render(); CompEst.render(); } catch {} $('#toggleTester').textContent = open ? '▾' : '▴'; $('#toggleTester').setAttribute('aria-expanded', open);
   try { Manual.drawLines(); } catch {} }
 $('#toggleTester').onclick = () => setTester($('#tester').classList.contains('collapsed'));
 
@@ -8942,7 +8960,7 @@ const Lib = (() => {
         + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar código o archivo</button></div></div>`;
     }
     box.innerHTML = h; pintarEnUso();
-    try { Editor.follow(); } catch {}
+    try { Editor.follow(); CompEst.render(); } catch {}
   }
   $('#stratLib').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -8977,6 +8995,116 @@ const Lib = (() => {
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
   return { verPapelera, agregar, libre, dirty, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get, all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
+})();
+
+
+/* ---------- Comparar estrategias y temporalidades ----------
+   Todas se miden en las mismas fechas, con el capital y la comisión de la que está en uso. El período arranca donde
+   todas ya tienen velas previas para calcular sus indicadores, y termina ahora. Sólo cuentan las entradas de ese período. */
+const CompEst = (() => {
+  const PREVIAS = 200, host = $('#cmpEst'), velas = new Map();   // velas bajadas hace poco: 'BTCUSDT|1h|3000' -> { t, bars }
+  let filas = store.get('cmpEst', null), res = null, corriendo = 0, vez = 0, error = '';
+  const tfOk = (tf) => TFMS[tf] >= 6e4;
+  const otra = (tf) => ['1h', '4h', '1d'].find(x => x !== tf && TFMS[x] > TFMS[tf]) || '4h';
+  if (!Array.isArray(filas) || filas.length < 2) { const tf = tfOk(S.tf) ? S.tf : '1h'; filas = [{ id: 'cur', tf }, { id: 'cur', tf: otra(tf) }]; }
+  filas = filas.slice(0, 3).map(f => ({ id: f.id, tf: tfOk(f.tf) ? f.tf : '1h' }));
+  const guardar = () => store.set('cmpEst', filas);
+  const datos = (id) => { const x = id === 'cur' ? null : Lib.get(id); return x || { ...S, name: Lib.name() || 'La que está en pantalla' }; };   // 'cur': como está en pantalla, con lo que no se guardó
+  const firma = () => JSON.stringify([S.symbol, S.barsN, S.cfg.capital, S.cfg.commissionPct, filas.map(f => { const x = datos(f.id); return [f.tf, x.mode, x.mode === 'code' ? x.code : x.strat, x.cfg]; })]);
+  async function bajar(tf) {
+    const k = [S.symbol, tf, S.barsN].join('|'), v = velas.get(k); if (v && Date.now() - v.t < 3e5) return v.bars;
+    const bars = await fetchKlines(S.symbol, tf, S.barsN); if (!bars.length) throw new Error(`No hay velas de ${tfLbl(tf)}.`);
+    velas.delete(k); velas.set(k, { t: Date.now(), bars }); if (velas.size > 6) velas.delete(velas.keys().next().value);
+    return bars;
+  }
+  // i0: primera vela del período. Pine lleva la cuenta de su propia posición, así que tiene que saber desde cuándo operar
+  function armar(x, bars, cfg, i0) {
+    if (x.mode !== 'code') return buildStrategy(bars, { ...DEF_STRAT, ...x.strat });
+    return Pine.es(x.code) ? Pine.estrategia(x.code, columns(bars), { sym: S.symbol, capital: cfg.capital, sizePct: cfg.sizePct, commissionPct: cfg.commissionPct, desde: i0 - 1 }) : compileCode(x.code, bars);
+  }
+  // sólo entradas desde la vela i0 (la señal puede ser de la vela anterior, que entra en la apertura de i0)
+  const desdeVela = (sig, i0) => ({ ...sig, longEntry: (i) => i >= i0 - 1 && sig.longEntry(i), shortEntry: (i) => i >= i0 - 1 && sig.shortEntry(i), ...(sig.fills ? { fills: (i) => i >= i0 ? sig.fills(i) : null } : {}) });
+  function calcular(L) {
+    const pine = (c) => c.x.mode === 'code' && Pine.es(c.x.code);
+    L.forEach(c => { try { if (pine(c)) Pine.compilar(c.x.code); else c.sig = armar(c.x, c.bars, c.cfg); } catch (e) { c.err = e.message; } });
+    const ok = L.filter(c => !c.err); if (!ok.length) return { L };
+    const raw = Math.max(...ok.map(c => c.bars[Math.min(Math.floor(c.bars.length / 4), Math.max(PREVIAS, (c.sig && c.sig.warmup) || 0))].t));
+    // arranca con una vela de la temporalidad más grande: ahí también abre una de las más chicas
+    const lenta = ok.reduce((a, c) => TFMS[c.tf] > TFMS[a.tf] ? c : a), fina = ok.reduce((a, c) => TFMS[c.tf] < TFMS[a.tf] ? c : a);
+    const v0 = lenta.bars.find(b => b.t >= raw), desde = v0 ? v0.t : raw;
+    ok.forEach(c => {
+      try {
+        const i0 = c.bars.findIndex(b => b.t >= desde); if (i0 < 0) throw new Error('No hay velas en el período común.');
+        if (pine(c)) c.sig = armar(c.x, c.bars, c.cfg, i0);
+        const r = runBacktest(c.bars, desdeVela(c.sig, i0), c.cfg), s = r.stats, real = (s.net + (r.openTrade ? r.openTrade.unrealized : 0)) / c.cfg.capital * 100;
+        c.r = { real, cerradas: s.netPct, abierta: r.openTrade ? r.openTrade.unrealized / c.cfg.capital * 100 : null, n: s.trades, gan: s.trades ? s.winRate : null, pf: s.trades ? s.profitFactor : null, dd: s.maxDDpct };
+      } catch (e) { c.err = e.message; }
+    });
+    const B = fina.bars.filter(b => b.t >= desde); let tope = B[0].o, dd = 0;
+    for (const b of B) { tope = Math.max(tope, b.c); dd = Math.max(dd, (tope - b.c) / tope * 100); }
+    return { L, desde, hasta: Date.now(), bh: { real: (B[B.length - 1].c / B[0].o - 1) * 100, dd } };
+  }
+  async function correr() {
+    if (corriendo) return;
+    const id = corriendo = ++vez, f = firma(); error = ''; render();
+    try {
+      const L = filas.map(q => { const x = datos(q.id), n = JSON.parse(JSON.stringify({ mode: x.mode, strat: x.strat || {}, cfg: x.cfg || {}, code: x.code || '' })); return { ...q, name: x.name, x: n, cfg: { ...DEF_CFG, ...n.cfg, capital: S.cfg.capital, commissionPct: S.cfg.commissionPct } }; });
+      const tfs = [...new Set(L.map(c => c.tf))], sym = S.symbol, V = await Promise.all(tfs.map(bajar));
+      L.forEach(c => { c.bars = V[tfs.indexOf(c.tf)]; });
+      const R = calcular(L); L.forEach(c => { delete c.bars; delete c.sig; });
+      res = { ...R, firma: f, sym };
+    } catch (e) { res = null; error = String(e.message || e); }
+    if (corriendo === id) corriendo = 0;
+    render();
+  }
+  const n2 = (v, d = 2) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  function tabla() {
+    const { L, bh, desde, hasta } = res, dias = (hasta - desde) / 864e5, col = (v) => `<span class="${sg(v)}">${pct(v)}</span>`;
+    const todas = [...L.map(c => c.r || null), ...(bh ? [bh] : [])];
+    // [nombre, valor, cómo se escribe, 1: gana el más alto · -1: el más bajo · 0: no se premia]
+    const F = [['Resultado real', q => q.real, col, 1], ['Sólo las cerradas', q => q.cerradas, col, 0], ['La que sigue abierta', q => q.abierta, col, 0], ['Operaciones', q => q.n, v => v, 0], ['Ganadoras', q => q.gan, v => n2(v, 1) + '%', 0],
+      ['Factor de beneficio', q => q.pf, v => v === Infinity ? '∞' : n2(v), 0], ['Drawdown máximo', q => q.dd, v => `<span class="neg">${pct(-v)}</span>`, -1], ['Resultado / drawdown', q => q.dd > 0 ? q.real / q.dd : null, v => n2(v), 1]];
+    const fila = ([t, get, txt, s]) => {
+      const V = todas.map(q => { const v = q ? get(q) : null; return v === undefined ? null : v; }), N = V.filter((v, k) => v !== null && (todas[k].n !== 0)), top = s && N.length > 1 ? (s > 0 ? Math.max(...N) : Math.min(...N)) : null;
+      return `<tr><td>${t}</td>${V.map((v, k) => `<td class="${top !== null && v === top && todas[k].n !== 0 ? 'mejor' : ''}">${v === null ? '—' : txt(v)}</td>`).join('')}</tr>`;
+    };
+    const val = L.filter(c => c.r && c.r.n + (c.r.abierta !== null ? 1 : 0) > 0), g = val.length ? val.reduce((a, c) => c.r.real > a.r.real ? c : a) : null, pocas = L.filter(c => c.r && c.r.n < 30).length;
+    const dice = !bh ? '' : !g ? 'Ninguna hizo operaciones en este período.' : `La de mejor resultado fue <b>${esc(g.name)}</b> en ${esc(tfLbl(g.tf))}: ${col(g.r.real)}. Comprar y mantener dio ${col(bh.real)}.`;
+    return `${res.firma !== firma() ? '<p class="hint" style="color:var(--amber)">Cambiaste algo después de comparar. Tocá Comparar para actualizar los números.</p>' : ''}
+      ${dice ? `<p style="margin-top:0">${dice}</p>` : ''}${bh ? `<p class="hint">${esc(res.sym)} · del ${fdate(desde)} al ${fdate(hasta)} (${n2(dias, 0)} días) · capital ${money(L[0].cfg.capital)} · comisión ${String(L[0].cfg.commissionPct).replace('.', ',')}%</p>` : ''}
+      <div class="cmpt"><table><thead><tr><th></th>${L.map(c => `<th>${esc(c.name)}<small>${esc(tfLbl(c.tf))} · usa ${String(c.cfg.sizePct).replace('.', ',')}%</small></th>`).join('')}${bh ? '<th>Comprar y mantener<small>mismo período</small></th>' : ''}</tr></thead>
+      <tbody>${L.some(c => c.err) ? `<tr><td>Problema</td>${L.map(c => `<td class="${c.err ? 'mal' : ''}">${c.err ? esc(c.err) : '—'}</td>`).join('')}${bh ? '<td>—</td>' : ''}</tr>` : ''}${bh ? F.map(fila).join('') : ''}
+      <tr><td></td>${L.map((c, k) => `<td><button class="mini" data-cu="${k}" ${c.err ? 'disabled' : ''}>Usar esta</button></td>`).join('')}${bh ? '<td></td>' : ''}</tr></tbody></table></div>
+      ${pocas && bh ? '<p class="hint">Hay menos de 30 operaciones en alguna: la diferencia puede ser casualidad. Con más velas el período es más largo.</p>' : ''}
+      ${dias < 60 && bh ? '<p class="hint">El período es corto porque la temporalidad más chica no llega más atrás con las velas elegidas.</p>' : ''}
+      <p class="hint">El Resumen puede dar otros números: usa todas las velas del gráfico, no sólo estas fechas. El drawdown se mide al cierre de cada vela.</p>`;
+  }
+  function render() {
+    if (host.parentElement.hidden) return;
+    if (isTV(S.symbol) || S.src === 'csv') { host.innerHTML = `<p class="empty">${S.src === 'csv' ? 'Con velas importadas hay una sola temporalidad, así que no se puede comparar.' : 'De este activo sólo está el gráfico de TradingView, sin velas para probar estrategias.'} Elegí otro activo.</p>`; return; }
+    filas.forEach(f => { if (f.id !== 'cur' && !Lib.get(f.id)) f.id = 'cur'; });
+    const op = (sel) => `<option value="cur" ${sel === 'cur' ? 'selected' : ''}>En uso: ${esc(Lib.name() || 'sin guardar')}${Lib.name() && Lib.dirty() ? ' (con cambios)' : ''}</option>` + Lib.all().map(x => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    host.innerHTML = `<div class="mgrid"><div class="mform"><p class="hint" style="margin-top:0">Elegí 2 o 3 combinaciones para ${esc(S.symbol)}. Se prueban en las mismas fechas, con el capital y la comisión de la estrategia en uso.</p>
+      ${filas.map((f, k) => `<div class="cefila"><select data-ci="${k}" aria-label="Estrategia ${k + 1}">${op(f.id)}</select><select data-ct="${k}" aria-label="Temporalidad ${k + 1}">${Interv.opciones(f.tf, 6e4)}</select>${filas.length > 2 ? `<button class="mini" data-cx="${k}" title="Quitar" aria-label="Quitar">×</button>` : ''}</div>`).join('')}
+      <div class="cmpacc">${filas.length < 3 ? '<button class="btn ghost" data-cmas>Agregar otra</button>' : ''}<button class="btn" data-cgo ${corriendo ? 'disabled' : ''}>${corriendo ? 'Bajando velas…' : 'Comparar'}</button></div>
+      </div><div>${error ? `<p class="neg">No se pudo comparar: ${esc(error)}</p>` : ''}${res && res.sym === S.symbol ? tabla() : ''}</div></div>`;
+  }
+  host.addEventListener('change', (e) => { const d = e.target.dataset; if (d.ci) filas[d.ci].id = e.target.value; else if (d.ct) filas[d.ct].tf = e.target.value; else return; guardar(); render(); });
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if ('cgo' in d) return correr();
+    if ('cmas' in d) { const u = filas[filas.length - 1]; filas.push({ id: u.id, tf: otra(u.tf) }); guardar(); return render(); }
+    if (d.cx) { filas.splice(+d.cx, 1); guardar(); return render(); }
+    if (d.cu) {
+      const c = res.L[+d.cu];
+      if (c.id !== 'cur' && !Lib.isCur(c.id)) { if (!Lib.get(c.id)) { Alerts.toast('No está', 'Esa estrategia ya no está guardada.', 'sell'); return; } if (!Lib.libre()) return; Lib.use(c.id); }
+      else if (c.id !== 'cur' && Lib.dirty()) { if (!Lib.libre()) return; Lib.use(c.id); }
+      if (c.tf !== S.tf) Interv.poner(c.tf);
+      if (!S.stratOn) verEstrategia(true);
+      Alerts.toast('En el gráfico', `${c.name} en ${tfLbl(c.tf)}.`, '');
+    }
+  });
+  return { render };
 })();
 
 
