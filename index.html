@@ -8,7 +8,8 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
-  {"v": 10, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
+  {"v": 12, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
+  {"v": 10, "dia": "2026-12-28", "cambios": ["Mis estrategias tiene dos pestañas: Guardadas y Papelera", "Desde la Papelera recuperás, recuperás y usás, o borrás para siempre"]},
   {"v": 9, "dia": "2026-12-28", "cambios": ["Usar en el gráfico, desde el Editor, ya no pierde los cambios sin guardar: pregunta antes", "Al borrar una estrategia aparece Deshacer, y en Borrados hay Recuperar y usar", "El nombre de la estrategia en uso se ve siempre junto a los resultados", "Ya no se juntan borradores repetidos en el Editor"]},
   {"v": 8, "dia": "2026-12-28", "cambios": ["En el celular, Fibonacci, líneas y las demás herramientas se dibujan como la regla", "Deslizá para mover la cruz y tocá para marcar cada punto: el dedo ya no lo tapa", "Mientras dibujás, los ejes muestran el precio y la fecha de cada punto"]},
   {"v": 7, "dia": "2026-12-28", "cambios": ["Velas de segundos corregidas: abren en la primera operación, como en TradingView", "Futuros en segundos: más historia, y cambiar de 5s a 15s ya no baja todo de nuevo", "En pares con pocas operaciones, la vela de segundos cierra a tiempo"]},
@@ -352,6 +353,9 @@ body.cel .favbar button{width:42px;height:40px} body.cel .favbar .fgrip{width:32
 @media (max-width:700px){.pbox .pfoot{flex-wrap:wrap;justify-content:flex-start} .pfoot span{flex:1 1 100%}}
 .pfoot{flex:none;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 @media (max-width:700px){.pick{padding:0}.pbox{width:100%;max-height:100%;height:100%;border-radius:0}.ppx{width:84px}.pcat{display:none}}
+.libtabs{display:flex;background:var(--bg);border-radius:4px;padding:2px;margin:10px 0 4px}
+.libtabs button{flex:1;background:none;border:0;padding:8px 6px;border-radius:3px;color:var(--muted);cursor:pointer}
+.libtabs button[aria-selected="true"]{background:var(--panel2);color:var(--text)}
 .libcur{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-top:12px}
 .libcur .n{flex:1;min-width:0}
 .libcur .n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8826,7 +8830,7 @@ const Simbolo = (() => {
 
 /* ---------- Biblioteca de estrategias: guardar, cambiar, exportar e insertar sin subir la app ---------- */
 const Lib = (() => {
-  let list = store.get('stratLib', null), open = store.get('libOpen', false), plant = false;
+  let list = store.get('stratLib', null), open = store.get('libOpen', false), plant = false, tacho = false;   // tacho: en Mis estrategias se ve la papelera
   let cur = store.get('stratCur', null);   // id de la estrategia en uso
   const persist = () => { store.set('stratLib', list); store.set('stratCur', cur); store.set('libOpen', open); };
   const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -8884,6 +8888,17 @@ const Lib = (() => {
     }]);
   }
   const get = (id) => list.find(x => x.id === id);
+  /* papelera: la misma lista que usan los indicadores borrados, acá sólo las estrategias */
+  const borradas = () => store.get('trash', []).filter(x => x.kind === 'strat');
+  const sacar = (ids) => store.set('trash', store.get('trash', []).filter(y => y.kind !== 'strat' || !ids.includes(y.id)));
+  function recuperar(id, usar) {
+    const t = borradas().find(y => y.id === id); if (!t || (usar && !libre())) return;
+    const { kind, gone, ...x } = t; sacar([id]);
+    if (!get(id)) restore(x);
+    Editor.volvio('strat', id); tacho = borradas().length > 0 && !usar;
+    if (usar) use(id); else { render(); Alerts.toast('Recuperada', x.name + '. Está en Guardadas.', ''); }
+  }
+  function verPapelera() { open = tacho = true; plant = false; persist(); render(); $('#openStrat').click(); $('#stratDrawer .dbody').scrollTop = 0; }
   // valores en pantalla, sin cambiar cuál es la que está en uso
   function poner(x) {
     S.mode = x.mode; S.strat = { ...DEF_STRAT, ...JSON.parse(JSON.stringify(x.strat || {})) }; S.cfg = { ...DEF_CFG, ...(x.cfg || {}) }; S.code = x.code || DEF_CODE;
@@ -8916,11 +8931,15 @@ const Lib = (() => {
       ${d && c ? '<button class="mini" data-lib="save">Guardar</button>' : ''}<button class="mini" data-lib="saveas">Guardar como</button><button class="mini" data-lib="plant" aria-expanded="${plant}">Nueva</button><button class="mini" data-lib="toggle" aria-expanded="${open}">Mis estrategias</button></div>`;
     if (plant) h += `<div class="plants"><p class="hint">Elegí un punto de partida y después cambiale lo que quieras. Son ejemplos para probar, no recomendaciones.</p>${PLANTILLAS.map((p, k) => `<button class="plant" data-plant="${k}"><b>${esc(p[0])}</b><span>${esc(palabras('builder', { ...DEF_STRAT, ...p[1] }, { ...DEF_CFG, ...p[2] }).frase)}</span></button>`).join('')}<button class="plant" data-lib="armar"><b>Armar mi propia señal</b><span>Elegís qué indicadores se cruzan, sin escribir código.</span></button><button class="plant" data-lib="paste"><b>Pegar código</b><span>Sirve el de TradingView (Pine Script) tal como se copia.</span></button></div>`;
     if (open) {
-      h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${fdate(x.updated)}</span></div>
+      const T = borradas();
+      h += `<div class="libtabs" role="tablist"><button role="tab" data-lib="guardadas" aria-selected="${!tacho}">Guardadas (${list.length})</button><button role="tab" data-lib="papelera" aria-selected="${tacho}">Papelera (${T.length})</button></div>`;
+      if (tacho) h += `<div style="padding:4px 2px 8px">` + (T.length ? T.map(x => `<div class="libitem"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Con código' : 'Paso a paso'} · borrada ${fdate(x.gone)}</span></div>
+          <button class="mini" data-rec="${esc(x.id)}">Recuperar</button><button class="mini" data-recuse="${esc(x.id)}">Recuperar y usar</button><button class="mini danger" data-fin="${esc(x.id)}" title="Borrar para siempre" aria-label="Borrar para siempre">×</button></div>`).join('')
+        + '<div class="datarow"><button class="btn ghost" data-lib="vaciar">Vaciar la papelera</button></div><p class="hint">Se guardan los últimos 30 borrados, contando los indicadores.</p>' : '<p class="hint">La papelera está vacía. Lo que borres en Guardadas aparece acá.</p>') + '</div>';
+      else h += `<div style="padding:4px 2px 8px">` + list.map(x => `<div class="libitem ${x.id === cur ? 'on' : ''}"><div class="n"><b>${esc(x.name)}</b><span>${x.mode === 'code' ? 'Con código' : 'Paso a paso'} · ${fdate(x.updated)}</span></div>
           ${x.id === cur ? '<span class="hint" style="margin:0 6px">en uso</span>' : `<button class="mini" data-use="${x.id}">Usar</button>`}
           ${x.mode === 'code' ? `<button class="mini" data-code="${x.id}" title="Editar el código" aria-label="Editar el código">{ }</button>` : ''}<button class="mini" data-exp="${x.id}" title="Descargar archivo">⬇</button><button class="mini" data-copy="${x.id}" title="Copiar como texto">⧉</button><button class="mini" data-ren="${x.id}" title="Renombrar">✎</button><button class="mini danger" data-del="${x.id}" title="Borrar">×</button></div>`).join('')
-        + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar código o archivo</button></div>`;
-      h += `</div>`;
+        + `<div class="datarow"><button class="btn ghost" data-lib="paste">Pegar código o archivo</button></div></div>`;
     }
     box.innerHTML = h; pintarEnUso();
     try { Editor.follow(); } catch {}
@@ -8928,7 +8947,12 @@ const Lib = (() => {
   $('#stratLib').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const L = b.dataset.lib, find = (id) => list.find(x => x.id === id);
-    if (L === 'toggle') { open = !open; plant = false; persist(); }
+    if (L === 'toggle') { open = !open; plant = tacho = false; persist(); }
+    if (L === 'guardadas' || L === 'papelera') tacho = L === 'papelera';
+    if (L === 'vaciar') { const T = borradas(); if (!confirm(`¿Borrar para siempre ${T.length === 1 ? 'la estrategia' : `las ${T.length} estrategias`} de la papelera? No se puede deshacer.`)) return; sacar(T.map(x => x.id)); }
+    if (b.dataset.rec) return recuperar(b.dataset.rec);
+    if (b.dataset.recuse) return recuperar(b.dataset.recuse, true);
+    if (b.dataset.fin) { const x = borradas().find(y => y.id === b.dataset.fin); if (!x || !confirm(`¿Borrar "${x.name}" para siempre? No se puede deshacer.`)) return; sacar([x.id]); }
     if (L === 'plant') { plant = !plant; open = false; persist(); }
     if (b.dataset.plant) {
       if (!libre()) return;
@@ -8952,7 +8976,7 @@ const Lib = (() => {
     const x = { id: uid(), name, updated: Date.now(), mode: snap.mode, strat: JSON.parse(JSON.stringify(snap.strat || {})), cfg: { ...(snap.cfg || {}) }, code: snap.code || DEF_CODE };
     list.unshift(x); persist(); use(x.id); open = true; render();
   }
-  return { agregar, libre, dirty, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get, all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
+  return { verPapelera, agregar, libre, dirty, render, soltar, name: () => (current() ? current().name : null), saveAs, addSnap, use, putCode, rename, restore, get, all: () => list, isCur: (id) => cur === id, curId: () => (current() ? cur : null) };
 })();
 
 
@@ -9644,14 +9668,14 @@ const Editor = (() => {
   const row = (a, x, sub, extra = '') => `<div class="irow" data-oa="${a}" data-id="${esc(x.id)}" data-kind="${x.kind || ''}" role="button" tabindex="0"><div class="nm"><b>${esc(x.name || 'Sin título')}</b><span>${esc(sub)}</span></div>${extra}</div>`;
   function openList() {
     keepDraft(); sinRepetir();
-    const st = Lib.all().filter(x => x.mode === 'code'), tr = store.get('trash', []);
+    const st = Lib.all().filter(x => x.mode === 'code'), tr = store.get('trash', []), nE = tr.filter(x => x.kind === 'strat').length;
     const dr = Object.entries(drafts).filter(([, d]) => !item(d) && !tr.some(x => x.kind === d.kind && x.code === d.code && x.mode !== 'builder')).sort((a, b) => b[1].t - a[1].t);   // lo que está igual en Borrados no se muestra dos veces
     const mark = (k) => drafts[k] ? ' · con cambios sin guardar' : '';
     $('#openTitle').textContent = 'Abrir';
     $('#openList').innerHTML = (dr.length ? '<div class="tvgrp">Borradores sin guardar</div>' + dr.map(([k, d]) => row('draft', { id: k, name: titleIn(d.code) || d.name }, KN[d.kind] + ' · ' + fdate(d.t), `<button class="ibtn" data-oa="deldraft" data-id="${esc(k)}" title="Descartar" aria-label="Descartar borrador">🗑</button>`)).join('') : '')
       + '<div class="tvgrp">Mis indicadores</div>' + (IndLib.map(x => row('open', { ...x, kind: 'ind' }, (x.updated ? fdate(x.updated) : 'Indicador') + mark('ind:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguno.</p>')
       + '<div class="tvgrp">Estrategias en código</div>' + (st.map(x => row('open', { ...x, kind: 'strat' }, fdate(x.updated) + mark('strat:' + x.id))).join('') || '<p class="hint" style="padding:4px 16px">Todavía no hay ninguna.</p>')
-      + (tr.length ? '<div class="tvgrp">Borrados</div>' + tr.map(x => row('untrash', x, `${KN[x.kind]} · borrado ${fdate(x.gone)}`, '<button class="mini">Recuperar</button>' + (x.kind === 'strat' ? `<button class="mini" data-oa="untrashuse" data-id="${esc(x.id)}">Recuperar y usar</button>` : ''))).join('') : '');
+      + (tr.length ? '<div class="tvgrp">Borrados</div>' + tr.filter(x => x.kind !== 'strat').map(x => row('untrash', x, `${KN[x.kind]} · borrado ${fdate(x.gone)}`, '<button class="mini">Recuperar</button>')).join('') + (nE ? row('papelera', { id: '', name: 'Estrategias borradas' }, `${nE} en la papelera del panel Estrategia`, '<button class="mini">Ver</button>') : '') : '');
     $('#openDlg').hidden = false;
   }
   function versions() {
@@ -9668,13 +9692,11 @@ const Editor = (() => {
     if (a === 'draft') openDraft(id);
     if (a === 'open') openDoc(b.dataset.kind, id);
     if (a === 'ver') { T.value = item().vers[+id].code; badLine = 0; paint(); keepDraft(); bar(); say('Versión anterior cargada. Guardá para que quede como la actual.'); }
-    if (a === 'untrash' || a === 'untrashuse') {
-      if (a === 'untrashuse' && !Lib.libre()) return;
+    if (a === 'papelera') { closeList(); return Lib.verPapelera(); }
+    if (a === 'untrash') {
       const tr = store.get('trash', []), x = tr.find(y => y.id === id); if (!x) return;
-      const { kind, gone, ...it } = x; if (kind === 'ind') { IndLib.unshift(it); saveIndLib(); } else Lib.restore(it);
-      store.set('trash', tr.filter(y => y !== x)); volvio(kind, id);
-      if (a === 'untrashuse') Lib.use(id); else Alerts.toast('Recuperado', it.name + (it.mode === 'builder' ? '. Está en Estrategia → Mis estrategias.' : ''), '');
-      if (kind === 'ind' || it.mode === 'code') openDoc(kind, id);
+      const { kind, gone, ...it } = x; IndLib.unshift(it); saveIndLib();
+      store.set('trash', tr.filter(y => y !== x)); volvio(kind, id); Alerts.toast('Recuperado', it.name, ''); openDoc(kind, id);
     }
     closeList();
   });
