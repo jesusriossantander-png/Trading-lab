@@ -6,9 +6,6 @@ export function crearMotor() {
 let dibujos = () => [], tz = 'America/Argentina/Buenos_Aires', PDP = 2;
 const configurar = (o) => { dibujos = o.dibujos || (() => []); tz = o.tz || 'America/Argentina/Buenos_Aires'; PDP = o.decimales; };
 const store = { get: (k, d) => k.startsWith('draw:') ? dibujos(k.slice(5)) || d : d };
-const TFMS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
-const TFS = [['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H'], ['4h', '4H'], ['1d', '1D'], ['1w', '1S']];
-const tfLbl = (tf) => (TFS.find(x => x[0] === tf) || [])[1] || tf;
 const num = (v, a, b) => v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('es-AR', { minimumFractionDigits: a, maximumFractionDigits: b });
 const fp = (v, dp = PDP) => num(v, dp, dp), n2 = (v, d = 2) => num(v, d, d);
 const fdate = (t) => new Date(t).toLocaleString('es-AR', { timeZone: tz, day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -444,6 +441,42 @@ function buildStrategy(bars, s) {
   };
 }
 
+const TF_MS = { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5, M: 2592e6 }, TF_LETRA = { h: 'H', d: 'D', w: 'S' };
+const TFG = [['Tics', ['1T', '10T', '100T', '1000T']], ['Segundos', ['1s', '5s', '10s', '15s', '30s', '45s']], ['Minutos', ['1m', '2m', '3m', '5m', '10m', '15m', '30m', '45m']],
+  ['Horas', ['1h', '2h', '3h', '4h']], ['Días', ['1d', '1w', '1M', '3M', '6M', '12M']], ['Rangos', ['1R', '10R', '100R', '1000R']]];
+const tfPartes = (() => { const C = new Map(); return (tf) => { if (!C.has(tf)) { const m = /^([1-9]\d{0,5})([TsmhdwMR])$/.exec(tf || ''); C.set(tf, m && { n: +m[1], u: m[2] }); } return C.get(tf); }; })();
+// duración en milisegundos (un mes cuenta como 30 días); los tics y los rangos no tienen
+const TFMS = new Proxy({}, { get: (_, tf) => { const p = typeof tf === 'string' && tfPartes(tf); return p && TF_MS[p.u] ? p.n * TF_MS[p.u] : undefined; } });
+const tfLbl = (tf) => { const p = tfPartes(tf); return p ? p.n + (TF_LETRA[p.u] || p.u) : String(tf); };
+// apertura de la vela que contiene ese momento: las de horas o menos arrancan de nuevo cada día (UTC), las semanas el lunes y los meses el 1
+function abreVela(t, tf) {
+  const p = tfPartes(tf), ms = TFMS[tf], dia = Math.floor(t / 864e5) * 864e5;
+  if (p.u === 'M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / p.n) * p.n, 1); }
+  return p.u === 'w' ? Math.floor((t - 3456e5) / ms) * ms + 3456e5 : p.u === 'd' ? Math.floor(t / ms) * ms : dia + Math.floor((t - dia) / ms) * ms;
+}
+// cierre de la vela que abre en t
+function cierraVela(t, tf) {
+  const p = tfPartes(tf), ms = TFMS[tf];
+  if (p.u === 'M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), Math.min(12, (Math.floor(d.getUTCMonth() / p.n) + 1) * p.n), 1); }
+  return p.u === 'd' || p.u === 'w' ? t + ms : Math.min(t + ms, (Math.floor(t / 864e5) + 1) * 864e5);
+}
+// velas más chicas juntadas en velas de tf
+function agrupar(bars, tf) {
+  const G = []; let g = null;
+  for (const b of bars) {
+    const t = abreVela(b.t, tf);
+    if (!g || g.t !== t) G.push(g = { ...b, t }); else { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
+  }
+  return G;
+}
+// la temporalidad más grande de las que da la fuente con la que se puede armar tf, o null
+function baseDe(tf, dadas) {
+  const p = tfPartes(tf); if (!p || !TF_MS[p.u]) return null;
+  if (dadas.includes(tf)) return tf;
+  if (p.u === 'M') return dadas.includes('1M') ? '1M' : '1d';
+  if (p.u === 'd' || p.u === 'w') return '1d';
+  return dadas.filter(x => /[smh]$/.test(x) && TFMS[tf] % TFMS[x] === 0 && 864e5 % TFMS[x] === 0).sort((a, b) => TFMS[b] - TFMS[a])[0] || null;
+}
 const NEWINFO = {};   // grupo y descripción de los indicadores de abajo
 /* ---------- Indicadores incluidos en TradingView (y los más usados de la comunidad) ----------
    calc(d, p, color) devuelve las líneas: { title, data, color, width, hist, colorAt, dots, gaps, vol, dp, fill:{to, up, dn}, tail }
@@ -476,7 +509,9 @@ function groupBars(d, per) {
 /* Datos que no están en las velas del gráfico: futuros de Binance (interés abierto, posiciones…) y otros pares */
 const Ext = (() => {
   const C = {}, REFRESH = 6e4, rebuild = debounce(() => buildIndicators(), 60);
-  const PER = { '1m': '5m', '1w': '1d' };
+  // períodos en los que Binance da las estadísticas de futuros: el mayor que no se pasa del gráfico
+  const PERS = ['5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d'], per = (tf) => PERS.filter(x => TFMS[x] <= TFMS[tf]).pop() || '5m';
+  const KTF = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '1w', '1M'];
   const FD = { oi: ['openInterestHist', 'sumOpenInterest'], lsa: ['globalLongShortAccountRatio', 'longShortRatio'], tta: ['topLongShortAccountRatio', 'longShortRatio'], ttp: ['topLongShortPositionRatio', 'longShortRatio'] };
   const KL = { mark: ['markPriceKlines', 'symbol'], index: ['indexPriceKlines', 'pair'], prem: ['premiumIndexKlines', 'symbol'] };
   async function pages(url, lim, max, timeOf) {
@@ -488,9 +523,9 @@ const Ext = (() => {
     return out;
   }
   async function load(kind, sym, tf, n) {
-    const s = baseSym(sym);
-    if (FD[kind]) { const [path, f] = FD[kind]; return (await pages(`/futures/data/${path}?symbol=${s}&period=${PER[tf] || tf}&limit=500`, 500, 6, x => x.timestamp)).map(x => [+x.timestamp, +x[f]]); }
-    if (KL[kind]) { const [path, q] = KL[kind]; return (await pages(`/fapi/v1/${path}?${q}=${s}&interval=${tf}&limit=1500`, 1500, Math.min(8, Math.ceil(n / 1500)), x => x[0])).map(x => [x[0], +x[4]]); }
+    const s = baseSym(sym); if (!TFMS[tf]) tf = '1m';   // en tics y rangos los otros datos van de a un minuto
+    if (FD[kind]) { const [path, f] = FD[kind]; return (await pages(`/futures/data/${path}?symbol=${s}&period=${per(tf)}&limit=500`, 500, 6, x => x.timestamp)).map(x => [+x.timestamp, +x[f]]); }
+    if (KL[kind]) { const [path, q] = KL[kind]; return (await pages(`/fapi/v1/${path}?${q}=${s}&interval=${baseDe(tf, KTF) || '1m'}&limit=1500`, 1500, Math.min(8, Math.ceil(n * (TFMS[tf] || 6e4) / TFMS[baseDe(tf, KTF) || '1m'] / 1500)), x => x[0])).map(x => [x[0], +x[4]]); }
     if (kind === 'fund') return (await pages(`/fapi/v1/fundingRate?symbol=${s}&limit=1000`, 1000, 3, x => x.fundingTime)).map(x => [+x.fundingTime, 100 * x.fundingRate]);
     if (kind === 'perp') return (await fetchKlines(s + '.P', tf, n)).map(b => [b.t, b.c]);
     if (kind === 'close') return (await fetchKlines(sym, tf, n)).map(b => [b.t, b.c]);
@@ -957,7 +992,7 @@ const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'b
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
   const conocida = (k) => k.startsWith('sig:') || !!SER[k];
-  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym);
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym) && TFMS[a.tf] >= 6e4;
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
@@ -1029,5 +1064,5 @@ const paramText = (p, sep = ' ') => Object.values(p).filter(v => typeof v !== 'b
       volume: bar ? (+bar.v).toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '', time: bar ? fdate(bar.t) : '', timenow: fdate(Date.now()), plot: v !== undefined ? f(v) : '', name: a.name || summary(a), condicion: summary(a) })[k.toLowerCase()] ?? m);
   }
   const defMsg = (a) => `${summary(a)}. Precio {{close}}`;
-return { configurar, TFMS, tfLbl, priceFormat, ctxFor, evalAt, summary, fill, defMsg, enServidor, armada, etiqueta, isCh, isMov };
+return { configurar, TFMS, tfLbl, abreVela, cierraVela, agrupar, baseDe, priceFormat, ctxFor, evalAt, summary, fill, defMsg, enServidor, armada, etiqueta, isCh, isMov };
 }

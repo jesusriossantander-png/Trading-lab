@@ -10,8 +10,18 @@ import { tablas, repartirAvisos } from '../_lib/avisos.js';
 // (si algún día deja de andar, se cambia con la variable BINANCE_API en Cloudflare)
 const API = 'https://api-gcp.binance.com', CADA = 40e3, MAX_GRUPOS = 45;
 
+// las temporalidades que Binance no da (2m, 10m, 45m, 3h, 3M o una personalizada) se arman con velas más chicas, igual que en la app
+const DADAS = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '1w', '1M'];
 export async function velas(sym, tf, limit, api = API) {
-  const r = await fetch(`${api}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=${limit}`, { headers: { 'user-agent': 'price-alerts/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(10e3) });
+  const base = M.baseDe(tf, DADAS); if (!base) throw new Error('Temporalidad no soportada');
+  if (base === tf) return pedir(sym, tf, limit, api);
+  let falta = Math.min(5000, (limit + 1) * Math.ceil(M.TFMS[tf] / M.TFMS[base])), fin = 0, B = []; const pedidas = falta;
+  while (falta > 0) { const n = Math.min(1000, falta), L = await pedir(sym, base, n, api, fin); B = L.concat(B); falta -= n; if (L.length < n) break; fin = L[0].t - 1; }
+  const G = M.agrupar(B, tf); if (G.length > 1 && B.length >= pedidas && B[0].t > G[0].t) G.shift();   // la primera quedó cortada
+  return G.slice(-limit);
+}
+async function pedir(sym, tf, limit, api, fin = 0) {
+  const r = await fetch(`${api}/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=${limit}${fin ? '&endTime=' + fin : ''}`, { headers: { 'user-agent': 'price-alerts/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(10e3) });
   if (!r.ok) throw new Error('Binance respondió ' + r.status);
   return (await r.json()).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], b: +k[9] }));
 }
@@ -47,10 +57,10 @@ export async function revisar({ alertas, estados, dibujos, tz, g, now, ok, traer
   const act = lista.filter(a => a.active && !(a.exp && a.exp < now) && !est(a).done);
   if (!act.length) return { avisos, cambios };
 
-  const cierre = Math.floor(now / tfms) * tfms;   // aproximado para la semana, que empieza el lunes: abajo se compara con las velas reales
+  const cierre = M.abreVela(now, tf), cierra = (b) => M.cierraVela(b.t, tf);
   const nivel = (a) => a.src === 'price' && (M.isCh(a.op) || M.isMov(a.op) || a.rtype !== 'series');
   // con el cierre de vela sólo hay trabajo cuando cerró una nueva
-  const toca = act.filter(a => a.trig !== 'close' || est(a).seen < cierre || tf === '1w');
+  const toca = act.filter(a => a.trig !== 'close' || est(a).seen < cierre);
   if (!toca.length) return { avisos, cambios };
   const atras = Math.min(40, Math.ceil((now - Math.min(...toca.map(a => est(a).seen))) / tfms) + 1);
   const largo = toca.every(nivel) ? Math.max(3, atras + 2, ...toca.map(a => M.isMov(a.op) ? atras + (a.bars || 1) + 2 : 0)) : 700;
@@ -73,7 +83,7 @@ export async function revisar({ alertas, estados, dibujos, tz, g, now, ok, traer
     // velas que cerraron desde la última revisión
     let visto = est(a).seen;
     for (let i = Math.max(1, n - 41); i < n; i++) {
-      const ct = ctx.B[i].t + tfms; if (ct <= est(a).seen || ct > now) continue;
+      const ct = cierra(ctx.B[i]); if (ct <= est(a).seen || ct > now) continue;
       visto = Math.max(visto, ct);
       if (!puede(a, ctx.B[i])) continue;
       const r = M.evalAt(a, ctx, i); if (r) disparar(a, ctx.B[i], r === true ? {} : r);
@@ -82,13 +92,13 @@ export async function revisar({ alertas, estados, dibujos, tz, g, now, ok, traer
     if (a.trig === 'close') continue;
     // la vela en curso
     const viva = ctx.B[n - 1];
-    if (viva.t + tfms > now && puede(a, viva)) { const r = M.evalAt(a, ctx, n - 1); if (r) disparar(a, viva, r === true ? {} : r); }
+    if (cierra(viva) > now && puede(a, viva)) { const r = M.evalAt(a, ctx, n - 1); if (r) disparar(a, viva, r === true ? {} : r); }
     // si el precio tocó el nivel y volvió entre una revisión y otra: máximo y mínimo de cada minuto
     if (!nivel(a)) continue;
     for (const m of m1 || B.slice(-60)) {
       if (m.t + 6e4 <= desde || m.t < est(a).armed) continue;
       let i = n - 1; while (i > 0 && ctx.B[i].t > m.t) i--;
-      if (i < 1 || m.t >= ctx.B[i].t + tfms) continue;
+      if (i < 1 || m.t >= cierra(ctx.B[i])) continue;
       const c0 = ctx.d.c[i];
       for (const p of [m.h, m.l]) {
         if (!puede(a, ctx.B[i])) break;
