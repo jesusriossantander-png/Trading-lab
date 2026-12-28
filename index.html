@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 6, "dia": "2026-12-28", "cambios": ["Todas las temporalidades de TradingView: tics, segundos, minutos, horas, meses y rangos", "Añadir intervalo personalizado: 7m, 90m, 2 semanas o el que quieras", "En PC, las favoritas van en la barra y la flecha abre la lista completa", "En el celular, letras y números del mismo tamaño que en la app de TradingView"]},
   {"v": 5, "dia": "2026-12-25", "cambios": ["Al tocar Estrategia en el gráfico aparecen sus opciones, igual que en Vol", "Se puede ocultar, configurar, quitar del gráfico o ver los resultados"]},
   {"v": 4, "dia": "2026-12-25", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
   {"v": 3, "dia": "2026-12-25", "cambios": ["La fecha de la cruz se ve como en TradingView: mié 23 Dic '26   13:00"]},
@@ -643,7 +644,7 @@ body.cel:has(>#tester:not(.collapsed)) .celtools{display:none}
 .celbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:66px;padding:0 12px}
 .celcap{display:flex;align-items:center;min-width:0;height:48px;padding:0 6px;border-radius:24px;background:#000}
 .celcap+.celcap{flex:none}
-.celcap button{position:relative;flex:none;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:15px;font-weight:600}
+.celcap button{position:relative;flex:none;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:11px;font-weight:500}
 .celcap button[aria-pressed="true"]{color:var(--blue)}
 .celcap .celsim{flex:0 1 auto;min-width:0;gap:9px;padding:0 6px 0 0}
 .celsim span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -668,8 +669,8 @@ body.cel.solo .celtools{position:relative;z-index:8}
 .celrueda[hidden]{display:none}
 .celrueda::before{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:var(--paso);transform:translateX(-50%);border-radius:22px;background:#3d3d3d}
 .celrueda div{position:absolute;left:50%;top:0;height:100%;display:flex;will-change:transform}
-.celrueda span{flex:none;width:var(--paso);padding:0 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
-.celrueda span b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.celrueda span{flex:none;width:var(--paso);padding:0 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:500;color:var(--muted)}
+.celrueda span b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .celrueda span.on{color:var(--text)}
 .celrueda .celava{width:28px;height:28px;font-size:13px}
 /* en el celular las herramientas de dibujo están en su hoja */
@@ -679,7 +680,7 @@ body.cel:not(.antes) .drawbar{display:none!important}
 body.cel.antes .celtools{position:relative;z-index:8;border-top:1px solid var(--line);background:var(--bg);padding-bottom:0}
 body.cel.antes .celbar{gap:0;height:46px;padding:0 6px}
 body.cel.antes .celcap{display:contents}
-body.cel.antes .celcap button{display:flex;flex:1;min-width:0;height:46px}
+body.cel.antes .celcap button{display:flex;flex:1;min-width:0;height:46px;font-size:15px;font-weight:600}
 body.cel.antes .celcap .celsim{flex:0 1 auto;flex-direction:row-reverse;gap:7px;padding:0 10px;font-size:16px}
 body.cel.antes .celcap .celsim .celava{width:7px;height:7px;font-size:0;background:var(--muted)!important}
 body.cel.antes .celcap .celsim .celava::after{display:none}
@@ -695,8 +696,8 @@ body.cel .drawsel{top:auto;bottom:34px}
 body.cel .resetview{left:auto;right:84px;bottom:36px;transform:none;opacity:1;background:var(--panel)}
 body.cel .drawsel:not([hidden])~.resetview{display:none}
 /* leyenda: símbolo y precio; al tocar una vela aparecen apertura, máximo y mínimo */
-body.cel .legend .ttl{font-size:14px;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.cel .legend .ohlc{flex:1 0 100%;font-size:12px}
+body.cel .legend{font-size:13px} body.cel .legend .ttl{font-size:16px;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cel .legend .ohlc{flex:1 0 100%;font-size:13px} body.cel.cruz .legend .ohlc{font-size:12px}
 body.cel:not(.cruz) .legend .ohlc span:nth-child(-n+3),body.cel:not(.cruz) .legend .ohlc b{display:none}
 body.cel .legend .ttl .celava{display:inline-flex;width:20px;height:20px;margin-right:7px;font-size:11px;vertical-align:-4px}
 .acts svg{width:20px;height:20px}
@@ -783,18 +784,18 @@ body.cel .hoja:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:
 .hoja h2{font-size:18px;margin:4px 0 12px}
 .hoja h3{font-size:13px;font-weight:400;color:var(--muted);margin:16px 0 8px}
 .celgrilla{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.celgrilla button{min-width:0;height:44px;background:var(--panel2);border:0;border-radius:8px;font-size:15px;padding:0 2px}
+.celgrilla button{min-width:0;height:44px;background:var(--panel2);border:0;border-radius:8px;font-size:13px;padding:0 2px}
 .celgrilla button[aria-pressed="true"]{background:var(--text);color:#0f0f0f;font-weight:600}
 .celgrilla.gr button{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
 .celgrilla.gr svg{width:24px;height:24px}
-.hoja .cab{position:sticky;top:-22px;z-index:2;margin:-22px -16px 0;padding:22px 16px 6px;background:var(--panel)}
+.hoja .cab{position:sticky;top:-23px;z-index:2;margin:-22px -16px 0;padding:22px 16px 6px;background:var(--panel)}
 .hoja .cab::before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;border-radius:2px;background:#5a5a5a}
-.hoja h2{font-size:20px;margin:8px 0 14px}
-.hoja h4{font-size:12px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+.hoja h2{font-size:16px;font-weight:500;margin:8px 0 14px}
+.hoja h4{font-size:11px;font-weight:500;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
 .hoja hr{border:0;border-top:1px solid var(--line);margin:16px -16px}
 .celfl{display:flex;gap:8px;margin:0 -16px;padding:0 16px;overflow:auto hidden;scrollbar-width:none}
-.celfl button{flex:none;height:44px;min-width:66px;padding:0 12px;background:var(--panel2);border:0;border-radius:10px;font-size:15px}
-.celcats button{min-width:0;height:36px;background:none;color:var(--muted);font-size:14px;font-weight:600}
+.celfl button{flex:none;height:48px;min-width:64px;padding:0 12px;background:var(--panel2);border:0;border-radius:12px;font-size:13px}
+.celcats button{min-width:0;height:36px;background:none;color:var(--muted);font-size:13px;font-weight:500}
 .celcats button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
 .celbus{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:12px;padding:0 14px;border-radius:12px;background:var(--panel2)}
 .celbus input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-size:16px}
@@ -802,26 +803,43 @@ body.cel .hoja:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:
 .celmos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 .celmos>*{position:relative;grid-column:span 2;min-width:0}
 .celmos>.m{grid-column:span 3} .celmos>.g{grid-column:span 6}
-.celmos button:not(.est){width:100%;height:100%;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 6px;background:var(--panel2);border:0;border-radius:12px;font-size:13px;line-height:1.2}
+.celmos button:not(.est){width:100%;height:100%;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 6px;background:var(--panel2);border:0;border-radius:12px;font-size:10px;letter-spacing:.3px;line-height:1.2}
 .celmos button:not(.est) svg{width:26px;height:26px}
 .celmos button[aria-pressed="true"]:not(.est){background:var(--text);color:#0f0f0f}
 .celmos button:disabled{opacity:.4}
 .celmos .llave button:not(.est){border:1px solid #4a4a4a} .celmos .llave button:not([aria-pressed="true"]){background:none}
 body.cel:has(:is(.hoja,.celrueda):not([hidden])) .inst{display:none}
-@media (max-width:359px){body.cel .celtfs{grid-template-columns:repeat(3,1fr)} .celbar{gap:6px;padding:0 6px} .celcap button{min-width:42px} .celcap .celsim{gap:6px} .celcap .celsim .celava{width:28px;height:28px}}
+@media (max-width:359px){.celbar{gap:6px;padding:0 6px} .celcap button{min-width:42px} .celcap .celsim{gap:6px} .celcap .celsim .celava{width:28px;height:28px}}
 body.cel .hoja.alta:not([hidden]){height:82%}
 .celint{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;width:calc(100% + 32px);margin:16px -16px -18px;padding:14px 16px;background:var(--panel);border:0;border-top:1px solid var(--line);font-size:15px;text-align:left}
 .celint span{flex:1} .celint svg{width:24px;height:24px}
 .celint i{flex:none;width:52px;height:28px;padding:3px;border-radius:14px;background:#4a4a4a} .celint i::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#000;transition:transform .15s}
 .celint[aria-checked="true"] i{background:#fff} .celint[aria-checked="true"] i::after{transform:translateX(24px)}
-.celmos.borde button{min-height:62px;background:none;border:1px solid #4a4a4a;gap:5px;font-size:12px}
+.celmos.borde button{min-height:62px;background:none;border:1px solid #4a4a4a;gap:5px;font-size:10px}
 .celmos .op button{border:1.500px solid transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(90deg,#e0567f,#a35ad0,#4a7bea) border-box}
 .celmos .punto{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--down)}
 .est{position:absolute;top:0;right:0;width:36px;height:34px;padding:0;background:none;border:0;color:#6a6a6a}
 .est svg{width:17px;height:17px;display:block;margin:auto} .est[aria-pressed="true"]{color:#f7a033} .est[aria-pressed="true"] path{fill:currentColor}
-.celtfs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.celtfs>div{position:relative} .celtfs>div>button:first-child{width:100%;height:50px;background:var(--panel2);border:0;border-radius:10px;font-size:15px}
-.celtfs>div>button:first-child[aria-pressed="true"]{background:var(--text);color:#0f0f0f;font-weight:600}
+.celtfs>div{position:relative;flex:none} .celtfs>div>button:first-child{width:auto;min-width:64px;height:48px;padding:0 17px;border-radius:12px;font-size:13px}
+.celtfs>div>button:first-child[aria-pressed="true"]{background:var(--text);color:#0f0f0f}
+.celtfs>div>button.no,#tfMenu .no{opacity:.4}
+.celtfs .est{min-width:0;width:26px;height:26px;padding:0;background:none;border-radius:0} .celtfs .est svg{width:14px;height:14px}
+.celtfs .qui{position:absolute;top:0;left:0;min-width:0;width:26px;height:26px;padding:0;background:none;color:var(--muted);font-size:15px;line-height:1}
+.celtfs>div:has(.qui)>button:first-child{min-width:76px}
+.hoja hr.corta{margin:14px -16px 14px 0} .hoja.htf h4{margin:14px 0 8px} body.cel .hoja.htf:not([hidden]){padding-bottom:0}
+.celpie{position:sticky;bottom:0;z-index:2;margin:18px -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.celpie button{width:100%;height:48px;border:0;border-radius:24px;background:#fff;color:#0f0f0f;font-size:13px;font-weight:500}
+.tfl{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px} .tfl .txt{width:160px;margin:0} #tfErr{color:var(--down);margin:0} #tfErr:empty{display:none}
+/* lista de temporalidades de la PC */
+#tfMenu{position:fixed;z-index:40;width:260px;overflow:auto;padding:6px 0;background:var(--panel);border:1px solid #3d3d3d;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.6);font-size:14px;scrollbar-width:thin}
+#tfMenu[hidden]{display:none} #tfMenu hr{border:0;border-top:1px solid #3d3d3d;margin:6px 0}
+#tfMenu button{background:none;border:0;text-align:left} #tfMenu .mas{width:100%;height:34px;padding:0 12px} #tfMenu .mas b{margin-right:6px;font-weight:400}
+#tfMenu .tit{display:flex;align-items:center;justify-content:space-between;width:100%;height:28px;padding:0 12px;color:var(--muted);font-size:11px;text-transform:uppercase} #tfMenu .tit[aria-expanded="false"] svg{transform:rotate(180deg)}
+#tfMenu .it{display:flex;align-items:center;height:32px;padding-right:8px} #tfMenu .it>button:first-child{flex:1;height:100%;padding:0 12px}
+#tfMenu :is(.it,.mas,.tit):hover{background:var(--panel2)} #tfMenu .it.on{background:var(--text);color:#0f0f0f}
+#tfMenu .ic{flex:none;width:26px;height:26px;padding:0;text-align:center;color:var(--muted)} #tfMenu .ic svg{display:block;width:17px;height:17px;margin:auto}
+#tfMenu .est2[aria-pressed="false"]{opacity:0} #tfMenu .it:hover .est2,#tfMenu .est2:focus-visible{opacity:1} #tfMenu .est2[aria-pressed="true"]{color:#f7a033} #tfMenu .est2[aria-pressed="true"] path{fill:currentColor}
+@media (hover:none){#tfMenu .est2[aria-pressed="false"]{opacity:.6}}
 /* lo que ya existía, a pantalla completa y con la forma de las hojas */
 body.cel .drawer{width:100%;box-shadow:none;background:var(--bg)}
 body.cel .dhead{border:0;padding:12px 8px 8px 16px} body.cel .dhead h2{font-size:22px} body.cel .dhead .x,body.cel .tvhead .x{font-size:26px;width:44px;height:44px}
@@ -1141,6 +1159,9 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <div class="tvlist" id="openList"></div>
   </div>
 </div>
+<div class="tvdlg" id="tfDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="tfT" novalidate><b id="tfT">Añadir intervalo personalizado</b>
+  <label class="tfl">Tipo<select class="txt" id="tfTipo"></select></label><label class="tfl">Intervalo<input class="txt" id="tfNum" type="number" inputmode="numeric" min="1" step="1" value="7"></label><p id="tfTope"></p><p id="tfErr" role="alert"></p>
+  <div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="tfNo">Cancelar</button><button class="btn">Añadir</button></div></form></div>
 <div class="tvdlg" id="askDlg" style="z-index:60" hidden><form class="askbox" role="dialog" aria-modal="true" aria-labelledby="askT"><b id="askT"></b><p id="askP"></p><input class="txt" id="askIn" autocomplete="off" aria-labelledby="askT"><div class="datarow" style="margin:14px 0 0"><button type="button" class="btn ghost" id="askNo">Cancelar</button><button class="btn" id="askOk">Aceptar</button></div></form></div>
 <section class="inst" id="instBox" aria-labelledby="instT" hidden></section>
 <section class="inst" id="notiBox" aria-labelledby="notiT" hidden></section>
@@ -1691,6 +1712,7 @@ function runBacktest(bars, sig, cfg) {
    dentro de la vela) más margen, apalancamiento y liquidación (margen aislado).
    o: { startT, endT, endReason, nowT, tfms, capital, marginMode: 'pct'|'usdt', marginPct, marginUsdt, lev, commissionPct, direction, mmr } */
 function runLeveraged(bars, sig, o) {
+  const cierre = o.cierre || ((t) => t + o.tfms);
   const n = bars.length, fee = (o.commissionPct || 0) / 100, mmr = o.mmr ?? 0.005, lev = Math.max(1, o.lev || 1);
   let bal = o.capital, pos = null, pending = null, peak = bal, maxDD = 0, maxDDpct = 0, fees = 0, broke = false;
   const trades = [], curve = [];
@@ -1763,7 +1785,7 @@ function runLeveraged(bars, sig, o) {
   let firstIdx = -1;
   for (let i = 0; i < n; i++) {
     const b = bars[i];
-    if (b.t + o.tfms <= o.startT) continue;          // vela anterior al inicio de la sesión
+    if (cierre(b.t) <= o.startT) continue;          // vela anterior al inicio de la sesión
     if (firstIdx < 0) firstIdx = i;
     if (b.t >= endT) { if (pos) close(i, b.o, o.endReason || 'Fin del período', endT); pending = null; break; }
     if (pending && !broke) {
@@ -1778,8 +1800,8 @@ function runLeveraged(bars, sig, o) {
       if (ns && typeof ns === 'object') { lbl = ns.label || lbl; ns = ns.price; }
       if (TA.isNum(ns) && (pos.sl === null || (pos.side === 1 ? ns > pos.sl : ns < pos.sl))) { pos.sl = ns; pos.trailed = true; pos.slLabel = lbl; } }
     if (pos && sig.orders) nuevasOrdenes(pos, sig.orders(i, pos.side));
-    const closed = i < n - 1 && b.t + o.tfms <= Math.min(endT, o.nowT) && b.t >= o.startT - o.tfms;
-    if (closed && !broke && b.t + o.tfms > o.startT) {
+    const closed = i < n - 1 && cierre(b.t) <= Math.min(endT, o.nowT) && b.t >= o.startT - o.tfms;
+    if (closed && !broke && cierre(b.t) > o.startT) {
       let le = allowLong && sig.longEntry(i), se = allowShort && sig.shortEntry(i);
       const dist = (fn) => { if (!fn) return null; const v = fn(i); return TA.isNum(v) && v > 0 ? v : null; };
       const base = { ref: b.c, sl: dist(sig.stopDist), tp: dist(sig.tpDist), tpPct: sig.tpPct, slPct: sig.slPct };
@@ -2396,7 +2418,7 @@ const Pine = (() => {
     'math.pi': 'Math.PI', 'math.e': 'Math.E', 'math.phi': '1.618033988749895', 'math.rphi': '0.618033988749895', last_bar_index: 'R.n1', last_bar_time: 'R.t[R.n1]', timenow: 'R.t[R.n1]', time_close: '(R.t[R.i]+R.ms)', time_tradingday: 'R.t[R.i]',
     'barstate.isfirst': '(R.i===0)', 'barstate.islast': '(R.i===R.n1)', 'barstate.isconfirmed': 'true', 'barstate.ishistory': 'true', 'barstate.isrealtime': 'false', 'barstate.isnew': 'true', 'barstate.islastconfirmedhistory': '(R.i===R.n1-1)',
     'syminfo.mintick': 'R.tick', 'syminfo.pointvalue': '1', 'syminfo.ticker': 'R.sym', 'syminfo.tickerid': 'R.sym', 'syminfo.root': 'R.sym', 'syminfo.description': 'R.sym', 'syminfo.prefix': '""', 'syminfo.type': '"crypto"', 'syminfo.session': '"24x7"', 'syminfo.timezone': '"Etc/UTC"', 'syminfo.currency': '"USDT"', 'syminfo.basecurrency': 'R.sym.replace(/USDT.*$/,"")', 'syminfo.minmove': '1', 'syminfo.pricescale': '(1/R.tick)', 'syminfo.volumetype': '"base"',
-    'timeframe.period': 'R.tf', 'timeframe.main_period': 'R.tf', 'timeframe.multiplier': '(parseInt(R.tf)||1)', 'timeframe.isintraday': '(R.ms<864e5)', 'timeframe.isminutes': '(R.ms<864e5)', 'timeframe.isseconds': 'false', 'timeframe.isticks': 'false', 'timeframe.isdaily': '(R.ms>=864e5&&R.ms<6048e5)', 'timeframe.isweekly': '(R.ms>=6048e5&&R.ms<2592e6)', 'timeframe.ismonthly': '(R.ms>=2592e6)', 'timeframe.isdwm': '(R.ms>=864e5)',
+    'timeframe.period': 'R.tf', 'timeframe.main_period': 'R.tf', 'timeframe.multiplier': '(parseInt(R.tf)||1)', 'timeframe.isintraday': '(R.ms<864e5)', 'timeframe.isminutes': '(R.ms>=6e4&&R.ms<864e5)', 'timeframe.isseconds': '(R.ms<6e4)', 'timeframe.isticks': 'false', 'timeframe.isdaily': '(R.ms>=864e5&&R.ms<6048e5)', 'timeframe.isweekly': '(R.ms>=6048e5&&R.ms<2592e6)', 'timeframe.ismonthly': '(R.ms>=2592e6)', 'timeframe.isdwm': '(R.ms>=864e5)',
     'session.ismarket': 'true', 'session.isfirstbar': '(R.i===0||F.dia(R,R.i)!==F.dia(R,R.i-1))', 'session.islastbar': 'false', 'session.ispremarket': 'false', 'session.ispostmarket': 'false', 'chart.fg_color': '"#d1d4dc"', 'chart.bg_color': '"#131722"', 'chart.is_standard': 'true', 'chart.is_heikinashi': 'false', 'chart.is_renko': 'false', 'chart.left_visible_bar_time': 'R.t[0]', 'chart.right_visible_bar_time': 'R.t[R.n1]',
     'line.all': 'R.dib.filter(x=>x.$t==="line")', 'label.all': 'R.dib.filter(x=>x.$t==="label")', 'box.all': 'R.dib.filter(x=>x.$t==="box")',
     ...Object.fromEntries(['equity', 'netprofit', 'openprofit', 'initial_capital', 'closedtrades', 'opentrades', 'wintrades', 'losstrades', 'grossprofit', 'grossloss', 'position_entry_name', 'max_drawdown', 'netprofit_percent', 'openprofit_percent', 'eventrades', 'account_currency'].map(k => ['strategy.' + k, `R.op.v(${JSON.stringify(k)})`])),
@@ -2629,7 +2651,7 @@ const Pine = (() => {
   }
   const es = (code) => /^\s*\/\/\s*@version\s*=/m.test(code || '') || /^\s*(?:indicator|study|strategy)\s*\(/m.test(code || '');
   function meta(d, m = {}) {
-    let ms = m.ms; if (!ms) { const x = []; for (let i = Math.max(1, d.t.length - 60); i < d.t.length; i++) x.push(d.t[i] - d.t[i - 1]); x.sort((a, b) => a - b); ms = x[Math.floor(x.length / 4)] || 36e5; }
+    let ms = m.ms; if (!ms) { const x = []; for (let i = Math.max(1, d.t.length - 60); i < d.t.length; i++) x.push(d.t[i] - d.t[i - 1]); x.sort((a, b) => a - b); ms = x[Math.floor(x.length / 4)] || 36e5; if (ms >= 2419e6) ms = Math.max(1, Math.round(ms / 2629746e3)) * 2592e6; ms = Math.max(1e3, ms); }   // los meses no duran todos lo mismo
     const p = d.c[d.c.length - 1] || 1; return { sym: 'BTCUSDT', dp: p >= 1000 ? 2 : p >= 10 ? 3 : p >= 1 ? 4 : p >= 0.01 ? 5 : 8, ...m, ms };
   }
   const specs = (K) => K.inputs.map(x => ({ key: x.key, dv: x.dv, label: x.label, opts: x.opts || null, ...(typeof x.dv === 'number' && !x.ent ? { dec: true } : {}) }));
@@ -2838,7 +2860,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'celAntes', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['symCache', 'tfCerrados', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'celAntes', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -3084,11 +3106,53 @@ const store = {
 // pedirle al navegador que no borre los datos de esta página para liberar espacio
 try { navigator.storage && navigator.storage.persist && navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch {}
 const TZ = -new Date().getTimezoneOffset() * 60;           // el gráfico muestra hora local
-const toCT = (t) => Math.floor(t / 1000) + TZ;
+const toCT = (t) => t / 1000 + TZ;                         // con decimales: en tics y rangos hay varias velas por segundo
 const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-const TFS = [['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H'], ['4h', '4H'], ['1d', '1D'], ['1w', '1S']];
+/* ---------- Temporalidades ----------
+   Número y unidad: T tics, s segundos, m minutos, h horas, d días, w semanas, M meses, R rangos. "7m" o "2w" también valen.
+   La fuente da algunas ya hechas; las demás se arman con velas más chicas o con las operaciones (ver Velas). */
+/* motor:inicio */
+const TF_MS = { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5, M: 2592e6 }, TF_LETRA = { h: 'H', d: 'D', w: 'S' };
+const TFG = [['Tics', ['1T', '10T', '100T', '1000T']], ['Segundos', ['1s', '5s', '10s', '15s', '30s', '45s']], ['Minutos', ['1m', '2m', '3m', '5m', '10m', '15m', '30m', '45m']],
+  ['Horas', ['1h', '2h', '3h', '4h']], ['Días', ['1d', '1w', '1M', '3M', '6M', '12M']], ['Rangos', ['1R', '10R', '100R', '1000R']]];
+const tfPartes = (() => { const C = new Map(); return (tf) => { if (!C.has(tf)) { const m = /^([1-9]\d{0,5})([TsmhdwMR])$/.exec(tf || ''); C.set(tf, m && { n: +m[1], u: m[2] }); } return C.get(tf); }; })();
+// duración en milisegundos (un mes cuenta como 30 días); los tics y los rangos no tienen
+const TFMS = new Proxy({}, { get: (_, tf) => { const p = typeof tf === 'string' && tfPartes(tf); return p && TF_MS[p.u] ? p.n * TF_MS[p.u] : undefined; } });
+const tfLbl = (tf) => { const p = tfPartes(tf); return p ? p.n + (TF_LETRA[p.u] || p.u) : String(tf); };
+// apertura de la vela que contiene ese momento: las de horas o menos arrancan de nuevo cada día (UTC), las semanas el lunes y los meses el 1
+function abreVela(t, tf) {
+  const p = tfPartes(tf), ms = TFMS[tf], dia = Math.floor(t / 864e5) * 864e5;
+  if (p.u === 'M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / p.n) * p.n, 1); }
+  return p.u === 'w' ? Math.floor((t - 3456e5) / ms) * ms + 3456e5 : p.u === 'd' ? Math.floor(t / ms) * ms : dia + Math.floor((t - dia) / ms) * ms;
+}
+// cierre de la vela que abre en t
+function cierraVela(t, tf) {
+  const p = tfPartes(tf), ms = TFMS[tf];
+  if (p.u === 'M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), Math.min(12, (Math.floor(d.getUTCMonth() / p.n) + 1) * p.n), 1); }
+  return p.u === 'd' || p.u === 'w' ? t + ms : Math.min(t + ms, (Math.floor(t / 864e5) + 1) * 864e5);
+}
+// velas más chicas juntadas en velas de tf
+function agrupar(bars, tf) {
+  const G = []; let g = null;
+  for (const b of bars) {
+    const t = abreVela(b.t, tf);
+    if (!g || g.t !== t) G.push(g = { ...b, t }); else { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
+  }
+  return G;
+}
+// la temporalidad más grande de las que da la fuente con la que se puede armar tf, o null
+function baseDe(tf, dadas) {
+  const p = tfPartes(tf); if (!p || !TF_MS[p.u]) return null;
+  if (dadas.includes(tf)) return tf;
+  if (p.u === 'M') return dadas.includes('1M') ? '1M' : '1d';
+  if (p.u === 'd' || p.u === 'w') return '1d';
+  return dadas.filter(x => /[smh]$/.test(x) && TFMS[tf] % TFMS[x] === 0 && 864e5 % TFMS[x] === 0).sort((a, b) => TFMS[b] - TFMS[a])[0] || null;
+}
+/* motor:fin */
+const TFS = TFG.flatMap(g => g[1].map(v => [v, tfLbl(v)]));
+const conSeg = (tf) => /[TsR]$/.test(tf);   // velas de menos de un minuto: el eje muestra los segundos
 const SYMBOLS = ['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','TONUSDT','ATOMUSDT','NEARUSDT','APTUSDT','ARBUSDT','OPUSDT','SUIUSDT','POLUSDT','UNIUSDT','AAVEUSDT','INJUSDT','PEPEUSDT','SHIBUSDT','ETHBTC','BTCUSDC'];
 const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'TRY', 'BRL', 'ARS', 'MXN', 'JPY', 'PLN', 'ZAR', 'COP', 'UAH', 'RON', 'CZK', 'IDR', 'TUSD', 'USD1', 'DAI'];
 const REST = ['https://data-api.binance.vision', 'https://api.binance.com'];
@@ -3146,7 +3210,7 @@ const Fuentes = (() => {
     const memo = {};
     return {
       async klines(sym, tf, total) {
-        const ms = tf === '1M' ? 30 * 864e5 : TFMS[tf], n = Math.min(total, 5000), now = Date.now(); let t0 = now - n * ms, out = [];
+        const ms = TFMS[tf], n = Math.min(total, 5000), now = Date.now(); let t0 = now - n * ms, out = [];
         for (let k = 0; k < 12; k++) {
           const r = await info({ type: 'candleSnapshot', req: { coin: coin(sym), interval: tf, startTime: Math.floor(t0), endTime: now } });
           if (!Array.isArray(r) || !r.length) break;
@@ -3187,7 +3251,7 @@ const Fuentes = (() => {
 
   /* Bybit: contratos lineales de divisas, acciones, ETF y materias primas */
   const BY = (() => {
-    const API = 'https://api.bybit.com/v5/market/', IV = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W', '1M': 'M' };
+    const API = 'https://api.bybit.com/v5/market/', IV = { '1m': '1', '3m': '3', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '2h': '120', '4h': '240', '6h': '360', '12h': '720', '1d': 'D', '1w': 'W', '1M': 'M' };
     const get = async (p) => { const j = await pedir(API + p); if (j.retCode) throw new Error(j.retMsg); return j.result; };
     const fila = (t) => ({ last: num(t.lastPrice), chg: num(t.price24hPcnt) * 100, d: num(t.lastPrice) - num(t.prevPrice24h), h: num(t.highPrice24h), l: num(t.lowPrice24h), v: num(t.turnover24h) });
     return {
@@ -3249,7 +3313,7 @@ const Fuentes = (() => {
 
   /* Twelve Data: cada persona usa su propia clave gratuita (8 pedidos por minuto y 800 por día). La clave queda sólo en este navegador */
   const TD = (() => {
-    const IV = { '1m': '1min', '5m': '5min', '15m': '15min', '30m': '30min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week', '1M': '1month' };
+    const IV = { '1m': '1min', '5m': '5min', '15m': '15min', '30m': '30min', '45m': '45min', '1h': '1h', '2h': '2h', '4h': '4h', '1d': '1day', '1w': '1week', '1M': '1month' };
     const clave = () => store.get('tdKey', ''), sent = []; let cola = Promise.resolve();
     const hoy = () => new Date().toISOString().slice(0, 10), usados = () => { const u = store.get('tdUse', {}); return u.d === hoy() ? u.n : 0; };
     // de a 8 créditos por minuto: lo que no entra espera su turno
@@ -3316,14 +3380,15 @@ const Fuentes = (() => {
 
 /* Gráfico incrustado de TradingView, encima del propio, para los símbolos TV: */
 const TVGraf = (() => {
+  const IV_TV = (tf) => { const p = tfPartes(tf); return !p || /[TsR]/.test(p.u) ? '1' : p.u === 'm' ? String(p.n) : p.u === 'h' ? String(p.n * 60) : (p.n > 1 ? p.n : '') + p.u.toUpperCase(); };
   const SOLO_DIA = /^TV:(XETR|FWB|MIL|SIX|SSE|SZSE|BSE|IDX|GPW):/;   // bolsas que incrustadas sólo dan velas diarias
-  const IV = { '1m': '1', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }; let box = null, actual = '';
+  let box = null, actual = '';
   function show(sym, tf) {
     if (!box) { box = document.createElement('div'); box.id = 'tvGraf'; $('#charts').appendChild(box); }
     const k = sym + '|' + tf; box.hidden = false; if (k === actual) return; actual = k;
     box.innerHTML = '<div class="tvnota">Gráfico de TradingView, sólo para mirar: tus indicadores, dibujos, alertas y backtest no se aplican.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://es.tradingview.com/" rel="noopener nofollow" target="_blank">Gráfico de TradingView</a></div></div>';
     const s = document.createElement('script'); s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
-    s.textContent = JSON.stringify({ autosize: true, symbol: sym.slice(3), interval: SOLO_DIA.test(sym) && !/^1[dw]$/.test(tf) ? 'D' : IV[tf] || '60', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC', theme: 'dark', style: '1', locale: 'es', allow_symbol_change: true, hide_side_toolbar: esCel(), save_image: false, calendar: false, support_host: 'https://www.tradingview.com' });
+    s.textContent = JSON.stringify({ autosize: true, symbol: sym.slice(3), interval: SOLO_DIA.test(sym) && !/[dwM]$/.test(tf) ? 'D' : IV_TV(tf), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC', theme: 'dark', style: '1', locale: 'es', allow_symbol_change: true, hide_side_toolbar: esCel(), save_image: false, calendar: false, support_host: 'https://www.tradingview.com' });
     s.onerror = () => { actual = ''; box.firstChild.textContent = 'No se pudo cargar el gráfico de TradingView. Revisá la conexión o si el navegador bloquea contenido de otros sitios.'; };
     box.lastChild.appendChild(s);
   }
@@ -3406,7 +3471,9 @@ function groupBars(d, per) {
 /* Datos que no están en las velas del gráfico: futuros de Binance (interés abierto, posiciones…) y otros pares */
 const Ext = (() => {
   const C = {}, REFRESH = 6e4, rebuild = debounce(() => buildIndicators(), 60);
-  const PER = { '1m': '5m', '1w': '1d' };
+  // períodos en los que Binance da las estadísticas de futuros: el mayor que no se pasa del gráfico
+  const PERS = ['5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d'], per = (tf) => PERS.filter(x => TFMS[x] <= TFMS[tf]).pop() || '5m';
+  const KTF = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '1w', '1M'];
   const FD = { oi: ['openInterestHist', 'sumOpenInterest'], lsa: ['globalLongShortAccountRatio', 'longShortRatio'], tta: ['topLongShortAccountRatio', 'longShortRatio'], ttp: ['topLongShortPositionRatio', 'longShortRatio'] };
   const KL = { mark: ['markPriceKlines', 'symbol'], index: ['indexPriceKlines', 'pair'], prem: ['premiumIndexKlines', 'symbol'] };
   async function pages(url, lim, max, timeOf) {
@@ -3418,9 +3485,9 @@ const Ext = (() => {
     return out;
   }
   async function load(kind, sym, tf, n) {
-    const s = baseSym(sym);
-    if (FD[kind]) { const [path, f] = FD[kind]; return (await pages(`/futures/data/${path}?symbol=${s}&period=${PER[tf] || tf}&limit=500`, 500, 6, x => x.timestamp)).map(x => [+x.timestamp, +x[f]]); }
-    if (KL[kind]) { const [path, q] = KL[kind]; return (await pages(`/fapi/v1/${path}?${q}=${s}&interval=${tf}&limit=1500`, 1500, Math.min(8, Math.ceil(n / 1500)), x => x[0])).map(x => [x[0], +x[4]]); }
+    const s = baseSym(sym); if (!TFMS[tf]) tf = '1m';   // en tics y rangos los otros datos van de a un minuto
+    if (FD[kind]) { const [path, f] = FD[kind]; return (await pages(`/futures/data/${path}?symbol=${s}&period=${per(tf)}&limit=500`, 500, 6, x => x.timestamp)).map(x => [+x.timestamp, +x[f]]); }
+    if (KL[kind]) { const [path, q] = KL[kind]; return (await pages(`/fapi/v1/${path}?${q}=${s}&interval=${baseDe(tf, KTF) || '1m'}&limit=1500`, 1500, Math.min(8, Math.ceil(n * (TFMS[tf] || 6e4) / TFMS[baseDe(tf, KTF) || '1m'] / 1500)), x => x[0])).map(x => [x[0], +x[4]]); }
     if (kind === 'fund') return (await pages(`/fapi/v1/fundingRate?symbol=${s}&limit=1000`, 1000, 3, x => x.fundingTime)).map(x => [+x.fundingTime, 100 * x.fundingRate]);
     if (kind === 'perp') return (await fetchKlines(s + '.P', tf, n)).map(b => [b.t, b.c]);
     if (kind === 'close') return (await fetchKlines(sym, tf, n)).map(b => [b.t, b.c]);
@@ -3887,10 +3954,9 @@ const mainColor = (inst) => { const l = inst.st?.l?.[inst.type === 'macd' ? 1 : 
 /* temporalidad propia: el indicador se calcula con velas de un período mayor y se lleva a las del gráfico */
 const Htf = (() => {
   const C = {}, memo = new WeakMap(), rebuild = debounce(() => { buildIndicators(); try { Multi.redraw(); } catch {} }, 60);
-  const open = (t, tf) => tf === '1w' ? (Math.floor((t / DAY + 3) / 7) * 7 - 3) * DAY : Math.floor(t / TFMS[tf]) * TFMS[tf];
   function group(d, tf) {
     const G = []; let g = null;
-    for (let i = 0; i < d.t.length; i++) { const t = open(d.t[i], tf); if (!g || g.t !== t) G.push(g = { t, first: d.t[i], o: d.o[i], h: d.h[i], l: d.l[i], v: 0, b: 0 }); g.h = Math.max(g.h, d.h[i]); g.l = Math.min(g.l, d.l[i]); g.c = d.c[i]; g.v += d.v[i]; g.b = g.b === null || d.b[i] === null ? null : g.b + d.b[i]; }
+    for (let i = 0; i < d.t.length; i++) { const t = abreVela(d.t[i], tf); if (!g || g.t !== t) G.push(g = { t, first: d.t[i], o: d.o[i], h: d.h[i], l: d.l[i], v: 0, b: 0 }); g.h = Math.max(g.h, d.h[i]); g.l = Math.min(g.l, d.l[i]); g.c = d.c[i]; g.v += d.v[i]; g.b = g.b === null || d.b[i] === null ? null : g.b + d.b[i]; }
     return G;
   }
   function bars(d, c, tf) {
@@ -3914,7 +3980,7 @@ const Htf = (() => {
     const H = r.d || (r.d = columns(r.bars)), ms = TFMS[c.tf], hs = TFMS[tf], n = d.t.length, idx = new Array(n), first = {}; let j = -1;
     for (let i = 0; i < n; i++) {
       while (j + 1 < H.t.length && H.t[j + 1] <= d.t[i]) j++;
-      const last = i === n - 1, end = d.t[i] + ms, closed = end >= (H.t[j] ?? 0) + hs && !(last && c.src !== 'csv' && Date.now() < end);
+      const last = i === n - 1, end = cierraVela(d.t[i], c.tf), closed = end >= (j < 0 ? 0 : cierraVela(H.t[j], tf)) && !(last && c.src !== 'csv' && Date.now() < end);
       idx[i] = j < 0 ? -1 : closed || (last && !wait) ? j : j - 1; if (idx[i] >= 0 && !(idx[i] in first)) first[idx[i]] = i;
     }
     const marks = (M) => M.filter(q => q.i in first).map(q => ({ ...q, i: first[q.i] })), k = Math.round(hs / ms);
@@ -3942,7 +4008,7 @@ const chartCtx = () => ({ sym: S.symbol, tf: S.tf, src: S.src });
 /* líneas y dibujos de un indicador con sus entradas, todavía sin el estilo elegido */
 function indCalc(inst, d, c, extra) {
   const def = IND[inst.type], x = inst.x || {}, own = x.tf && canTf(def), H = own ? Htf.get(d, c, x.tf, x.wait !== false) : null, dd = H && H.d || d;
-  let outs = def.calc(dd, inst.p, inst.color), X = null, note = own && TFMS[x.tf] < TFMS[c.tf] ? 'su temporalidad es menor que la del gráfico' : '';
+  let outs = def.calc(dd, inst.p, inst.color), X = null, note = !own ? '' : !TFMS[c.tf] ? 'en tics y rangos usa las velas del gráfico' : TFMS[x.tf] < TFMS[c.tf] ? 'su temporalidad es menor que la del gráfico' : '';
   if (x.sm && x.sm !== 'Ninguna') outs = smoothOuts(outs, x, dd);
   if (H && H.note) return { outs: outs.map(o => ({ ...o, data: o.data.map(() => null), marks: null, tail: null })), extra: null, note: H.note };
   if (extra && def.extra) X = def.extra(dd, inst.p, inst.color, outs) || {};
@@ -4026,7 +4092,7 @@ let built = new Map(), notes = new Map();   // lo último que dibujó cada indic
 // valores que se leen al lado del nombre: los secundarios, sólo si se cambiaron
 function instText(inst, sep = ' ') {
   const P = IND[inst.type].params, p = inst.p || {}, keys = [...Object.keys(P).filter(k => k in p), ...Object.keys(p).filter(k => !(k in P))];
-  const tf = inst.x?.tf && canTf(IND[inst.type]) ? [TFS.find(t => t[0] === inst.x.tf)?.[1]] : [];
+  const tf = inst.x?.tf && canTf(IND[inst.type]) ? [tfLbl(inst.x.tf)] : [];
   return [...keys.filter(k => typeof p[k] !== 'boolean' && !(P[k]?.[2]?.quiet && p[k] === P[k][1])).map(k => p[k]), ...tf].join(sep);
 }
 
@@ -4090,11 +4156,11 @@ const save = () => { ['symbol', 'tf', 'barsN', 'inds', 'strat', 'cfg', 'mode', '
 /* ---------- Gráficos ---------- */
 const chartOpts = (showTime, logo = false) => ({
   autoSize: true,
-  layout: { background: { type: 'solid', color: esCel() ? '#0f0f0f' : '#131722' }, textColor: '#b2b5be', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 11, attributionLogo: logo },
+  layout: { background: { type: 'solid', color: esCel() ? '#0f0f0f' : '#131722' }, textColor: '#b2b5be', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12, attributionLogo: logo },
   grid: { vertLines: { color: '#1c202b' }, horzLines: { color: '#1c202b' } },
   crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#758696', labelBackgroundColor: '#363a45' }, horzLine: { color: '#758696', labelBackgroundColor: '#363a45' } },
   rightPriceScale: { borderColor: '#2a2e39', minimumWidth: 72 },
-  timeScale: { borderColor: '#2a2e39', visible: showTime, timeVisible: true, secondsVisible: false, rightOffset: 8, barSpacing: 7 },
+  timeScale: { borderColor: '#2a2e39', visible: showTime, timeVisible: true, secondsVisible: conSeg(S.tf), rightOffset: 8, barSpacing: 7 },
   localization: { locale: 'es-AR' },
   handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
   handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
@@ -4198,7 +4264,6 @@ const nuevasFiguras = (vista) => ({
   },
 });
 let SHAPES = nuevasFiguras(() => principal); candle.attachPrimitive(SHAPES);
-const TFMS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
 function fmtLeft(ms) {
   const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60, z = (v) => String(v).padStart(2, '0');
   return d ? `${d}d ${z(hh)}:${z(mm)}` : hh ? `${z(hh)}:${z(mm)}:${z(ss)}` : `${z(mm)}:${z(ss)}`;
@@ -4208,7 +4273,7 @@ function fmtLeft(ms) {
 let lastCd = null;
 setInterval(() => {
   let txt = '';
-  if (D && D.c.length && S.src === 'binance' && TFMS[S.tf]) { const left = D.t[D.t.length - 1] + TFMS[S.tf] - Date.now(); if (left > 0) txt = fmtLeft(left); }
+  if (D && D.c.length && S.src === 'binance' && TFMS[S.tf]) { const left = cierraVela(D.t[D.t.length - 1], S.tf) - Date.now(); if (left > 0) txt = fmtLeft(left); }
   if ($('#rail').offsetParent) txt = '';   // en PC la cuenta regresiva va debajo del precio 
   if (txt !== lastCd) { lastCd = txt; candle.applyOptions({ title: txt }); }
 }, 1000);
@@ -4511,14 +4576,14 @@ const cruzY = new WeakMap();
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const dos = (n) => String(n).padStart(2, '0');
 const diaVela = (t, diaria) => new Date((diaria ? t - TZ : t) * 1000);
-function fechaEje(t, diaria) {
+function fechaEje(t, diaria, seg) {
   const x = diaVela(t, diaria), f = `${DIAS[x.getUTCDay()]} ${dos(x.getUTCDate())} ${MESES[x.getUTCMonth()]} '${dos(x.getUTCFullYear() % 100)}`;
-  return diaria ? f : `${f}   ${dos(x.getUTCHours())}:${dos(x.getUTCMinutes())}`;
+  return diaria ? f : `${f}   ${dos(x.getUTCHours())}:${dos(x.getUTCMinutes())}${seg ? ':' + dos(x.getUTCSeconds()) : ''}`;
 }
 // velas de un día o más: el menor de los últimos saltos, porque entre dos velas de una acción puede haber un fin de semana
 const velasDiarias = () => { const t = D ? D.t.slice(-6) : []; return t.length > 1 && Math.min(...t.slice(1).map((x, i) => x - t[i])) >= DAY; };
 // la etiqueta de la librería es cuadrada y va pegada al eje: se apaga y se pinta ésta en su lugar
-function fechaCruz(ch, serie, diaria) {
+function fechaCruz(ch, serie, diaria, seg) {
   let t, prim = null;
   ch.applyOptions({ crosshair: { vertLine: { labelVisible: false } }, timeScale: { tickMarkFormatter: (x, tipo) => tipo === LW.TickMarkType.Month ? MESES[diaVela(x, diaria()).getUTCMonth()] : tipo === LW.TickMarkType.DayOfMonth ? String(diaVela(x, diaria()).getUTCDate()) : null } });
   ch.subscribeCrosshairMove(p => { t = p.time; });
@@ -4529,7 +4594,7 @@ function fechaCruz(ch, serie, diaria) {
   serie.attachPrimitive({ attached(p) { prim = p; }, detached() { prim = null; }, updateAllViews() {},
     timeAxisPaneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: (target) => target.useBitmapCoordinateSpace(({ context: c, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
       const x = prim && t !== undefined ? ch.timeScale().timeToCoordinate(t) : null; if (x === null) return;
-      const W = bitmapSize.width / hr, H = bitmapSize.height / vr, txt = fechaEje(t, diaria()), h = Math.min(22, H - 2), y = (H - h) / 2;
+      const W = bitmapSize.width / hr, H = bitmapSize.height / vr, txt = fechaEje(t, diaria(), seg()), h = Math.min(22, H - 2), y = (H - h) / 2;
       c.save(); c.font = `${12 * vr}px ${getComputedStyle(document.body).fontFamily}`; c.textAlign = 'center'; c.textBaseline = 'middle';
       const w = c.measureText(txt).width / hr + 16, cx = Math.max(w / 2, Math.min(x, W - w / 2));
       c.fillStyle = '#303030'; c.beginPath(); c.roundRect((cx - w / 2) * hr, y * vr, w * hr, h * vr, 4 * hr); c.fill();
@@ -4538,7 +4603,7 @@ function fechaCruz(ch, serie, diaria) {
 }
 function hookSync(ch) {
   const v = VISTA, serie = ch === main ? candle : panes.find(p => p.chart === ch)?.items[0]?.series;
-  if (serie) fechaCruz(ch, serie, () => conVista(v, velasDiarias));
+  if (serie) fechaCruz(ch, serie, () => conVista(v, velasDiarias), () => conVista(v, () => conSeg(S.tf)));
   ch.timeScale().subscribeVisibleLogicalRangeChange(r => conVista(v, () => {
     if (syncing || !r) return; syncing = true;
     allCharts().forEach(o => { if (o !== ch) o.timeScale().setVisibleLogicalRange(r); });
@@ -4583,7 +4648,7 @@ function renderLegends(idx) {
   const i = idx === null || idx === undefined ? D.c.length - 1 : idx;
   const up = D.c[i] >= D.o[i], cls = up ? 'pos' : 'neg';
   const prev = i > 0 ? D.c[i - 1] : D.o[i], ch = D.c[i] - prev, chp = ch / prev * 100;
-  let h = `<div class="row"><span class="ttl">${esCel() ? Cel.ava(S.symbol) : ''}${esc(S.symbol)} · ${esc(TFS.find(x => x[0] === S.tf)?.[1] || S.tf)} · ${S.src === 'csv' ? 'CSV' : srcName(S.symbol)}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
+  let h = `<div class="row"><span class="ttl">${esCel() ? Cel.ava(S.symbol) : ''}${esc(S.symbol)} · ${esc(tfLbl(S.tf))} · ${S.src === 'csv' ? 'CSV' : srcName(S.symbol)}${Picker.name(S.symbol) ? ' · ' + esc(Picker.name(S.symbol)) : ''}</span>
     ${esCel() ? '' : `<button class="lg" data-legtoggle title="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores" aria-label="${S.legendShow ? 'Ocultar' : 'Mostrar'} nombres de indicadores">${S.legendShow ? '▾' : '▸'}</button>`}
     <span class="ohlc ${cls}"><span><b>A</b>${fp(D.o[i])}</span><span><b>M</b>${fp(D.h[i])}</span><span><b>m</b>${fp(D.l[i])}</span><span><b>C</b>${fp(D.c[i])}</span><span>${ch >= 0 ? '+' : ''}${fp(ch)} (${ch >= 0 ? '+' : ''}${chp.toFixed(2)}%)</span></span></div>`;
   // en el celular, la flecha que pliega los indicadores va debajo de ellos
@@ -4594,7 +4659,7 @@ function renderLegends(idx) {
   for (const inst of S.inds) {
     const def = IND[inst.type]; if (!def) continue;
     if (inst.hidden) { h += `<div class="row ind" style="opacity:.55"><span>${esc(inst.type === 'cmp' ? inst.p.sym : def.short)} (oculto)</span><button class="act" data-unhide="${inst.id}" style="pointer-events:auto" title="Mostrar" aria-label="Mostrar">👁</button></div>`; continue; }
-    if (!showsIn(inst, S.tf)) { h += `<div class="row ind" style="opacity:.55"><span>${esc(inst.type === 'user' ? (IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio' : def.short)} (no se ve en ${esc(TFS.find(t => t[0] === S.tf)?.[1] || S.tf)})</span>${indRowActions(inst)}</div>`; continue; }
+    if (!showsIn(inst, S.tf)) { h += `<div class="row ind" style="opacity:.55"><span>${esc(inst.type === 'user' ? (IndLib.find(x => x.id === inst.def) || {}).name || 'Indicador propio' : def.short)} (no se ve en ${esc(tfLbl(S.tf))})</span>${indRowActions(inst)}</div>`; continue; }
     if (!isOver(inst)) continue;
     const st = inst.st || {}; let vals = '';
     if (def.volume) vals = volItems.filter(o => o.inst === inst && !o.out.noLegend).map(o => `<span class="val" ${o.out.hist ? '' : `style="color:${o.out.color}"`}>${TA.isNum(o.out.data[i]) ? fvol(o.out.data[i]) : '—'}</span>`).join(' ');
@@ -4645,19 +4710,170 @@ async function fetchJSON(path, fut = false) {
   }
   throw lastErr;
 }
-async function fetchKlines(sym, tf, total) {
+// velas que la fuente da ya hechas
+async function velasDadas(sym, tf, total) {
   if (extOf(sym)) return Fuentes.klines(sym, tf, total);
+  const fut = isFut(sym), pedir = (q) => fetchJSON(`${fut ? '/fapi/v1' : '/api/v3'}/klines?symbol=${baseSym(sym)}&interval=${tf}&${q}`, fut);
+  const vela = r => ({ t: r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5], b: +r[9] });
+  if (total > 3000 && !/[wM]$/.test(tf)) {   // muchas: se sabe en qué horario cae cada tanda, así que se piden varias a la vez
+    const ms = TFMS[tf], fin = Math.floor(Date.now() / ms) * ms, T = [];
+    for (let k = 0; k * 1000 < total; k++) T.push([fin - Math.min(total, (k + 1) * 1000) * ms + ms, fin - k * 1000 * ms]);
+    return (await deAVarios(T, ([a, b]) => pedir(`limit=1000&startTime=${a}&endTime=${b + ms - 1}`))).reverse().flat().map(vela);
+  }
   let out = [], end = null;
   while (out.length < total) {
-    const lim = Math.min(1000, total - out.length), fut = isFut(sym);
-    const k = await fetchJSON(`${fut ? '/fapi/v1' : '/api/v3'}/klines?symbol=${baseSym(sym)}&interval=${tf}&limit=${lim}${end ? '&endTime=' + end : ''}`, fut);
+    const lim = Math.min(1000, total - out.length), k = await pedir(`limit=${lim}${end ? '&endTime=' + end : ''}`);
     if (!k.length) break;
-    out = k.map(r => ({ t: r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5], b: +r[9] })).concat(out);
+    out = k.map(vela).concat(out);
     end = k[0][0] - 1;
     if (k.length < lim) break;
   }
   return out;
 }
+async function deAVarios(L, f, juntos = 6) { const out = []; for (let i = 0; i < L.length; i += juntos) out.push(...await Promise.all(L.slice(i, i + juntos).map(f))); return out; }
+
+/* ---------- Velas que la fuente no da hechas ----------
+   Con velas más chicas: 2m, 10m, 45m, 3h, 3M, "7m"… y los segundos de Binance al contado.
+   Con las operaciones una por una (sólo Binance): tics, y los segundos y rangos de futuros. Los rangos al contado salen de velas de 1 segundo.
+   Tics: cada vela junta N operaciones, contadas por su número, así siempre cortan en el mismo lugar.
+   Rangos: cada vela mide N veces el movimiento mínimo del precio y abre donde cerró la anterior. */
+const Velas = (() => {
+  const SPOT = ['1s', '1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '1w', '1M'];
+  const DADAS = { '': SPOT, P: SPOT.slice(1), HL: ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '8h', '12h', '1d', '1w', '1M'], BY: ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d', '1w', '1M'],
+    KR: ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'], TD: ['1m', '5m', '15m', '30m', '45m', '1h', '2h', '4h', '1d', '1w', '1M'] };
+  const dadas = (sym) => DADAS[extOf(sym) || (isFut(sym) ? 'P' : '')] || [], MAX = 20000, HUECO = 60;
+  const dada = (sym, tf) => dadas(sym).includes(tf);
+  // 'dada', 'juntar', 'operaciones', 'segundos' (rangos con velas de 1 segundo) o null si esa fuente no la puede dar
+  function modo(sym, tf) {
+    const p = tfPartes(tf); if (!p) return null; if (dada(sym, tf)) return 'dada'; if (baseDe(tf, dadas(sym))) return 'juntar';
+    return extOf(sym) || !/[TsR]/.test(p.u) ? null : p.u === 'R' && !isFut(sym) ? 'segundos' : 'operaciones';
+  }
+  const semillas = new WeakMap();   // velas -> por dónde iba el armado, para seguir en vivo desde ahí
+  const decimales = (L) => { let n = 0; for (const p of L) n = Math.max(n, p.toFixed(8).split('.')[1].replace(/0+$/, '').length); return n; }, dec = {};
+
+  /* arma velas de a un dato por vez. e: { t, q, b, pts: [precios], f, l } con f y l = números de la primera y la última operación */
+  function armador(tf, dp, de) {
+    const { n: N, u } = tfPartes(tf), K = 10 ** dp, st = de ? JSON.parse(JSON.stringify(de)) : { cur: null, ut: 0 }, ms = TFMS[tf];
+    let tocadas = [];
+    const abrir = (t, p, k) => { const x = Math.max(t, st.ut + 1); st.ut = x; st.cur = { t: x, o: p, h: p, l: p, c: p, v: 0, b: 0, k, x: false }; tocadas.push(st.cur); return st.cur; };
+    const usar = () => { if (tocadas[tocadas.length - 1] !== st.cur) tocadas.push(st.cur); return st.cur; };
+    function mover(t, k, p, q, b, cerrar) {
+      const c = st.cur && st.cur.k === k ? usar() : abrir(t, p, k);
+      c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p; c.v += q; c.b += b; if (cerrar) c.x = true;
+    }
+    function rango(t, p) {   // en enteros, para que no se acumulen errores de decimales
+      if (!st.cur) { abrir(t, p, 0); return; }
+      for (let vueltas = 0; ; vueltas++) {
+        let c = st.cur;
+        if (c.x) { const salto = Math.abs(p - c.c); c = abrir(t, salto > HUECO * N ? p : c.c, 0); } else usar();
+        if (p >= c.l + N) { c.h = c.c = c.l + N; c.x = true; } else if (p <= c.h - N) { c.l = c.c = c.h - N; c.x = true; } else { c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p; return; }
+        if (c.c === p) return;
+      }
+    }
+    function dato(e) {
+      if (u === 'T') for (let f = e.f; f <= e.l;) { const k = Math.floor(f / N), z = Math.min(e.l, (k + 1) * N - 1), parte = (z - f + 1) / (e.l - e.f + 1); mover(e.t, k, e.pts[0], e.q * parte, e.b * parte, z === (k + 1) * N - 1); f = z + 1; }
+      else if (u === 's') { const t = Math.floor(e.t / ms) * ms; if (st.cur && t > st.cur.k) st.cur.x = true; if (!st.cur || t >= st.cur.k) { if (!st.cur || st.cur.k !== t) st.ut = t - 1; mover(t, t, e.pts[0], e.q, e.b, false); } }
+      else { e.pts.forEach(p => { rango(e.t, Math.round(p * K)); st.cur.v += e.q / e.pts.length; st.cur.b += e.b / e.pts.length; }); }
+    }
+    const val = (x) => u === 'R' ? +(x / K).toFixed(dp) : x;
+    const sacar = () => { const L = tocadas.map(c => ({ b: { t: c.t, o: val(c.o), h: val(c.h), l: val(c.l), c: val(c.c), v: c.v, b: c.b }, x: c.x })); tocadas = []; return L; };
+    return { dato, sacar, estado: () => JSON.parse(JSON.stringify(st)) };
+  }
+  // una vela de 1 segundo como recorrido: apertura, primero el extremo más cercano, después el otro y cierre
+  const recorrido = (k) => ({ t: k.t, q: k.v, b: k.b || 0, pts: k.c >= k.o ? [k.o, k.l, k.h, k.c] : [k.o, k.h, k.l, k.c] });
+  const operacion = (r) => ({ id: r.a, t: r.T, q: +r.q, b: r.m ? 0 : +r.q, pts: [+r.p], f: r.f, l: r.l });
+  const pedirOps = (sym, q) => fetchJSON(`${isFut(sym) ? '/fapi/v1' : '/api/v3'}/aggTrades?symbol=${baseSym(sym)}&limit=1000${q}`, isFut(sym)).then(L => L.map(operacion));
+
+  async function operaciones(sym, tf, total) {
+    const p = tfPartes(tf); let O = await pedirOps(sym, ''); if (!O.length || total < 50) return O;
+    // cuántas tandas de 1.000 harán falta, según lo que cubrió la primera
+    const u = O[O.length - 1], cubre = p.u === 'T' ? (u.l - O[0].f + 1) / p.n : p.u === 's' ? (u.t - O[0].t) / TFMS[tf] : 0;
+    const n = Math.min(30, cubre ? Math.ceil(total / cubre) : 30) - 1, T = []; for (let k = 1; k <= n && O[0].id - k * 1000 >= 0; k++) T.push(O[0].id - k * 1000);
+    const mas = await deAVarios(T, (id) => pedirOps(sym, '&fromId=' + id).catch(() => []));
+    // si una tanda falló, lo anterior a ese hueco no sirve
+    for (const L of mas) { if (!L.length || L[L.length - 1].id !== O[0].id - 1) break; O = L.concat(O); }
+    return O;
+  }
+  async function armar(sym, tf, total) {
+    const seg = modo(sym, tf) === 'segundos', p = tfPartes(tf); let D1, A, out;
+    for (const n of seg ? total < 50 ? [1000] : [5000, MAX] : [0]) {
+      D1 = seg ? (await velasDadas(sym, '1s', n)).filter(k => k.t + 1000 <= Date.now()) : await operaciones(sym, tf, total); if (!D1.length) return [];
+      const dp = dec[sym] = Math.max(dec[sym] || 0, decimales(D1.slice(-1000).flatMap(e => seg ? [e.o, e.h, e.l, e.c] : e.pts)));
+      A = armador(tf, dp); D1.forEach(k => { A.dato(seg ? recorrido(k) : k); }); out = A.sacar().map(x => x.b);
+      if (out.length >= total || D1.length < n - 5) break;
+    }
+    if (out.length > 1 && (p.u === 's' || (p.u === 'T' && D1[0].f % p.n))) out.shift();   // la primera quedó cortada
+    out = out.slice(-total); const z = D1[D1.length - 1];
+    semillas.set(out, { estado: A.estado(), dp: dec[sym], ultimo: seg ? z.t : z.id });
+    return out;
+  }
+  const falta = (sym, tf) => Object.assign(new Error(`${srcName(sym)} no da velas de ${tfLbl(tf)}.`), { sinTf: true });
+  async function traer(sym, tf, total) {
+    const m = modo(sym, tf); if (!m) throw falta(sym, tf);
+    if (m === 'dada') return velasDadas(sym, tf, total);
+    if (m !== 'juntar') return armar(sym, tf, total);
+    const base = baseDe(tf, dadas(sym)), n = Math.min(MAX, (total + 1) * Math.ceil(TFMS[tf] / TFMS[base])), B = await velasDadas(sym, base, n), G = agrupar(B, tf);
+    if (G.length > 1 && B[0].t > G[0].t && (B.length >= n || /[smh]$/.test(tf))) G.shift();   // la primera quedó cortada; la de una moneda que recién salía se deja
+    return G.slice(-total);
+  }
+
+  /* ---- en vivo ---- */
+  // un canal de Binance que se reconecta solo; canal: "kline_1s", "aggTrade"
+  function canal(sym, nombre, alLlegar, onState) {
+    let ws, h, off = false, n = 0;
+    const ir = () => {
+      if (off) return; const s = baseSym(sym).toLowerCase() + '@' + nombre;
+      try { ws = new WebSocket(isFut(sym) ? `${FWSS}/ws/${s}` : WSS[n % WSS.length] + s); } catch { onState(false); return; }
+      ws.onopen = () => { n = 0; onState(true); };
+      ws.onmessage = (e) => { try { alLlegar(JSON.parse(e.data)); } catch {} };
+      ws.onclose = () => { if (off) return; onState(false); h = setTimeout(ir, Math.min(30000, 3000 * ++n)); };
+    };
+    ir(); return () => { off = true; clearTimeout(h); if (ws) { ws.onclose = null; ws.close(); } };
+  }
+  const deVela = (k) => ({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V });
+  const subirBase = (sym, base, f, onState) => extOf(sym) ? Fuentes.stream([sym + '|' + base], (_, b, x) => f(b, !!x), (_, up) => onState(up)) : canal(sym, 'kline_' + base, (m) => { if (m.k) f(deVela(m.k), !!m.k.x); }, onState);
+
+  function juntarEnVivo(sym, tf, velas, onBar, onState) {
+    const base = baseDe(tf, dadas(sym)), M = new Map(); let listo = false, off = false, vez = 0, ult = 0;   // ult: última vela avisada
+    const emitir = (t, x) => { const t0 = ult = abreVela(t, tf); for (const k of M.keys()) if (k < t0) M.delete(k); const L = [...M.values()].filter(b => b.t < cierraVela(t0, tf)).sort((a, b) => a.t - b.t); if (L.length) onBar(agrupar(L, tf)[0], x && cierraVela(t, base) >= cierraVela(t0, tf)); };
+    // al conectarse faltan las velas chicas que ya pasaron: las de la vela en curso y las que cerraron desde la descarga o el corte
+    async function ponerse() {
+      const yo = ++vez; listo = false;
+      try {
+        const v = velas(), z = ult || (v && v.length ? v[v.length - 1].t : Infinity), t0 = Math.min(z, abreVela(Date.now(), tf)), B = await velasDadas(sym, base, Math.min(1000, Math.ceil((Date.now() - t0) / TFMS[base]) + 2)); if (off || yo !== vez) return;
+        B.forEach(b => { const a = M.get(b.t); if (!a || (b.v >= a.v)) M.set(b.t, b); }); listo = true; [...new Set([...M.keys()].filter(t => t >= t0).map(t => abreVela(t, tf)))].sort((a, b) => a - b).forEach(t => emitir(t, false));
+      } catch { if (!off && yo === vez) setTimeout(() => { if (!off && yo === vez) ponerse(); }, 4000); }
+    }
+    const cortar = subirBase(sym, base, (b, x) => { M.set(b.t, b); if (listo) emitir(b.t, x); }, (up) => { onState(up); if (up) ponerse(); });
+    return () => { off = true; cortar(); };
+  }
+  function armarEnVivo(sym, tf, velas, onBars, onState) {
+    const seg = modo(sym, tf) === 'segundos'; let off = false, A = null, ultimo = 0, cola = [], listo = false, vez = 0, usada = null;
+    const id = (e) => seg ? e.t : e.id, sumar = (e) => { if (id(e) > ultimo) { ultimo = id(e); A.dato(seg ? recorrido(e) : e); } };
+    async function ponerse() {
+      const yo = ++vez; listo = false; const v = velas(), s = v && semillas.get(v);
+      if (!s) { setTimeout(() => { if (!off && yo === vez) ponerse(); }, 500); return; }   // todavía se están bajando las velas
+      if (usada !== v) { usada = v; A = armador(tf, s.dp, s.estado); ultimo = s.ultimo; }
+      try {
+        // lo que pasó entre la descarga y la conexión
+        for (let k = 0; k < 15; k++) { const L = seg ? (await fetchJSON(`/api/v3/klines?symbol=${sym}&interval=1s&limit=1000&startTime=${ultimo + 1000}`)).map(r => ({ t: r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5], b: +r[9] })).filter(b => b.t + 1000 <= Date.now()) : await pedirOps(sym, '&fromId=' + (ultimo + 1)); if (off || yo !== vez) return; L.forEach(sumar); if (L.length < 990) break; }
+      } catch { if (!off && yo === vez) setTimeout(() => { if (!off && yo === vez) ponerse(); }, 4000); return; }
+      cola.forEach(sumar); cola = []; listo = true;
+    }
+    const llega = (e) => { if (listo) sumar(e); else { cola.push(e); if (cola.length > 20000) cola.splice(0, 10000); } };
+    const cortar = canal(sym, seg ? 'kline_1s' : 'aggTrade', (m) => { if (!seg) llega(operacion(m)); else if (m.k && m.k.x) llega(deVela(m.k)); }, (up) => { onState(up); if (up) ponerse(); });
+    // llegan muchas por segundo: se pasan juntas dos veces por segundo
+    const h = setInterval(() => { if (!A || !listo) return; if (velas() !== usada && semillas.has(velas())) { ponerse(); return; } const L = A.sacar(); if (L.length) onBars(L); }, 500);
+    return () => { off = true; clearInterval(h); cortar(); };
+  }
+  // velas(): las descargadas con traer(). onBars([{ b: vela, x: cerrada }]). Devuelve la función que corta
+  function stream(sym, tf, velas, onBars, onState) {
+    const m = modo(sym, tf); if (!m) return () => {};
+    return m === 'juntar' ? juntarEnVivo(sym, tf, velas, (b, x) => onBars([{ b, x }]), onState) : armarEnVivo(sym, tf, velas, onBars, onState);
+  }
+  return { traer, stream, modo, dada, semillas, armador };
+})();
+const fetchKlines = Velas.traer;
 function normSymbol(v) {
   v = (v || '').toUpperCase().replace(/\s/g, '');
   if (extOf(v)) return v.replace(/[^A-Z0-9:._!/&-]/g, '');
@@ -4854,7 +5070,7 @@ async function load(keepView = false) {
   const id = ++S.loadId;
   closeWS(); Multi.seguir();
   $('#symbol').value = S.symbol.replace(/^TV:/, ''); try { Watch.render(); } catch {}
-  if (!keepView) showOverlay(`<div class="spinner"></div><p>Cargando ${esc(S.symbol)} en ${esc(TFS.find(x => x[0] === S.tf)?.[1])}…</p>`);
+  if (!keepView) showOverlay(`<div class="spinner"></div><p>Cargando ${esc(S.symbol)} en ${esc(tfLbl(S.tf))}…</p>`);
   if (isTV(S.symbol)) { S.src = 'tv'; S.bars = []; D = null; renderLegends(null); showOverlay(null); TVGraf.show(S.symbol, S.tf); setStatus('', 'TradingView'); try { runStrategy(); renderTester(); } catch {} return; }
   TVGraf.hide(); setStatus('', 'Conectando');
   let bars;
@@ -4867,6 +5083,7 @@ async function load(keepView = false) {
     const msg = String(e.message || e);
     const invalid = /Invalid symbol/i.test(msg), ext = extOf(S.symbol);
     setStatus('err', invalid ? 'Par inválido' : 'Sin conexión');
+    if (e.sinTf) { setStatus('err', 'Sin velas'); showOverlay(`<h2>${esc(msg)}</h2><p>Los tics, segundos y rangos están en los pares de Binance.</p><button class="btn" id="tf1m">Pasar a 1m</button>`); $('#tf1m').onclick = () => Interv.poner('1m'); return; }
     showOverlay(ext ? `<h2>No se pudo cargar ${esc(S.symbol)}</h2><p>${esc(srcName(S.symbol))}: ${esc(msg)}</p><button class="btn ghost" id="retry">Reintentar</button>`
       : invalid
       ? `<h2>No existe el par ${esc(S.symbol)} en Binance</h2><p>Probá con el formato BASE + COTIZACIÓN, por ejemplo SOLUSDT o ETHBTC.</p>`
@@ -4893,7 +5110,7 @@ function ponerVelas(bars) {
   S.bars = bars; D = columns(bars);
   idxByTime.clear(); D.T.forEach((t, i) => idxByTime.set(t, i));
   const pf = priceFormat(D.c[D.c.length - 1]); PDP = pf.precision;
-  candle.applyOptions({ priceFormat: pf });
+  candle.applyOptions({ priceFormat: pf }); main.applyOptions({ timeScale: { secondsVisible: conSeg(S.tf) } });
   candle.setData(bars.map((b, i) => ({ time: D.T[i], open: b.o, high: b.h, low: b.l, close: b.c })));
 }
 // breve: velas de paso, mientras se bajan todas (no se revisan con ellas las órdenes pendientes)
@@ -4915,6 +5132,11 @@ function setBars(bars, fit, breve) {
 function closeWS() { if (S.ws) { S.ws.onclose = null; S.ws.close(); S.ws = null; } }
 function openWS(id, k = 0) {
   if (id !== S.loadId) return;
+  if (!Velas.dada(S.symbol, S.tf)) {
+    const td = extOf(S.symbol) === 'TD';
+    S.ws = { close: Velas.stream(S.symbol, S.tf, () => S.bars, (L) => { if (id === S.loadId) onBars(L); }, (up) => { if (id === S.loadId) setStatus(up ? 'live' : '', up ? td ? 'Cada 1 min' : 'En vivo' : 'Histórico · reconectando'); }) };
+    return;
+  }
   if (extOf(S.symbol)) {
     const live = extOf(S.symbol) === 'TD' ? 'Cada 1 min' : 'En vivo';
     S.ws = { close: Fuentes.stream([S.symbol + '|' + S.tf], (key, b, x) => { if (id === S.loadId) onBar(b, x); }, (ks, up) => { if (id === S.loadId) setStatus(up ? 'live' : '', up ? live : 'Histórico · reconectando'); }) };
@@ -4929,6 +5151,17 @@ function openWS(id, k = 0) {
   ws.onclose = () => { if (id !== S.loadId) return; setStatus('', 'Histórico · reconectando'); setTimeout(() => openWS(id, k + 1), 3000); };
 }
 function onTick(k) { if (k) onBar({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, b: k.V === undefined ? undefined : +k.V }, k.x); }
+// varias velas juntas (tics y rangos): las del medio se agregan y la última sigue el camino de siempre
+function onBars(L) {
+  if (!S.bars.length) return;
+  if (S.bars.length > S.barsN + 6000) { load(true); return; }   // para que un gráfico de tics abierto muchas horas no crezca sin fin
+  const antes = S.bars.length;
+  if (L.length > 1) {
+    for (const { b } of L.slice(0, -1)) { const u = S.bars[S.bars.length - 1]; if (b.t === u.t) S.bars[S.bars.length - 1] = b; else if (b.t > u.t) S.bars.push(b); else continue; candle.update({ time: toCT(b.t), open: b.o, high: b.h, low: b.l, close: b.c }); idxByTime.set(toCT(b.t), S.bars.length - 1); }
+    if (S.bars.length > antes || L[L.length - 2].b.t === S.bars[S.bars.length - 1].t) { D = columns(S.bars); pulso(false, antes - 1); }
+  }
+  const z = L[L.length - 1]; onBar(z.b, z.x);
+}
 function onBar(b, cerrada) {
   if (!S.bars.length) return;
   const last = S.bars[S.bars.length - 1];
@@ -4947,11 +5180,12 @@ function onBar(b, cerrada) {
   if (isNew || cerrada) runStrategy();
 }
 // indicadores: recalcular y actualizar el último punto
-function pulso(nueva) {
+// desde: primera vela que cambió; sin eso, sólo la última
+function pulso(nueva, desde = D.T.length - 1) {
   const live = S.inds.filter(x => IND[x.type] && showsIn(x, S.tf)), heavy = live.some(x => IND[x.type].heavy || IND[x.type].extra || x.type === 'user' || (x.x && (x.x.tf || x.x.off)));
   if (heavy && nueva) { buildIndicators(); return; }
   const memo = new Map(), fresh = (inst) => { if (!memo.has(inst)) memo.set(inst, styleOuts(inst, IND[inst.type].volume ? IND.vol.calc(D, inst.p, inst.color) : indCalc(inst, D, chartCtx()).outs)); return memo.get(inst); };
-  const upd = (it, inst) => { if (IND[inst.type].heavy || inst.type === 'user') return; const out = fresh(inst).find(x => x.k === it.out.k); if (!out) return; it.out = out; it.series.update(point(out, D.T, D.T.length - 1)); };
+  const upd = (it, inst) => { if (IND[inst.type].heavy || inst.type === 'user') return; const out = fresh(inst).find(x => x.k === it.out.k); if (!out) return; it.out = out; for (let i = Math.max(0, desde); i < D.T.length; i++) it.series.update(point(out, D.T, i)); };
   volItems.forEach(o => upd(o, o.inst)); overlaySeries.forEach(o => upd(o, o.inst)); panes.forEach(p => p.items.forEach(it => upd(it, p.inst)));
   renderLegends(null);
 }
@@ -5100,7 +5334,7 @@ function diagnose(r) {
     : realNet <= 0 ? ['No rentable', 'En este período la estrategia pierde plata.'] : ['Riesgosa', 'Gana en los números, pero tiene problemas serios que pueden cambiar el resultado.'];
   const order = { bad: 0, warn: 1, ok: 2 }; out.sort((x, y) => order[x.lvl] - order[y.lvl]);
   return `<div class="diag ${lvl}"><div class="dh"><span class="badge2">${lvl === 'ok' ? 'BIEN' : lvl === 'warn' ? 'REGULAR' : 'MAL'}</span><b>${head[0]}</b></div>
-    <p class="sub">${head[1]} ${esc(S.symbol)} · ${TFS.find(x => x[0] === S.tf)?.[1]} · ${n2(days, 0)} días.</p>
+    <p class="sub">${head[1]} ${esc(S.symbol)} · ${tfLbl(S.tf)} · ${n2(days, 0)} días.</p>
     <ul>${out.map(x => `<li class="${x.lvl}"><i>${x.lvl === 'ok' ? '✓' : x.lvl === 'warn' ? '!' : '✕'}</i><span><b>${x.title}.</b> ${x.text}</span></li>`).join('')}</ul>
     <p class="foot">Análisis automático del pasado: no garantiza resultados futuros ni es una recomendación de inversión.</p></div>`;
 }
@@ -5143,7 +5377,7 @@ function renderTester() {
     const lv = (($('#diag').innerHTML.match(/class="diag (ok|warn|bad)"/) || [])[1]);
     const real = s.net + (r.openTrade ? r.openTrade.unrealized : 0);
     $('#stratLive').innerHTML = `<span class="badge3 ${lv || ''}">${lv === 'ok' ? 'BIEN' : lv === 'warn' ? 'REGULAR' : lv === 'bad' ? 'MAL' : '—'}</span>
-      <div><b class="${sg(real)}">${pct(real / S.cfg.capital * 100)}</b> real · ${s.trades} op. · ${s.trades ? n2(s.winRate, 0) : 0}% gan.<br><span>drawdown ${pct(-s.maxDDpct)} · ${esc(S.symbol)} ${TFS.find(x => x[0] === S.tf)?.[1]}</span></div>`;
+      <div><b class="${sg(real)}">${pct(real / S.cfg.capital * 100)}</b> real · ${s.trades} op. · ${s.trades ? n2(s.winRate, 0) : 0}% gan.<br><span>drawdown ${pct(-s.maxDDpct)} · ${esc(S.symbol)} ${tfLbl(S.tf)}</span></div>`;
   } catch {}
   $('#stats').innerHTML = st.map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
   if (!eqChart) {
@@ -5340,7 +5574,7 @@ function inputsHtml(inst) {
       h += grpT('Suavizado') + oSel('Media de suavizado', ['x', 'sm'], SM, x.sm || 'Ninguna');
       if (x.sm && x.sm !== 'Ninguna') h += oNum('Longitud', ['x', 'sl'], x.sl || 14, 1, 1) + (x.sm === SM_BB ? oNum('Desvíos de las bandas', ['x', 'sk'], x.sk || 2, 0.1, 0.1) : '');
     }
-    h += grpT('Cálculo') + oSel('Temporalidad', ['x', 'tf'], [['', 'La del gráfico'], ...TFS], x.tf || '');
+    h += grpT('Cálculo') + oSel('Temporalidad', ['x', 'tf'], [['', 'La del gráfico'], ...Interv.todas().filter(v => TFMS[v] >= 1e3).map(v => [v, tfLbl(v)])], x.tf || '');
     if (x.tf) h += oChk('Esperar a que cierre la vela de esa temporalidad', ['x', 'wait'], x.wait !== false) + (TFMS[x.tf] < TFMS[S.tf] ? '<p class="hint">Es menor que la del gráfico, así que por ahora se calcula con la del gráfico.</p>' : '');
   }
   return h || '<p class="hint">Este indicador no tiene entradas para configurar.</p>';
@@ -5401,8 +5635,8 @@ function styleHtml(inst) {
 function visHtml(inst) {
   const all = !Array.isArray(inst.tfs);
   return fRow('Visible en el gráfico', `<input type="checkbox" id="sv-${inst.id}" data-vis="1" ${inst.hidden ? '' : 'checked'}>`, 'sv-' + inst.id)
-    + grpT('Mostrar en estas temporalidades') + `<div class="dtf">${TFS.map(([v, l]) => `<button type="button" class="mini" data-tfv="${v}" aria-pressed="${all || inst.tfs.includes(v)}">${l}</button>`).join('')}</div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini" data-tfall="1">Todas</button><button type="button" class="mini" data-tfall="">Sólo ${esc(TFS.find(t => t[0] === S.tf)?.[1] || S.tf)}</button></div>`;
+    + grpT('Mostrar en estas temporalidades') + `<div class="dtf">${Interv.todas().map(v => [v, tfLbl(v)]).map(([v, l]) => `<button type="button" class="mini" data-tfv="${v}" aria-pressed="${all || inst.tfs.includes(v)}">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="mini" data-tfall="1">Todas</button><button type="button" class="mini" data-tfall="">Sólo ${esc(tfLbl(S.tf))}</button></div>`;
 }
 function renderInstList() {
   const inst = setInst(); if (!inst) { $('#instList').innerHTML = ''; return; }
@@ -5444,7 +5678,7 @@ $('#instList').addEventListener('click', (e) => {
   if (b.dataset.sc) { const P = JSON.parse(b.dataset.o); if (P[1] === 'lv') ownLevels(inst); setAt(inst, P, b.dataset.sc); applyInd(); renderInstList(); return; }
   if (b.dataset.lvrm) { ownLevels(inst).splice(+b.dataset.lvrm, 1); setOpen = null; applyInd(); renderInstList(); return; }
   if (b.dataset.lvadd !== undefined) { const a = ownLevels(inst), V = a.map(l => l.v), band = IND[inst.type].band; a.push({ ...LVL, v: band && !V.includes((band[0] + band[1]) / 2) ? (band[0] + band[1]) / 2 : V.length ? Math.max(...V) + (Math.max(...V) - Math.min(...V) || 1) / 4 : 0 }); applyInd(); renderInstList(); return; }
-  if (b.dataset.tfv) { const v = b.dataset.tfv, all = TFS.map(t => t[0]), cur = Array.isArray(inst.tfs) ? inst.tfs : all, n = cur.includes(v) ? cur.filter(q => q !== v) : [...cur, v]; if (n.length === all.length) delete inst.tfs; else inst.tfs = n; applyInd(); renderInstList(); return; }
+  if (b.dataset.tfv) { const v = b.dataset.tfv, all = Interv.todas(), cur = Array.isArray(inst.tfs) ? inst.tfs : all, n = cur.includes(v) ? cur.filter(q => q !== v) : [...cur, v]; if (n.length === all.length) delete inst.tfs; else inst.tfs = n; applyInd(); renderInstList(); return; }
   if (b.dataset.tfall !== undefined) { if (b.dataset.tfall) delete inst.tfs; else inst.tfs = [S.tf]; applyInd(); renderInstList(); }
 });
 
@@ -5557,7 +5791,7 @@ function formHTML(fields) {
   const ver = (f) => (!f.when || f.when(S.strat, S.cfg)) && (!f.dep || S.strat[f.dep]);
   const campo = (f) => {
     if (f.hint) return `<p class="hint">${f.hint}</p>`;
-    if (f.tfHint) return S.tf === '1h' ? '' : `<p class="hint">Esta señal se pensó para 1H y el gráfico está en ${TFS.find(x => x[0] === S.tf)?.[1]}. <button class="btn ghost" data-go1h style="padding:3px 8px">Pasar a 1H</button></p>`;
+    if (f.tfHint) return S.tf === '1h' ? '' : `<p class="hint">Esta señal se pensó para 1H y el gráfico está en ${tfLbl(S.tf)}. <button class="btn ghost" data-go1h style="padding:3px 8px">Pasar a 1H</button></p>`;
     const sc = f.s || 'strat', v = (sc === 'cfg' ? S.cfg : S.strat)[f.k], id = `${sc}-${f.k}`, at = `id="${id}" data-s="${sc}" data-k="${f.k}"`;
     const ctl = f.type === 'bool' ? `<input type="checkbox" ${at} ${v ? 'checked' : ''}>`
       : f.type === 'select' ? `<select ${at}>${f.opts.map(([o, l]) => `<option value="${o}" ${v === o ? 'selected' : ''}>${l}</option>`).join('')}</select>`
@@ -5624,7 +5858,7 @@ $('#stratDrawer').addEventListener('change', (e) => {
   else pintarPalabras();
   autoRun();
 });
-$('#stratDrawer').addEventListener('click', (e) => { if (e.target.closest('[data-go1h]')) { $(`#tfs [data-tf="1h"]`).click(); renderStratForm(); }
+$('#stratDrawer').addEventListener('click', (e) => { if (e.target.closest('[data-go1h]')) { Interv.poner('1h'); renderStratForm(); }
   const ir = e.target.closest('[data-ir]'); if (ir) { save(); closeDrawers(); $(`.tab[data-tab="${ir.dataset.ir}"]`).click(); } });
 function empezarDeCero() {
   const opts = { strat: $('#rsStrat').checked, manual: $('#rsManual').checked, draw: $('#rsDraw').checked, alerts: $('#rsAlerts').checked };
@@ -5658,8 +5892,8 @@ $('#runBt').onclick = () => {
   const name = Lib.name() || (S.mode === 'code' ? 'Código propio' : (ENTRADAS.find(o => o[0] === S.strat.entry) || [, ''])[1]);
   const tot = st ? (st.net + (r.openTrade ? r.openTrade.unrealized : 0)) / S.cfg.capital * 100 : 0;
   if (!st) Alerts.toast('Backtest sin resultados', 'Revisá la configuración de la estrategia.', 'sell');
-  else if (!st.trades) Alerts.toast(`Backtest listo · ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}`, `${name}: no hubo operaciones en estas ${S.bars.length.toLocaleString('es-AR')} velas.`, '');
-  else Alerts.toast(`Backtest listo · ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}`, `${name}: ${st.trades} operaciones, ${st.winRate.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% ganadoras, resultado ${pct(tot)}${r.openTrade ? ' contando la operación abierta' : ''}.`, tot >= 0 ? 'buy' : 'sell');
+  else if (!st.trades) Alerts.toast(`Backtest listo · ${S.symbol} ${tfLbl(S.tf)}`, `${name}: no hubo operaciones en estas ${S.bars.length.toLocaleString('es-AR')} velas.`, '');
+  else Alerts.toast(`Backtest listo · ${S.symbol} ${tfLbl(S.tf)}`, `${name}: ${st.trades} operaciones, ${st.winRate.toLocaleString('es-AR', { maximumFractionDigits: 1 })}% ganadoras, resultado ${pct(tot)}${r.openTrade ? ' contando la operación abierta' : ''}.`, tot >= 0 ? 'buy' : 'sell');
   const sl = $('#sumLine'); sl.animate && sl.animate([{ background: 'rgba(41,98,255,.35)' }, { background: 'transparent' }], { duration: 1200 });
 };
 
@@ -5717,14 +5951,14 @@ const Alerts = (() => {
   const isCh = (op) => ['enter', 'exit', 'inside', 'outside'].includes(op), isMov = (op) => op.startsWith('mov');
   // el vigilante del servidor no puede ejecutar código propio ni ver los futuros de Binance (acciones y commodities)
   const conocida = (k) => k.startsWith('sig:') || !!SER[k];
-  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym);
+  const enServidor = (a) => !!(a.n && a.n.push) && !a.src.startsWith('usig:') && conocida(a.src) && !(a.rtype === 'series' && !conocida(a.rser)) && !(a.src.startsWith('sig:strat') && a.strat && a.strat.mode === 'code') && !/\.P$|:/.test(a.sym) && TFMS[a.tf] >= 6e4;
   const armada = (a) => a.armed || a.created || 0;     // cambia al crear, editar o reactivar: separa una vuelta de la alerta de la siguiente
   // el mismo aviso lleva la misma etiqueta venga de la app o del servidor, así Android no lo muestra dos veces
   const etiqueta = (a, bt, now) => `a:${a.id}:${a.trig === 'once' ? armada(a) : a.trig === 'minute' ? Math.floor(now / 6e4) : bt}`;
   /* motor:fin */
 
   // por qué una alerta necesita la app abierta, o '' si la revisa el servidor
-  const soloAbierta = (a) => enServidor({ ...a, n: { push: true } }) ? '' : /\.P$/.test(a.sym) ? 'Binance no deja consultar los futuros, acciones y commodities (.P) desde el servidor.' : extOf(a.sym) ? 'el servidor sólo revisa los pares de Binance.' : 'usa código propio, que no se puede ejecutar en el servidor.';
+  const soloAbierta = (a) => enServidor({ ...a, n: { push: true } }) ? '' : TFMS[a.tf] < 6e4 ? 'el servidor revisa una vez por minuto, y esta temporalidad es más corta.' : /\.P$/.test(a.sym) ? 'Binance no deja consultar los futuros, acciones y commodities (.P) desde el servidor.' : extOf(a.sym) ? 'el servidor sólo revisa los pares de Binance.' : 'usa código propio, que no se puede ejecutar en el servidor.';
   // lo que cambia vela a vela queda en este dispositivo: si viajara a la nube, dos dispositivos abiertos se pisarían todo el tiempo
   const VISTO = ['lastBar', 'lastChecked', 'lastVal'];
   let visto = store.get('alertSeen', {});
@@ -5738,7 +5972,6 @@ const Alerts = (() => {
     store.set('alertList', L.map(a => { const b = { ...a }; VISTO.forEach(k => delete b[k]); return b; })); store.set('alertLog', log.slice(0, 100)); store.set('alertsG', G); };
   const supported = 'Notification' in window, esAndroid = /Android/i.test(navigator.userAgent);
   const keyOf = (x) => x.sym + '|' + x.tf;
-  const tfLbl = (tf) => TFS.find(x => x[0] === tf)?.[1] || tf;
   const n2 = (v, d = 2) => v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').then(async (r) => { reg = r; await Push.iniciar(); setTimeout(Push.pedir, 1200); }).catch(() => {});
@@ -5965,16 +6198,16 @@ const Alerts = (() => {
   function onFeed(key, b, isNew, closed) {
     const list = L.filter(a => a.active && keyOf(a) === key); if (!list.length) return;
     const fd = Feed.get(key); if (!fd || fd.bars.length < 3) return;
-    const ctx = ctxFor(fd.bars), n = ctx.B.length, now = Date.now(), tfms = TFMS[list[0].tf];
+    const ctx = ctxFor(fd.bars), n = ctx.B.length, now = Date.now(), cierre = (b) => cierraVela(b.t, list[0].tf);
     let changed = false;
     for (const a of list) {
       if (a.exp && now > a.exp) { a.active = false; a.status = 'vencida'; changed = true; continue; }
       const ci = closed ? n - 1 : isNew ? n - 2 : -1;   // vela recién cerrada
       if (a.trig === 'close') {
-        if (ci >= 1 && ctx.B[ci].t !== a.lastBar) { const r = evalAt(a, ctx, ci); a.lastBar = ctx.B[ci].t; a.lastChecked = ctx.B[ci].t + tfms; if (r) { fire(a, ctx.B[ci], r); changed = true; } }
+        if (ci >= 1 && ctx.B[ci].t !== a.lastBar) { const r = evalAt(a, ctx, ci); a.lastBar = ctx.B[ci].t; a.lastChecked = cierre(ctx.B[ci]); if (r) { fire(a, ctx.B[ci], r); changed = true; } }
         continue;
       }
-      if (ci >= 1) a.lastChecked = ctx.B[ci].t + tfms;
+      if (ci >= 1) a.lastChecked = cierre(ctx.B[ci]);
       const r = evalAt(a, ctx, n - 1); if (!r) continue;
       const bt = ctx.B[n - 1].t;
       if (a.trig === 'once') { fire(a, ctx.B[n - 1], r); changed = true; }
@@ -5993,15 +6226,15 @@ const Alerts = (() => {
       const ctx = ctxFor(fd.bars), n = ctx.B.length, now = Date.now();
       for (const a of L.filter(x => x.active && keyOf(x) === k)) {
         if (a.exp && now > a.exp) { a.active = false; a.status = 'vencida'; continue; }
-        const tfms = TFMS[a.tf], from = a.lastChecked || a.created;
-        const closedIdx = []; for (let i = Math.max(1, n - 40); i < n; i++) { const ct = ctx.B[i].t + tfms; if (ct > from && ct <= now) closedIdx.push(i); }
+        const cierre = (b) => cierraVela(b.t, a.tf), from = a.lastChecked || a.created;
+        const closedIdx = []; for (let i = Math.max(1, n - 40); i < n; i++) { const ct = cierre(ctx.B[i]); if (ct > from && ct <= now) closedIdx.push(i); }
         for (const i of closedIdx) {
           if (!a.active) break;
           if (a.trig === 'bar' && a.lastBar === ctx.B[i].t) continue;
           const r = evalAt(a, ctx, i);
           if (r) { a.lastBar = ctx.B[i].t; fire(a, ctx.B[i], r, `mientras la página estaba cerrada (vela de ${fdate(ctx.B[i].t)})`); if (a.trig === 'minute' || a.trig === 'bar' || a.trig === 'close') {} }
         }
-        if (closedIdx.length) a.lastChecked = ctx.B[closedIdx[closedIdx.length - 1]].t + tfms;
+        if (closedIdx.length) a.lastChecked = cierre(ctx.B[closedIdx[closedIdx.length - 1]]);
       }
     }
     persist(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open')) render();
@@ -6085,7 +6318,7 @@ const Alerts = (() => {
   function newForm(pre = {}) {
     const px = D && D.c.length ? D.c[D.c.length - 1] : 0;
     const btfInst = S.inds.find(x => x.type === 'btf');
-    return { id: null, name: '', sym: S.symbol, tf: S.tf, src: 'price', sp: {}, op: 'crossUp', rtype: 'value', rv: +fp(px).replace(/\./g, '').replace(',', '.') || px, rser: 'ema', rsp: defP('ema'), draw: '',
+    return { id: null, name: '', sym: S.symbol, tf: TFMS[S.tf] ? S.tf : '1m', src: 'price', sp: {}, op: 'crossUp', rtype: 'value', rv: +fp(px).replace(/\./g, '').replace(',', '.') || px, rser: 'ema', rsp: defP('ema'), draw: '',
       lo: +(px * 0.98).toFixed(PDP), hi: +(px * 1.02).toFixed(PDP), amt: 1, bars: 1, trig: 'once', exp: Date.now() + 30 * 864e5, noExp: false, msg: '',
       n: { popup: true, sound: 'campana', push: true, vib: true, hook: '' }, btf: btfInst ? { ...btfInst.p, maType: btfInst.p.maEma ? 'EMA' : 'SMA' } : {}, ...pre };
   }
@@ -6119,7 +6352,7 @@ const Alerts = (() => {
     $('#alertBody').innerHTML = `
       <div class="sec" style="margin-top:6px">${f.id ? 'Editar alerta' : 'Crear alerta'}</div>
       <div class="f"><label for="afSym">Par</label><input id="afSym" data-pick readonly value="${esc(f.sym)}" spellcheck="false" autocomplete="off" style="width:130px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px;text-transform:uppercase"></div>
-      <div class="f"><label for="afTf">Temporalidad</label><select id="afTf">${TFS.map(([v, l]) => `<option value="${v}" ${f.tf === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="f"><label for="afTf">Temporalidad</label><select id="afTf">${Interv.opciones(f.tf, 1e3)}</select></div>
       <div class="sec">Condición</div>
       <div class="f"><label for="afSrc">Fuente</label><select id="afSrc" style="width:180px">${srcOpts}</select></div>
       ${cond}
@@ -6240,7 +6473,7 @@ const Alerts = (() => {
     if (b.dataset.rmA && confirm('¿Borrar esta alerta?')) L = L.filter(x => x.id !== b.dataset.rmA);
     if (b.dataset.editA) { editar(b.dataset.editA); return; }
     if (b.dataset.dup) { const a = find(b.dataset.dup); F = { ...newForm(), ...JSON.parse(JSON.stringify(a)), id: null, noExp: !a.exp, exp: a.exp && a.exp > Date.now() ? a.exp : Date.now() + 30 * 864e5 }; view = 'form'; render(); return; }
-    if (b.dataset.goal) { const a = find(b.dataset.goal); S.symbol = a.sym; S.tf = a.tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === a.tf)); ['symbol', 'tf'].forEach(k => store.set(k, S[k])); load(); closeDrawers(); return; }
+    if (b.dataset.goal) { const a = find(b.dataset.goal); S.symbol = a.sym; S.tf = a.tf; Interv.pintar(); ['symbol', 'tf'].forEach(k => store.set(k, S[k])); load(); closeDrawers(); return; }
     persist(); Feed.connect(); chartLines(); render();
   });
   // cambios del formulario: redibujar las partes que dependen de la elección
@@ -6603,6 +6836,79 @@ const Manual = (() => {
 
 
 
+/* ---------- Menú de temporalidades: favoritas en la barra, todas en la lista y las que cada uno agrega ---------- */
+const Interv = (() => {
+  const UN = ['T', 's', 'm', 'h', 'd', 'w', 'M', 'R'], CLASICAS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
+  const NOM = { T: ['tic', 'tics'], s: ['segundo', 'segundos'], m: ['minuto', 'minutos'], h: ['hora', 'horas'], d: ['día', 'días'], w: ['semana', 'semanas'], M: ['mes', 'meses'], R: ['rango', 'rangos'] };
+  const TOPE = { T: 100000, s: 59, m: 1440, h: 24, d: 365, w: 52, M: 12, R: 100000 };
+  const orden = (a, b) => { const p = tfPartes(a), q = tfPartes(b); return UN.indexOf(p.u) - UN.indexOf(q.u) || p.n - q.n; };
+  const lista = (k, d) => { const v = store.get(k, d); return Array.isArray(v) ? v.filter(tfPartes) : d; };
+  const favs = () => lista('tfFavs', esCel() ? ['15m', '1h', '4h', '1d'] : CLASICAS), mias = () => lista('tfMias', []);
+  const todas = () => [...new Set([...TFS.map(t => t[0]), ...mias(), S.tf])].filter(tfPartes).sort(orden);
+  const nombre = (tf) => { const p = tfPartes(tf); return p.n + ' ' + NOM[p.u][p.n > 1 ? 1 : 0]; };
+  const grupos = () => { const T = todas(), us = { Tics: 'T', Segundos: 's', Minutos: 'm', Horas: 'h', Días: 'dwM', Rangos: 'R' }; return TFG.map(([g]) => [g, T.filter(v => us[g].includes(tfPartes(v).u))]); };
+  // por qué no se puede usar con el símbolo del gráfico, o ''
+  const traba = (tf) => isTV(S.symbol) ? (conSeg(tf) ? 'El gráfico incrustado de TradingView no trae tics, segundos ni rangos.' : '') : Velas.modo(S.symbol, tf) ? '' : `${srcName(S.symbol)} no da velas de ${tfLbl(tf)}. Los tics, segundos y rangos están en los pares de Binance.`;
+  const marcar = (v) => { const F = favs(); store.set('tfFavs', F.includes(v) ? F.filter(x => x !== v) : [...F, v].sort(orden)); pintar(); };
+  const quitar = (v) => { store.set('tfMias', mias().filter(x => x !== v)); store.set('tfFavs', favs().filter(x => x !== v)); pintar(); };
+  // para un <select>: agrupadas, desde cierta duración en adelante. Los tics y los rangos no tienen duración, así que no entran
+  const opciones = (sel, desde) => grupos().map(([g, L]) => [g, [...new Set([...L, ...(tfPartes(sel) && TFG.find(x => x[0] === g)[1].some(v => tfPartes(v).u === tfPartes(sel).u) ? [sel] : [])])].sort(orden).filter(v => TFMS[v] >= desde)]).filter(x => x[1].length)
+    .map(([g, L]) => `<optgroup label="${g}">${L.map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${tfLbl(v)}</option>`).join('')}</optgroup>`).join('');
+  function poner(v) {
+    if (!tfPartes(v)) return; const no = S.src === 'csv' ? '' : traba(v); if (no) { Alerts.toast('No disponible', no, 'sell'); return; }
+    S.tf = v; pintar(); save(); load();
+  }
+
+  /* ---- barra de la PC: las favoritas, la que está puesta y la flecha que abre la lista ---- */
+  const barra = $('#tfs'), menu = document.createElement('div'); menu.id = 'tfMenu'; menu.hidden = true; document.body.appendChild(menu);
+  const EST = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L9 13l-4.2 2.2.8-4.7L2.2 7.2l4.7-.7z"/></svg>';
+  let cerrados = new Set(store.get('tfCerrados', []));
+  function pintar() {
+    const L = [...new Set([...favs(), S.tf])].filter(tfPartes).sort(orden);
+    barra.innerHTML = L.map(v => `<button class="tb tf" data-tf="${v}" aria-pressed="${v === S.tf}" title="${nombre(v)}">${tfLbl(v)}</button>`).join('')
+      + `<button class="tb" id="tfMas" title="Todas las temporalidades" aria-label="Todas las temporalidades" aria-haspopup="true" aria-expanded="${!menu.hidden}"><svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></button>`;
+    if (!menu.hidden) lista_();
+  }
+  function lista_() {
+    const F = favs(), M = mias(), y = menu.scrollTop;
+    menu.innerHTML = `<button class="mas" data-tn="1"><b>+</b> Añadir intervalo personalizado…</button>` + grupos().map(([g, L]) => `<hr><button class="tit" data-tg="${g}" aria-expanded="${!cerrados.has(g)}">${g}<svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5l3-3 3 3" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></button>`
+      + (cerrados.has(g) ? '' : L.map(v => { const n = traba(v); return `<div class="it ${v === S.tf ? 'on' : ''}"><button data-tv="${v}" ${n ? `class="no" title="${esc(n)}"` : ''} ${v === S.tf ? 'aria-current="true"' : ''}>${nombre(v)}</button>${M.includes(v) ? `<button class="ic" data-tx="${v}" aria-label="Quitar ${nombre(v)}" title="Quitar">×</button>` : ''}<button class="ic est2" data-tfe="${v}" aria-pressed="${F.includes(v)}" aria-label="${F.includes(v) ? 'Quitar de' : 'Poner en'} favoritos: ${nombre(v)}" title="Favoritos">${EST}</button></div>`; }).join(''))).join('');
+    menu.scrollTop = y;
+  }
+  const cerrar = () => { if (menu.hidden) return; menu.hidden = true; $('#tfMas')?.setAttribute('aria-expanded', 'false'); };
+  function abrir() { menu.hidden = false; lista_(); const r = $('#tfMas').getBoundingClientRect(); menu.style.left = Math.max(8, Math.min(r.right - 40, innerWidth - 268)) + 'px'; menu.style.top = r.bottom + 4 + 'px'; menu.style.maxHeight = innerHeight - r.bottom - 16 + 'px'; $('#tfMas').setAttribute('aria-expanded', 'true'); const a = $('.it.on', menu); if (a) menu.scrollTop = a.offsetTop - 120; }
+  barra.onclick = (e) => { if (e.target.closest('#tfMas')) { menu.hidden ? abrir() : cerrar(); return; } const b = e.target.closest('[data-tf]'); if (b) poner(b.dataset.tf); };
+  menu.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.tn) { cerrar(); agregar(); return; }
+    if (d.tg) { cerrados.has(d.tg) ? cerrados.delete(d.tg) : cerrados.add(d.tg); store.set('tfCerrados', [...cerrados]); lista_(); return; }
+    if (d.tfe) return marcar(d.tfe); if (d.tx) return quitar(d.tx);
+    if (d.tv) { cerrar(); poner(d.tv); }
+  };
+  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && !e.target.closest('#tfMas')) cerrar(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+
+  /* ---- intervalo personalizado ---- */
+  const dlg = $('#tfDlg'), tipo = $('#tfTipo'), num = $('#tfNum'), err = $('#tfErr'); let alAgregar = null;
+  tipo.innerHTML = UN.map(u => `<option value="${u}" ${u === 'm' ? 'selected' : ''}>${NOM[u][1][0].toUpperCase() + NOM[u][1].slice(1)}</option>`).join('');
+  const tope = () => { num.max = TOPE[tipo.value]; err.textContent = ''; $('#tfTope').textContent = `De 1 a ${TOPE[tipo.value].toLocaleString('es-AR')}`; };
+  function agregar(despues) { alAgregar = despues || null; tope(); dlg.hidden = false; num.focus(); num.select(); }
+  const salir = () => { dlg.hidden = true; };
+  tipo.onchange = tope; $('#tfNo').onclick = salir; dlg.onclick = (e) => { if (e.target === dlg) salir(); };
+  dlg.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); salir(); } };
+  $('form', dlg).onsubmit = (e) => {
+    e.preventDefault(); let n = Number(num.value), u = tipo.value;
+    if (!Number.isInteger(n) || n < 1 || n > TOPE[u]) { err.textContent = `Escribí un número entero de 1 a ${TOPE[u].toLocaleString('es-AR')}.`; return; }
+    if (u === 'm' && n % 60 === 0) { n /= 60; u = 'h'; } if (u === 'h' && n === 24) { n = 1; u = 'd'; } if (u === 'd' && n % 7 === 0) { n /= 7; u = 'w'; }   // la misma vela con su nombre más corto
+    const v = n + u; if (!TFS.some(t => t[0] === v) && !mias().includes(v)) store.set('tfMias', [...mias(), v].sort(orden));
+    salir(); poner(v); if (alAgregar) alAgregar(v);
+  };
+  LabSync.live('lab:tfFavs', () => pintar()); LabSync.live('lab:tfMias', () => pintar());
+  // para deslizar en el celular: las de siempre, las favoritas y la que está puesta
+  const tira = () => [...new Set([...CLASICAS, ...favs(), S.tf])].filter(v => tfPartes(v) && !traba(v)).sort(orden).map(v => [v, tfLbl(v)]);
+  return { poner, pintar, todas, favs, mias, grupos, nombre, traba, marcar, quitar, opciones, agregar, tira };
+})();
+
 /* ---------- Datos propios de cada sesión automática (independientes del gráfico) ---------- */
 const Feed = (() => {
   const data = {};   // 'BTCUSDT|1h' -> { bars, loading, err, live }
@@ -6610,7 +6916,7 @@ const Feed = (() => {
   const wanted = () => [...new Set([...Auto.liveKeys(), ...Multi.keys(), ...Alerts.keys()])];
   async function ensure(key, need) {
     const [sym, tf] = key.split('|');
-    const d = data[key] = data[key] || { bars: [], loading: null, err: null, live: false };
+    const d = data[key] = data[key] || { bars: [], loading: null, err: null, live: vivas.has(key) };
     if (d.bars.length >= need && !d.stale) return d;
     if (d.loading) return d.loading;
     d.loading = (async () => {
@@ -6636,8 +6942,16 @@ const Feed = (() => {
     if (cortar) cortar(); otras = s;
     cortar = L.length ? Fuentes.stream(L, llega, (ks, up) => { ks.forEach(k => { if (data[k]) data[k].live = up; }); Auto.liveRefresh(); }) : null;
   }
+  // las que hay que armar acá: cada una con su propia conexión
+  const armadas = new Map(), vivas = new Set();
+  function conectarArmadas(L) {
+    for (const [k, cortar] of armadas) if (!L.includes(k)) { cortar(); armadas.delete(k); vivas.delete(k); if (data[k]) data[k].live = false; }
+    for (const k of L) if (!armadas.has(k)) { const [sym, tf] = k.split('|'); armadas.set(k, Velas.stream(sym, tf, () => data[k] && data[k].bars, (B) => B.forEach(({ b, x }) => llega(k, b, x)), (up) => { vivas[up ? 'add' : 'delete'](k); if (data[k]) data[k].live = up; Auto.liveRefresh(); })); }
+  }
   function connect() {
-    const todas = wanted(), all = todas.filter(k => !extOf(k));
+    const quiere = wanted(), hecha = (k) => { const [sym, tf] = k.split('|'); return Velas.dada(sym, tf); };
+    conectarArmadas(quiere.filter(k => !isTV(k) && !hecha(k)));
+    const todas = quiere.filter(k => isTV(k) || hecha(k)), all = todas.filter(k => !extOf(k));
     conectarOtras(todas.filter(k => extOf(k) && !isTV(k)));
     for (const mk of ['spot', 'fut']) {
       const st = socks[mk], list = all.filter(k => isFut(k.split('|')[0]) === (mk === 'fut'));
@@ -6680,7 +6994,6 @@ const Auto = (() => {
   const persist = () => { store.set('autoCfg', C); store.set('autoSessions', sessions.slice(0, 40)); store.set('autoView', view); };
   const running = () => sessions.filter(s => s.running);
   const keyOf = (s) => s.sym + '|' + s.tf;
-  const tfLbl = (tf) => TFS.find(x => x[0] === tf)?.[1] || tf;
   const onChart = (s) => s && s.sym === S.symbol && s.tf === S.tf && S.src === 'binance';
   const stratName = (snap) => snap.name ? snap.name : snap.mode === 'code' ? 'Código propio' : ({ btfBuy: 'Buy BTF', emaCross: 'Cruce EMA', priceCross: 'Precio/EMA', macdCross: 'MACD', stFlip: 'SuperTrend' })[snap.strat.entry]
     + (snap.mode !== 'code' && snap.strat.entry === 'btfBuy' ? (snap.strat.btfConfirm ? ' · cierre' : '') + (snap.strat.btfAboveMA ? ' · sobre SMA' : '') + (snap.strat.btfUseTp ? ` · TP ${snap.strat.btfTpPct}%` : '') + (snap.strat.btfUseSl ? ` · SL ${snap.strat.btfSlPct}%` : '') + (snap.strat.btfShortSell ? ' · cortos' : snap.strat.btfExitSell ? ' · Sell' : '') : '');
@@ -6733,7 +7046,7 @@ const Auto = (() => {
     if (!B || !B.length) { s.err = d && d.err ? 'No se pudieron cargar las velas: ' + d.err : null; return s.res || null; }
     const { sig, err } = signals(s, B);
     if (!sig) { s.err = err; return s.res || null; }
-    const r = runLeveraged(B, sig, { startT: s.startT, endT: s.stoppedT || s.endT || null, endReason: s.stoppedT ? 'Apagada' : 'Fin del período', nowT: Date.now(), tfms: TFMS[s.tf],
+    const r = runLeveraged(B, sig, { startT: s.startT, endT: s.stoppedT || s.endT || null, endReason: s.stoppedT ? 'Apagada' : 'Fin del período', nowT: Date.now(), tfms: TFMS[s.tf], cierre: (t) => cierraVela(t, s.tf),
       capital: s.capital, marginMode: s.marginMode, marginPct: s.marginPct, marginUsdt: s.marginUsdt, lev: s.lev, commissionPct: s.snap.cfg.commissionPct, direction: s.snap.cfg.direction,
       exitOnOpposite: !!s.opuesta && s.snap.cfg.exitOnOpposite });   // las sesiones de antes siguen con las reglas con las que empezaron
     s.err = null; s.coverage = B[0].t <= s.startT - 300 * TFMS[s.tf];
@@ -6786,7 +7099,7 @@ const Auto = (() => {
     try {
       const sym = normSymbol(C.sym || S.symbol), tf = C.tf || S.tf;
       if (!sym) throw new Error('Escribí el par, por ejemplo ETHUSDT.');
-      if (!TFMS[tf]) throw new Error('Temporalidad no soportada.');
+      if (!(TFMS[tf] >= 6e4)) throw new Error('La operación automática necesita velas de 1 minuto o más.');
       if (S.mode === 'code') { try { compileCode(); } catch (e) { throw new Error('El código de la estrategia tiene un error: ' + e.message); } }
       const now = Date.now(), d = DUR.find(x => x[0] === C.duration);
       let endT = null;
@@ -6899,13 +7212,13 @@ const Auto = (() => {
     return h;
   }
   function renderNew() {
-    if (!C.sym) C.sym = S.symbol; if (!C.tf) C.tf = S.tf;
+    if (!C.sym) C.sym = S.symbol; if (!C.tf) C.tf = TFMS[S.tf] >= 6e4 ? S.tf : '1m';
     const liq1 = C.lev > 1 ? (1 / C.lev - 0.005) * 100 : null;
     return `<div class="ahead"><button class="mini" data-page="home">‹ Sesiones</button><div style="flex:1;text-align:center"><b>Nueva sesión</b><span>simulada</span></div><span style="width:70px"></span></div>
       <div class="mform" style="max-width:520px;margin:0 auto">
       <div class="card" style="margin-bottom:12px"><div class="top"><b style="font-size:13px">Estrategia</b><button class="mini" data-openstrat>Cambiar</button></div><div style="font-size:13px">${esc(stratName({ name: Lib.name(), mode: S.mode, strat: S.strat }))}</div><p class="hint" style="margin:4px 0 0">La de <b>Estrategia</b>, con comisión ${n2(S.cfg.commissionPct)}% por lado. Se guarda una copia al encender.</p></div>
       <div class="f"><label for="auSym">Par</label><input id="auSym" data-pick readonly value="${esc(C.sym)}" style="width:150px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px"></div>
-      <div class="f"><label for="auTf">Temporalidad</label><select id="auTf">${TFS.map(([v, l]) => `<option value="${v}" ${C.tf === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="f"><label for="auTf">Temporalidad</label><select id="auTf">${Interv.opciones(C.tf, 6e4)}</select></div>
       <div class="f"><label for="auCap">Capital (USDT)</label><input type="number" id="auCap" value="${C.capital}" step="100" min="1"></div>
       <div class="f"><label for="auMode">Margen por operación</label><select id="auMode"><option value="pct" ${C.marginMode === 'pct' ? 'selected' : ''}>% del saldo</option><option value="usdt" ${C.marginMode === 'usdt' ? 'selected' : ''}>Monto fijo (USDT)</option></select></div>
       <div class="f"><label for="auMargin">${C.marginMode === 'pct' ? 'Margen (% del saldo)' : 'Margen (USDT)'}</label><input type="number" id="auMargin" value="${C.marginMode === 'pct' ? C.marginPct : C.marginUsdt}" step="${C.marginMode === 'pct' ? 1 : 10}" min="1"></div>
@@ -6956,7 +7269,7 @@ const Auto = (() => {
       Alerts.toast('Estrategia cargada', 'Modificala acá. Cuando cierres este panel, en Automático vas a estar en "Nueva sesión" con el mismo par y apalancamiento.', '');
       return;
     }
-    if (b.dataset.goto) { const s = sessions.find(x => x.id === b.dataset.goto); if (s) { S.symbol = s.sym; S.tf = s.tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === s.tf)); save(); load(); } return; }
+    if (b.dataset.goto) { const s = sessions.find(x => x.id === b.dataset.goto); if (s) { S.symbol = s.sym; S.tf = s.tf; Interv.pintar(); save(); load(); } return; }
     if (b.dataset.view) { view = b.dataset.view; page = 'detail'; dtab = 'res'; persist(); render(); drawMarkers(); $('#tester .tbody').scrollTop = 0; return; }
     if (b.dataset.aut) { const s = sessions.find(x => x.id === b.dataset.sid); if (!s || !onChart(s) || !D) return; const t = +b.dataset.aut, i = D.t.findIndex(x => x >= t); if (i >= 0) main.timeScale().setVisibleLogicalRange({ from: i - 40, to: i + 60 }); }
   });
@@ -6985,7 +7298,7 @@ const Multi = (() => {
   let lead = principal, solo = false, firma = '';
   const actual = () => esCel() && layout !== 'l1' ? 'l2v' : layout;   // en el celular entran hasta dos
   const letras = (d) => [...new Set(DISP[d][1].join(''))].length;
-  const keyOf = (s) => s.sym + '|' + s.tf, tfTxt = (tf) => TFS.find(x => x[0] === tf)?.[1] || tf;
+  const keyOf = (s) => s.sym + '|' + s.tf, tfTxt = tfLbl;
   const persist = () => {
     const vis = [...cells].sort((a, b) => a.pos - b.pos).map(c => c.slot);
     slots = [...vis, ...slots.slice(vis.length)]; store.set('layout', layout); store.set('slots', slots); store.set('mainPos', mainPos);
@@ -7068,7 +7381,7 @@ const Multi = (() => {
       const k = keyOf(previo), d = Feed.get(k); if (!d || (!d.live && !d.loading)) Feed.data[k] = { bars: S.bars.slice(-1500), loading: null, err: null, live: false };
     }
     S.symbol = c.slot.sym; S.tf = c.slot.tf; S.inds = c.slot.inds; S.stratOn = c.slot.stratOn; $('#stratOn').checked = S.stratOn; c.slot = previo; [mainPos, c.pos] = [c.pos, mainPos];
-    $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === S.tf));
+    Interv.pintar();
     sinCruz(); ubicar(); save(); persist(); lead = principal;
     const clave = keyOf({ sym: S.symbol, tf: S.tf }), d = Feed.get(clave), listo = !!(d && d.bars.length);
     if (listo) { S.src = 'binance'; setBars(d.bars.slice(), false, true); rango(rC, D.t.length); }
@@ -7895,7 +8208,7 @@ const Draw = (() => {
     $('#drawTitle').textContent = nameOf(d);
     dlgBody.innerHTML = FORM[d.type].map(([t, fs]) => sec(t, fs.map(f => field(f, o)).join(''))).join('')
       + (d.type === 'brush' ? '' : sec('Coordenadas', d.pts.map((q, i) => `<div class="f dpt"><label>${PNAMES(d)[i]}</label><input type="number" step="any" data-pt="${i}" data-p="p" value="${+q.p.toFixed(Math.max(PDP, 2))}" aria-label="Precio">${isPos(d) && i === 2 ? '' : `<input type="datetime-local" data-pt="${i}" data-p="t" value="${dtl(q.t)}" aria-label="Fecha y hora">`}</div>`).join('')))
-      + sec('Mostrar en estas temporalidades', `<div class="dtf">${TFS.map(([v, l]) => `<button class="mini" data-tfv="${v}" aria-pressed="${!Array.isArray(d.tfs) || d.tfs.includes(v)}">${l}</button>`).join('')}</div>`)
+      + sec('Mostrar en estas temporalidades', `<div class="dtf">${Interv.todas().map(v => [v, tfLbl(v)]).map(([v, l]) => `<button class="mini" data-tfv="${v}" aria-pressed="${!Array.isArray(d.tfs) || d.tfs.includes(v)}">${l}</button>`).join('')}</div>`)
       + `<div class="f"><label for="do_lock">Bloquear para que no se mueva</label><input type="checkbox" id="do_lock" data-k="lock" ${d.lock ? 'checked' : ''}></div>`;
   }
   function openOpts(id, fresh) {
@@ -7931,7 +8244,7 @@ const Draw = (() => {
     if (b.dataset.dx !== undefined) return closeOpts(b.dataset.dx === 'ok');
     if (b.dataset.lrm) { ownLv(d).splice(+b.dataset.lrm, 1); renderOpts(); }
     if (b.dataset.ladd !== undefined) { const a = ownLv(d); a.push({ v: +(Math.max(0, ...a.map(l => l.v)) + (d.type === 'fibtime' ? 10 : .5)).toFixed(3), c: PALETTE[a.length % PALETTE.length], on: true }); renderOpts(); const i = $$('.dlv input[data-p=v]', dlgBody).pop(); i.focus(); i.select(); }
-    if (b.dataset.tfv) { const v = b.dataset.tfv, all = TFS.map(x => x[0]), cur = Array.isArray(d.tfs) ? d.tfs : all, n = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (n.length === all.length) delete d.tfs; else d.tfs = n; b.setAttribute('aria-pressed', n.includes(v)); }
+    if (b.dataset.tfv) { const v = b.dataset.tfv, all = Interv.todas(), cur = Array.isArray(d.tfs) ? d.tfs : all, n = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (n.length === all.length) delete d.tfs; else d.tfs = n; b.setAttribute('aria-pressed', n.includes(v)); }
     if (b.dataset.def === 'reset') { for (const k of Object.keys(d)) if (!KEEP_KEYS.includes(k)) delete d[k]; Object.assign(d, clone(TOOLS[kOf(d)][4] || {})); renderOpts(); }
     if (b.dataset.def === 'save') { const s = clone(d); KEEP_KEYS.forEach(k => delete s[k]); store.set('drawDef', { ...store.get('drawDef', {}), [kOf(d)]: s }); Alerts.toast('Guardado como predeterminado', `${nameOf(d)}: los próximos van a salir así.`, ''); }
     req();
@@ -8352,7 +8665,7 @@ const Opt = (() => {
     // empate: menos drawdown y menor caída dentro de las operaciones (prefiere las que tienen stop)
     results.sort((x, y) => (y.sc - x.sc) || ((x.ins?.dd ?? 0) - (y.ins?.dd ?? 0)) || ((y.ins?.worst ?? 0) - (x.ins?.worst ?? 0)) || ((x.combo.sl === null) - (y.combo.sl === null)));
     const okN = results.filter(r => isFinite(r.sc)).length;
-    info = cancel ? 'Cancelado.' : `${combos.length} combinaciones probadas en ${n.toLocaleString('es-AR')} velas de ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1]}. ${okN} cumplen las condiciones.`;
+    info = cancel ? 'Cancelado.' : `${combos.length} combinaciones probadas en ${n.toLocaleString('es-AR')} velas de ${S.symbol} ${tfLbl(S.tf)}. ${okN} cumplen las condiciones.`;
     running = false; render();
   }
   function updProg() { const b = $('#optBar'); if (b) b.style.width = (prog * 100).toFixed(1) + '%'; const t = $('#optPct'); if (t) t.textContent = Math.round(prog * 100) + '%'; }
@@ -8372,7 +8685,7 @@ const Opt = (() => {
     let combos = 1; ps.forEach(p => { if (sel[p.key] && sel[p.key].on) combos *= Math.max(1, parseVals(p, sel[p.key].vals || suggest(p)).length); });
     const anyOn = ps.some(p => sel[p.key] && sel[p.key].on);
     let h = `<div class="mgrid"><div class="mform">
-      <p class="hint" style="margin-top:0">Prueba combinaciones de la estrategia en uso (<b>${esc(Lib.name() || (S.mode === 'code' ? 'código' : 'constructor'))}</b>) con las <b>${S.bars.length.toLocaleString('es-AR')}</b> velas de ${esc(S.symbol)} ${TFS.find(x => x[0] === S.tf)?.[1]}. Para resultados confiables cargá 5.000 o 10.000 velas.</p>
+      <p class="hint" style="margin-top:0">Prueba combinaciones de la estrategia en uso (<b>${esc(Lib.name() || (S.mode === 'code' ? 'código' : 'constructor'))}</b>) con las <b>${S.bars.length.toLocaleString('es-AR')}</b> velas de ${esc(S.symbol)} ${tfLbl(S.tf)}. Para resultados confiables cargá 5.000 o 10.000 velas.</p>
       <div class="f"><label for="optObj">Objetivo</label><select id="optObj" style="width:200px">${OBJ.map(([k, l]) => `<option value="${k}" ${C.objective === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="f"><label for="optMin">Mínimo de operaciones</label><input type="number" id="optMin" value="${C.minTrades}" min="1" step="1"></div>
       <div class="f"><label for="optVal">Validar con el último 30%</label><input type="checkbox" id="optVal" ${C.validate ? 'checked' : ''}></div>
@@ -9045,7 +9358,7 @@ const Crear = (() => {
     if (L.kind === 'strat') {
       const cfg = { ...S.cfg, ...(capital ? L.cfg : {}) }, sig = compileCode(L.code, S.bars), r = runBacktest(S.bars, sig, cfg), st = r.stats; L.notas.push(...sig.notas);
       const tot = (st.net + (r.openTrade ? r.openTrade.unrealized : 0)) / cfg.capital * 100, n = st.trades;
-      return n || r.openTrade ? `En ${S.symbol} ${TFS.find(x => x[0] === S.tf)?.[1] || ''} cerró ${n} ${n === 1 ? 'operación' : 'operaciones'}${r.openTrade ? ' y tiene 1 abierta' : ''}, con un resultado de ${pct(tot)}.` : 'En las velas de este gráfico no hizo ninguna operación.';
+      return n || r.openTrade ? `En ${S.symbol} ${tfLbl(S.tf)} cerró ${n} ${n === 1 ? 'operación' : 'operaciones'}${r.openTrade ? ' y tiene 1 abierta' : ''}, con un resultado de ${pct(tot)}.` : 'En las velas de este gráfico no hizo ninguna operación.';
     }
     const { r } = runUser(L, {}, D); L.notas.push(...r.notas); const p = r.plots.filter(q => !q.aux && q.data.some(TA.isNum)).length, a = [p && `${p} ${p === 1 ? 'línea' : 'líneas'}`, r.markers.length && 'flechas', r.shapes.length && 'dibujos', r.barColors && 'velas de color', r.bg && 'fondo', r.table && 'una tabla'].filter(Boolean), av = Object.keys(r.signals).length;
     return (a.length ? `Dibuja ${a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0]}` : 'No dibuja nada en estas velas') + (r.plots.some(q => q.pane) ? ' en un panel propio' : '') + (av ? `. Trae ${av} ${av === 1 ? 'señal' : 'señales'} para Alertas` : '') + '.';
@@ -9227,7 +9540,7 @@ const Compare = (() => {
   }
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    const ya = {}, pedir = (sym, tf) => ya[sym + '|' + tf] || (ya[sym + '|' + tf] = fetchKlines(sym, tf, 2));
+    const ya = {}, pedir = (sym, tf) => ya[sym + '|' + tf] || (ya[sym + '|' + tf] = fetchKlines(sym, TFMS[tf] ? tf : '1m', 2));
     Multi.vistas().forEach(v => refrescar(v, pedir));
   }, 10000);
   return { open, close, add, scale, toggleMode, mode: cur, MODES, setMode };
@@ -9302,17 +9615,21 @@ const Cel = (() => {
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) HACER[b.dataset.m](); });
 
   /* ---- hojas ---- */
-  function abrirHoja(html) { hoja.innerHTML = html; hoja.classList.remove('alta'); hoja.hidden = fondo.hidden = false; hoja.scrollTop = 0; }
+  function abrirHoja(html) { hoja.innerHTML = html; hoja.classList.remove('alta', 'htf'); hoja.hidden = fondo.hidden = false; hoja.scrollTop = 0; }
   function cerrarHoja() { hoja.hidden = fondo.hidden = true; }
   const sel = (id, k, ops) => `<div class="celgrilla">${ops.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${$(id).value === v}">${l}</button>`).join('')}</div>`;
   const cab = (t, extra = '') => `<div class="cab"><h2>${t}</h2>${extra}</div>`;
   const est = (k, v, on, l) => `<button class="est" data-${k}="${v}" aria-pressed="${on}" aria-label="${on ? 'Quitar' : 'Poner'} ${esc(l)} ${on ? 'de' : 'en'} favoritos">${IC.estrella}</button>`;
-  const tfFavs = () => { const v = store.get('tfFavs', ['15m', '1h', '4h', '1d']); return Array.isArray(v) ? v : []; };
   function hojaTf() {
-    const F = tfFavs(), g = (t, L) => L.length ? `<h4>${t}</h4><div class="celtfs">${L.map(([v, l]) => `<div><button data-ht="${v}" aria-pressed="${v === S.tf}">${l}</button>${est('tfe', v, F.includes(v), l)}</div>`).join('')}</div>` : '', de = (re) => TFS.filter(x => re.test(x[0]));
+    const F = Interv.favs(), M = Interv.mias(), b = (v) => { const l = tfLbl(v), n = Interv.traba(v); return `<div><button data-ht="${v}" aria-pressed="${v === S.tf}" aria-label="${Interv.nombre(v)}" ${n ? 'class="no"' : ''}>${l}</button>${est('tfe', v, F.includes(v), l)}${M.includes(v) ? `<button class="qui" data-tfx="${v}" aria-label="Quitar ${Interv.nombre(v)}">×</button>` : ''}</div>`; };
+    const g = ([t, L]) => L.length ? `<h4>${t}</h4><div class="celfl celtfs">${L.map(b).join('')}</div>` : '';
     abrirHoja(`${cab('Rango de fechas')}<div class="celfl">${$$('#ranges [data-rg]').map(b => `<button data-hr="${b.dataset.rg}" aria-label="${b.title}">${b.dataset.rg}</button>`).join('')}</div><hr><h2>Intervalo</h2>`
-      + g('Favoritos', TFS.filter(x => F.includes(x[0]))) + g('Minutos', de(/m$/)) + g('Horas', de(/h$/)) + g('Días y semanas', de(/[dw]$/)));
+      + [['Favoritos', F], ...Interv.grupos()].map(g).filter(Boolean).join('<hr class="corta">') + '<div class="celpie"><button data-tfn="1">Añadir intervalo personalizado</button></div>');
+    hoja.classList.add('alta', 'htf');
+    $$('.celtfs', hoja).forEach(f => { const a = $('[data-ht][aria-pressed="true"]', f); if (a) f.scrollLeft = a.parentElement.offsetLeft - f.clientWidth / 2 + 32; });
   }
+  // rehace la hoja sin mover nada de lugar
+  function rehacerTf(f) { const y = hoja.scrollTop, x = Object.fromEntries($$('.celtfs', hoja).map(e => [e.previousElementSibling.textContent, e.scrollLeft])); f(); hojaTf(); hoja.scrollTop = y; $$('.celtfs', hoja).forEach(e => { e.scrollLeft = x[e.previousElementSibling.textContent] ?? 0; }); }
   // los botones de antes de la organización nueva; se elige en cada teléfono
   let antes = !!store.get('celAntes', false); document.body.classList.toggle('antes', antes);
   function botones(v) { if (v === antes) return; antes = v; store.set('celAntes', v); document.body.classList.toggle('antes', v); if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); sync(); }
@@ -9360,13 +9677,16 @@ const Cel = (() => {
     if (d.hc) { cat = d.hc; store.set('drawCat', cat); $('#celDibQ').value = ''; pintarDibujos(); return; }
     if (d.hf) { Draw.marcar(d.hf); pintarDibujos(); return; }
     if (d.ha) { if (d.ha === 'barra') Draw.verFavs(!Draw.catalogo().favOn); else Draw.accion(d.ha); pintarDibujos(); return; }
-    if (d.tfe) { const F = tfFavs(), y = hoja.scrollTop; store.set('tfFavs', F.includes(d.tfe) ? F.filter(x => x !== d.tfe) : [...F, d.tfe]); hojaTf(); hoja.scrollTop = y; return; }
+    if (d.tfe) { rehacerTf(() => Interv.marcar(d.tfe)); return; }
+    if (d.tfx) { rehacerTf(() => Interv.quitar(d.tfx)); return; }
+    if (d.tfn) { cerrarHoja(); Interv.agregar(); return; }
+    if (d.ht && Interv.traba(d.ht)) { Interv.poner(d.ht); return; }   // avisa por qué no y deja la hoja abierta
     if (d.smode) return;   // lo cambia Comparar, que también marca el botón
     cerrarHoja();
     if (d.hb) botones(d.hb === '1');
     if (d.hd) Draw.setTool(d.hd);
     if (d.hr) $(`#ranges [data-rg="${d.hr}"]`).click();
-    if (d.ht) $(`#tfs [data-tf="${d.ht}"]`).click();
+    if (d.ht) Interv.poner(d.ht);
     if (d.hl) cambiar('#layout', d.hl);
     if (d.hv) cambiar('#barsN', d.hv);
     if (d.hm) HACER[d.hm]();
@@ -9417,7 +9737,7 @@ const Cel = (() => {
   }
   gesto(cb('sim'), () => abrirTira({ paso: 144, avance: 72, actual: () => S.symbol, dibujo: ava, elegir: (v) => { S.symbol = v; save(); load(); sync(); },
     ops: () => [...new Set([...(Picker.favs().includes(S.symbol) ? [] : [S.symbol]), ...Picker.favs()])].map(v => [v, v]) }), () => $('#symbol').click());
-  gesto(cb('tf'), () => abrirTira({ paso: 64, avance: 40, actual: () => S.tf, elegir: (v) => $(`#tfs [data-tf="${v}"]`).click(), ops: () => TFS }), hojaTf);
+  gesto(cb('tf'), () => abrirTira({ paso: 64, avance: 40, actual: () => S.tf, elegir: (v) => Interv.poner(v), ops: Interv.tira }), hojaTf);
   gesto(caja, null, (e) => { const i = [...tira.children].findIndex(c => { const q = c.getBoundingClientRect(); return e.clientX >= q.left && e.clientX < q.right; }); if (i < 0) soltarTira(); else elegirTira(i); });
   document.addEventListener('pointerdown', (e) => { if (!caja.hidden && !e.target.closest('#celRueda, .celcap')) soltarTira(); }, true);
   cb('draw').onclick = () => { if (antes) { $('#toggleDraw').click(); sync(); } else if (Draw.tool() !== 'cursor') Draw.setTool('cursor'); else hojaDibujos(); };   // con una herramienta puesta, la suelta
@@ -9453,7 +9773,7 @@ const Cel = (() => {
     document.body.classList.toggle('solo', d === 'grafico' && !antes);
     const cs = cb('sim'); if (cs.dataset.de !== S.symbol) { cs.dataset.de = S.symbol; cs.innerHTML = `${ava(S.symbol)}<span>${esc(S.symbol)}</span>`; }
     cs.classList.remove('live', 'err'); const est = $('#status').className.replace('status', '').trim(); if (est) cs.classList.add(est);
-    cb('tf').textContent = TFS.find(x => x[0] === S.tf)?.[1] || S.tf;
+    cb('tf').textContent = tfLbl(S.tf);
     cb('draw').setAttribute('aria-pressed', antes ? !$('#drawBar').hidden : Draw.tool() !== 'cursor'); $('#celUndo').hidden = $('#hUndo').disabled;
     const yo = quien(), av = yo ? `<i>${esc(yo[0].toUpperCase())}</i>` : IC.menu; if ($('#celYo').dataset.de !== yo) { $('#celYo').dataset.de = yo; $('#celYo').innerHTML = av; }
     $('.punto', cb('mas')).hidden = $('#alertBadge').hidden; const ba = $('.badge', cb('alertas')); ba.hidden = $('#alertBadge').hidden; ba.textContent = $('#alertBadge').textContent;
@@ -9461,7 +9781,7 @@ const Cel = (() => {
   }
 
   /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
-  const CAPAS = [['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
+  const CAPAS = [['#tfDlg', () => $('#tfNo').click()], ['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
     ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja], ['#celRueda', () => soltarTira()], ['#multiTabs', () => donde() === 'grafico' ? Multi.max(false) : ir('grafico')]];
   const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
   const algo = () => !!abierta() || donde() !== 'grafico';
@@ -9481,7 +9801,7 @@ const Cel = (() => {
   function iniciar() {
     const o = new MutationObserver(sync), at = (el, ...f) => o.observe(el, { attributes: true, attributeFilter: f });
     at(tester, 'class'); $$('.tab').forEach(t => at(t, 'aria-selected')); document.addEventListener('dibujos', sync); at($('#watch'), 'hidden'); at(menu, 'hidden');
-    o.observe($('#status'), { attributes: true, childList: true, subtree: true }); o.observe($('#tfs'), { attributes: true, subtree: true }); o.observe($('#alertBadge'), { attributes: true, childList: true });
+    o.observe($('#status'), { attributes: true, childList: true, subtree: true }); o.observe($('#tfs'), { attributes: true, childList: true, subtree: true }); o.observe($('#alertBadge'), { attributes: true, childList: true });
     new MutationObserver(dedos).observe(lista, { childList: true });
     LabSync.on(() => { sync(); if (!menu.hidden) pintarMenu(); });
     CAPAS.forEach(([s]) => { const x = $(s); if (x) at(x, 'hidden'); }); $$('.drawer').forEach(x => at(x, 'class'));
@@ -9553,10 +9873,10 @@ const Watch = (() => {
   mq.addEventListener('change', place); place();
 
   // rangos: la temporalidad más fina que entra en las velas descargadas
-  const DAYMS = 864e5, MS = TFMS;
+  const DAYMS = 864e5, MS = Object.fromEntries(['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'].map(k => [k, TFMS[k]]));
   const RG = [['1D', '1 día', 1], ['5D', '5 días', 5], ['1M', '1 mes', 30], ['3M', '3 meses', 91], ['6M', '6 meses', 182], ['YTD', 'En lo que va del año', 0], ['1A', '1 año', 365], ['5A', '5 años', 1826], ['Todo', 'Todas las velas', -1]];
   $('#ranges').innerHTML = RG.map(([k, l]) => `<button class="tb ${/6M|YTD|5D/.test(k) ? 'opc' : ''}" data-rg="${k}" title="${l}">${k}</button>`).join('');
-  const setTf = async (tf) => { if (tf === S.tf || S.src === 'csv') return true; S.tf = tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === tf)); save(); await load(); return S.tf === tf && S.bars.length; };
+  const setTf = async (tf) => { if (tf === S.tf || S.src === 'csv') return true; S.tf = tf; Interv.pintar(); save(); await load(); return S.tf === tf && S.bars.length; };
   const show = (from, to) => main.timeScale().setVisibleLogicalRange({ from, to });
   $('#ranges').onclick = async (e) => {
     const b = e.target.closest('[data-rg]'); if (!b || !S.bars.length) return; const r = RG.find(x => x[0] === b.dataset.rg);
@@ -9584,7 +9904,7 @@ const Watch = (() => {
   candle.attachPrimitive(CD);
   const off = -new Date().getTimezoneOffset() / 60, utc = 'UTC' + (off ? (off > 0 ? '+' : '−') + Math.abs(off) : '');
   const tick = () => {
-    const b = S.bars[S.bars.length - 1], left = mq.matches && b && S.src === 'binance' ? b.t + MS[S.tf] - Date.now() : 0, txt = left > 0 ? fmtLeft(left) : '';
+    const b = S.bars[S.bars.length - 1], left = mq.matches && b && S.src === 'binance' && TFMS[S.tf] ? cierraVela(b.t, S.tf) - Date.now() : 0, txt = left > 0 ? fmtLeft(left) : '';
     if (txt !== CD.txt) { CD.txt = txt; CD._p?.requestUpdate(); }
     axis(); if (mq.matches) $('#rClock').textContent = new Date().toLocaleTimeString('es-AR', { hour12: false }) + ' ' + utc;
   };
@@ -9787,9 +10107,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawe
 
 /* ---------- Barra superior ---------- */
 $('#symbols').innerHTML = SYMBOLS.map(s => `<option value="${s}">`).join('');
-$('#tfs').innerHTML = TFS.map(([v, l]) => `<button class="tb tf" data-tf="${v}" aria-pressed="${v === S.tf}">${l}</button>`).join('');
-$('#tfs').onclick = (e) => { const b = e.target.closest('[data-tf]'); if (!b) return;
-  S.tf = b.dataset.tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); load(); };
+Interv.pintar();
 $('#barsN').value = S.barsN;
 $('#barsN').onchange = (e) => { S.barsN = +e.target.value; save(); load(); };
 const symIn = $('#symbol');
@@ -9857,7 +10175,7 @@ symIn.addEventListener('focus', () => symIn.select());
 (() => {
   const ver = () => {
     const sym = store.get('symbol', S.symbol), tf = store.get('tf', S.tf); if (sym === S.symbol && tf === S.tf) return;
-    S.symbol = sym; S.tf = tf; $$('#tfs .tb').forEach(x => x.setAttribute('aria-pressed', x.dataset.tf === tf)); load();
+    S.symbol = sym; S.tf = tf; Interv.pintar(); load();
   };
   // con velas importadas de un archivo, o eligiendo otro símbolo, no se cambia el gráfico
   const libre = () => S.src !== 'csv' && $('#pick').hidden;

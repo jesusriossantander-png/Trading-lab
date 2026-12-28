@@ -21,6 +21,18 @@ El símbolo, la temporalidad, los indicadores del gráfico, los dibujos, la list
 
 En el gráfico de TradingView no se aplican los indicadores propios, los dibujos, las alertas ni el backtest, porque TradingView no entrega sus velas. Las alertas de todo lo que no es Binance al contado avisan sólo con la app abierta o en segundo plano. Las fuentes están en el bloque `Fuentes` de `index.html`.
 
+## Temporalidades
+
+Las mismas de TradingView: tics (1 a 1000), segundos (1 a 45), minutos, horas, días, semanas, meses (1 a 12) y rangos (1 a 1000). **Añadir intervalo personalizado** suma cualquier otra, como 7m o 2 semanas. En la PC las favoritas están en la barra y la flecha abre la lista; en el celular, todas están en la hoja de la temporalidad.
+
+Las que la fuente no da hechas se arman en la app (bloque `Velas` de `index.html`):
+
+- 2m, 10m, 45m, 3h, 3M y las personalizadas, con velas más chicas. Se bajan hasta 20.000, así que una muy irregular, como 59m, muestra menos historia.
+- Segundos, con velas de 1 segundo en Binance al contado y con las operaciones una por una en futuros.
+- Tics y rangos, sólo en Binance: cubren desde unos minutos hasta unas horas, según cuánto se opere el par. Un rango es el movimiento mínimo del precio.
+
+Hyperliquid, Bybit, Kraken y Twelve Data no tienen tics, segundos ni rangos en la app. Las alertas del servidor revisan de 1 minuto para arriba; las de segundos avisan con la app abierta. La operación automática usa velas de 1 minuto o más.
+
 ## En el celular
 
 El gráfico ocupa toda la pantalla, organizado como la app de TradingView. Abajo hay dos cápsulas:
