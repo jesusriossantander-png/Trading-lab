@@ -83,7 +83,7 @@ El intérprete está en `index.html` entre `pine:inicio` y `pine:fin`; `tests/pi
 
 ## Dibujos
 
-La barra de dibujo agrupa unas 57 herramientas: tendencia y tridentes, Gann y Fibonacci, patrones (XABCD, Elliott, ciclos y otros), formas, anotaciones, posiciones, medición y borrador. Los patrones se marcan punto por punto: el primer tramo se arrastra y los demás puntos se tocan. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
+La barra de dibujo agrupa unas 57 herramientas: tendencia y tridentes, Gann y Fibonacci, patrones (XABCD, Elliott, ciclos y otros), formas, anotaciones, posiciones, medición y borrador. Todas las herramientas se marcan punto por punto, como la regla: en la PC, un clic por punto (también se puede arrastrar el primer tramo); en el celular, deslizá para mover la cruz y tocá para marcar cada punto. El pincel se dibuja con el dedo y el borrador borra lo que tocás. Al elegir un dibujo aparece su barra con **Opciones** (o doble clic en la PC): niveles, colores, relleno, extensión, textos, coordenadas y en qué temporalidades se ve. **Predeterminar** usa esos ajustes en los próximos dibujos del mismo tipo. Atajos: Alt+T tendencia, Alt+H horizontal, Alt+J rayo horizontal, Alt+V vertical, Alt+C cruz, Alt+F Fibonacci, Ctrl+Z y Ctrl+Y.
 
 ## Opciones de los indicadores
 
