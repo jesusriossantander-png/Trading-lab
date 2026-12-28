@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 7, "dia": "2026-12-28", "cambios": ["Velas de segundos corregidas: abren en la primera operación, como en TradingView", "Futuros en segundos: más historia, y cambiar de 5s a 15s ya no baja todo de nuevo", "En pares con pocas operaciones, la vela de segundos cierra a tiempo"]},
   {"v": 6, "dia": "2026-12-28", "cambios": ["Todas las temporalidades de TradingView: tics, segundos, minutos, horas, meses y rangos", "Añadir intervalo personalizado: 7m, 90m, 2 semanas o el que quieras", "En PC, las favoritas van en la barra y la flecha abre la lista completa", "En el celular, letras y números del mismo tamaño que en la app de TradingView"]},
   {"v": 5, "dia": "2026-12-25", "cambios": ["Al tocar Estrategia en el gráfico aparecen sus opciones, igual que en Vol", "Se puede ocultar, configurar, quitar del gráfico o ver los resultados"]},
   {"v": 4, "dia": "2026-12-25", "cambios": ["Pegá código de TradingView (Pine Script) tal como se copia: indicadores y estrategias", "Crear o pegar código: una sola ventana, con plantillas y señales sin escribir código", "Los errores dicen en qué línea están y qué pasa", "Corregido: el Pine exportado con stop u objetivo en % enteros salía mal en TradingView"]},
@@ -3138,7 +3139,9 @@ function agrupar(bars, tf) {
   const G = []; let g = null;
   for (const b of bars) {
     const t = abreVela(b.t, tf);
-    if (!g || g.t !== t) G.push(g = { ...b, t }); else { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
+    if (!g || g.t !== t) G.push(g = { ...b, t });
+    else if (!g.v && b.v) Object.assign(g, b, { t });   // hasta acá no se había operado: la vela abre en la primera operación
+    else if (b.v || !g.v) { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
   }
   return G;
 }
@@ -4775,23 +4778,44 @@ const Velas = (() => {
       else if (u === 's') { const t = Math.floor(e.t / ms) * ms; if (st.cur && t > st.cur.k) st.cur.x = true; if (!st.cur || t >= st.cur.k) { if (!st.cur || st.cur.k !== t) st.ut = t - 1; mover(t, t, e.pts[0], e.q, e.b, false); } }
       else { e.pts.forEach(p => { rango(e.t, Math.round(p * K)); st.cur.v += e.q / e.pts.length; st.cur.b += e.b / e.pts.length; }); }
     }
+    // sin operaciones nuevas, la vela de segundos igual cierra cuando se cumple su tiempo
+    const vencer = (ya) => { if (u === 's' && st.cur && !st.cur.x && ya >= st.cur.k + ms + 1500) usar().x = true; };
     const val = (x) => u === 'R' ? +(x / K).toFixed(dp) : x;
     const sacar = () => { const L = tocadas.map(c => ({ b: { t: c.t, o: val(c.o), h: val(c.h), l: val(c.l), c: val(c.c), v: c.v, b: c.b }, x: c.x })); tocadas = []; return L; };
-    return { dato, sacar, estado: () => JSON.parse(JSON.stringify(st)) };
+    return { dato, sacar, vencer, estado: () => JSON.parse(JSON.stringify(st)) };
   }
   // una vela de 1 segundo como recorrido: apertura, primero el extremo más cercano, después el otro y cierre
   const recorrido = (k) => ({ t: k.t, q: k.v, b: k.b || 0, pts: k.c >= k.o ? [k.o, k.l, k.h, k.c] : [k.o, k.h, k.l, k.c] });
   const operacion = (r) => ({ id: r.a, t: r.T, q: +r.q, b: r.m ? 0 : +r.q, pts: [+r.p], f: r.f, l: r.l });
   const pedirOps = (sym, q) => fetchJSON(`${isFut(sym) ? '/fapi/v1' : '/api/v3'}/aggTrades?symbol=${baseSym(sym)}&limit=1000${q}`, isFut(sym)).then(L => L.map(operacion));
 
+  /* Las operaciones ya bajadas se guardan (de los dos últimos pares): cambiar de 5s a 15s no las pide de nuevo, sólo agrega lo que falta.
+     Binance limita los pedidos por minuto y en futuros éstos pesan mucho, así que se lleva la cuenta para no pasarse. */
+  const bajadas = new Map(), gastos = [], PESO = 1200;
+  const libres = (sym) => { const ya = Date.now(); while (gastos.length && gastos[0][0] < ya - 6e4) gastos.shift(); return Math.max(0, Math.floor((PESO - gastos.reduce((a, x) => a + x[1], 0)) / (isFut(sym) ? 20 : 4))); };
+  const gastar = (sym, n) => gastos.push([Date.now(), n * (isFut(sym) ? 20 : 4)]);
   async function operaciones(sym, tf, total) {
-    const p = tfPartes(tf); let O = await pedirOps(sym, ''); if (!O.length || total < 50) return O;
-    // cuántas tandas de 1.000 harán falta, según lo que cubrió la primera
-    const u = O[O.length - 1], cubre = p.u === 'T' ? (u.l - O[0].f + 1) / p.n : p.u === 's' ? (u.t - O[0].t) / TFMS[tf] : 0;
-    const n = Math.min(30, cubre ? Math.ceil(total / cubre) : 30) - 1, T = []; for (let k = 1; k <= n && O[0].id - k * 1000 >= 0; k++) T.push(O[0].id - k * 1000);
-    const mas = await deAVarios(T, (id) => pedirOps(sym, '&fromId=' + id).catch(() => []));
-    // si una tanda falló, lo anterior a ese hueco no sirve
-    for (const L of mas) { if (!L.length || L[L.length - 1].id !== O[0].id - 1) break; O = L.concat(O); }
+    const p = tfPartes(tf), ms = TFMS[tf]; let O = await pedirOps(sym, ''); gastar(sym, 1); if (!O.length || total < 50) return O;
+    const antes = bajadas.get(sym);
+    if (antes) {   // unir con lo guardado, si el hueco entre los dos es chico
+      const fin = antes[antes.length - 1].id, T = []; for (let id = fin + 1; id < O[0].id; id += 1000) T.push(id);
+      if (T.length <= Math.min(10, libres(sym))) {
+        gastar(sym, T.length); const mas = await deAVarios(T, (id) => pedirOps(sym, '&fromId=' + id).catch(() => [])), J = antes.concat(...mas, O), U = [antes[0]];
+        for (const o of J) if (o.id === U[U.length - 1].id + 1) U.push(o);
+        if (U[U.length - 1].id === O[O.length - 1].id) O = U;
+      }
+    }
+    // cuántas tandas más hacen falta, según lo que cubre lo que ya está
+    const u = O[O.length - 1], cubre = p.u === 'T' ? (u.l - O[0].f + 1) / p.n : p.u === 's' ? Math.max(1, new Set(O.map(o => Math.floor(o.t / ms))).size - 1) : 0;   // sin contar la de la punta, que quedó cortada
+    const n = Math.min(60, libres(sym), cubre > total ? 0 : cubre ? Math.ceil((total * 1.05 / cubre - 1) * O.length / 1000) + 1 : 30 - O.length / 1000), T = []; for (let k = 1; k <= n && O[0].id - k * 1000 >= 0; k++) T.push(O[0].id - k * 1000);
+    if (T.length) {
+      gastar(sym, T.length); const mas = await deAVarios(T, (id) => pedirOps(sym, '&fromId=' + id).catch(() => [])), L = [O]; let z = O[0].id;
+      // si una tanda falló, lo anterior a ese hueco no sirve
+      for (const x of mas) { const q = x.filter(o => o.id < z); if (!q.length || q[q.length - 1].id !== z - 1) break; L.unshift(q); z = q[0].id; }
+      O = L.flat();
+    }
+    if (O.length > 200000) O = O.slice(-200000);
+    bajadas.delete(sym); bajadas.set(sym, O); if (bajadas.size > 2) bajadas.delete(bajadas.keys().next().value);
     return O;
   }
   async function armar(sym, tf, total) {
@@ -4863,7 +4887,7 @@ const Velas = (() => {
     const llega = (e) => { if (listo) sumar(e); else { cola.push(e); if (cola.length > 20000) cola.splice(0, 10000); } };
     const cortar = canal(sym, seg ? 'kline_1s' : 'aggTrade', (m) => { if (!seg) llega(operacion(m)); else if (m.k && m.k.x) llega(deVela(m.k)); }, (up) => { onState(up); if (up) ponerse(); });
     // llegan muchas por segundo: se pasan juntas dos veces por segundo
-    const h = setInterval(() => { if (!A || !listo) return; if (velas() !== usada && semillas.has(velas())) { ponerse(); return; } const L = A.sacar(); if (L.length) onBars(L); }, 500);
+    const h = setInterval(() => { if (!A || !listo) return; if (velas() !== usada && semillas.has(velas())) { ponerse(); return; } A.vencer(Date.now()); const L = A.sacar(); if (L.length) onBars(L); }, 500);
     return () => { off = true; clearInterval(h); cortar(); };
   }
   // velas(): las descargadas con traer(). onBars([{ b: vela, x: cerrada }]). Devuelve la función que corta
