@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 8, "dia": "2026-12-28", "cambios": ["En el celular, Fibonacci, líneas y las demás herramientas se dibujan como la regla", "Deslizá para mover la cruz y tocá para marcar cada punto: el dedo ya no lo tapa", "Mientras dibujás, los ejes muestran el precio y la fecha de cada punto"]},
   {"v": 7, "dia": "2026-12-28", "cambios": ["Velas de segundos corregidas: abren en la primera operación, como en TradingView", "Futuros en segundos: más historia, y cambiar de 5s a 15s ya no baja todo de nuevo", "En pares con pocas operaciones, la vela de segundos cierra a tiempo"]},
   {"v": 6, "dia": "2026-12-28", "cambios": ["Todas las temporalidades de TradingView: tics, segundos, minutos, horas, meses y rangos", "Añadir intervalo personalizado: 7m, 90m, 2 semanas o el que quieras", "En PC, las favoritas van en la barra y la flecha abre la lista completa", "En el celular, letras y números del mismo tamaño que en la app de TradingView"]},
   {"v": 5, "dia": "2026-12-25", "cambios": ["Al tocar Estrategia en el gráfico aparecen sus opciones, igual que en Vol", "Se puede ocultar, configurar, quitar del gráfico o ver los resultados"]},
@@ -7683,26 +7684,23 @@ const Draw = (() => {
     }
     return { t: Math.round(lToT(l)), p };
   }
-  const H2 = ['Arrastrá desde el primer punto hasta el segundo', 'Tocá el segundo punto'];
-  const HINTS = { fib: ['Arrastrá desde el inicio hasta el final del movimiento', 'Tocá el final del movimiento'], fibext: ['Arrastrá el impulso: de A a B', 'Tocá el punto B', 'Tocá el punto C (el retroceso)'],
-    channel: ['Arrastrá la primera línea del canal', 'Tocá el segundo punto', 'Tocá dónde va la línea paralela'], fibchan: ['Arrastrá la línea base del canal', 'Tocá el segundo punto', 'Tocá dónde va el nivel 1'],
-    pitch: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'], tri: ['Arrastrá el primer lado', 'Tocá el segundo punto', 'Tocá el tercer punto'],
-    fibtime: ['Arrastrá para marcar la primera zona', 'Tocá el final de la primera zona'], range: ['Arrastrá para medir', 'Tocá el punto final'],
-    hline: ['Tocá el precio de la línea'], vline: ['Tocá la vela de la línea'], cross: ['Tocá el punto donde se cruzan'], brush: ['Dibujá arrastrando'], text: ['Tocá dónde va el texto'],
-    plabel: ['Tocá el precio que querés señalar'], regr: ['Arrastrá desde la primera hasta la última vela del tramo', 'Tocá la última vela'],
-    flat: ['Arrastrá la línea inclinada', 'Tocá el segundo punto', 'Tocá dónde va la línea horizontal'], disj: ['Arrastrá la primera línea', 'Tocá el segundo punto', 'Tocá dónde termina la otra línea'],
-    fibtx: ['Arrastrá el primer movimiento', 'Tocá el final del movimiento', 'Tocá desde dónde contar'], fibwedge: ['Arrastrá el primer lado desde el vértice', 'Tocá el final del primer lado', 'Tocá hacia dónde va el otro lado'], fibpfan: ['Arrastrá desde el pivote hasta el primer extremo', 'Tocá el primer extremo', 'Tocá el segundo extremo'],
-    cyc: ['Arrastrá la distancia entre dos líneas', 'Tocá la segunda línea'], tcyc: ['Arrastrá el ancho de un ciclo', 'Tocá el final del ciclo'], sine: ['Arrastrá desde un máximo hasta el mínimo siguiente', 'Tocá el mínimo siguiente'],
-    long: ['Tocá el precio de entrada'], short: ['Tocá el precio de entrada'] };
+  // cómo se llama cada punto de cada herramienta, para pedirlo en el cartel de ayuda
+  const PUNTOS = { fib: ['el inicio del movimiento', 'el final del movimiento'], fibext: ['el punto A', 'el punto B', 'el punto C (el retroceso)'],
+    channel: ['el inicio de la línea', 'el final de la línea', 'el lugar de la paralela'], fibchan: ['el inicio de la línea base', 'el final de la línea base', 'el lugar del nivel 1'],
+    pitch: ['el pivote', 'el primer extremo', 'el segundo extremo'], fibpfan: ['el pivote', 'el primer extremo', 'el segundo extremo'], fibtime: ['el inicio de la primera zona', 'el final de la primera zona'],
+    ruler: ['el inicio', 'el final'], range: ['el inicio', 'el final'], hline: ['el precio de la línea'], vline: ['la vela de la línea'], cross: ['el punto donde se cruzan'], text: ['el lugar del texto'],
+    plabel: ['el precio que querés señalar'], regr: ['la primera vela del tramo', 'la última vela del tramo'], flat: ['el inicio de la línea inclinada', 'el final de la línea inclinada', 'la altura de la línea horizontal'],
+    disj: ['el inicio de la primera línea', 'el final de la primera línea', 'el final de la otra línea'], fibtx: ['el inicio del movimiento', 'el final del movimiento', 'el punto desde donde contar'],
+    fibwedge: ['el vértice', 'el final del primer lado', 'el final del otro lado'], cyc: ['la primera línea', 'la segunda línea'], tcyc: ['el inicio del ciclo', 'el final del ciclo'], sine: ['un máximo', 'el mínimo siguiente'],
+    long: ['el precio de entrada'], short: ['el precio de entrada'] };
+  const punto = (k, i) => { const [, , type, n, q] = TOOLS[k], N = q && PAT[q.pat]; return n > 3 ? `el punto ${i + 1} de ${n}${N && N[i] ? ` (${N[i]})` : ''}` : (PUNTOS[type] || ['el primer punto', 'el segundo punto', 'el tercer punto'])[i]; };
+  const conCruz = (k) => TOOLS[k][3] > 0;   // se marca punto por punto; el pincel y el borrador van con el dedo
   function hint() {
     const el = $('#drawHint'), h = (t) => HINTS[t] || H2;
     let t = '';
-    const pide = (i) => { const n = TOOLS[creating ? kOf(creating) : tool][3], N = PAT[creating ? creating.pat : (TOOLS[tool][4] || {}).pat]; return n > 3 && (i > 1 || !creating) ? (i ? `Tocá el punto ${i + 1} de ${n}` : `Arrastrá el primer tramo. Son ${n} puntos`) + (i && N && N[i] ? `: ${N[i]}` : '') : ''; };
     if (tool === 'eraser') t = 'Tocá un dibujo para borrarlo';
-    else if (cruz) t = creating ? 'Deslizá hasta el final y tocá para terminar' : 'Deslizá para mover la cruz y tocá para marcar el inicio';
-    else if (tool === 'ruler') t = creating ? 'Hacé clic en el final' : 'Hacé clic en el inicio';
-    else if (creating) t = pide(creating.stage) || h(creating.type)[Math.min(creating.stage, h(creating.type).length - 1)];
-    else if (tool !== 'cursor') t = pide(0) || h(TOOLS[tool][2])[0];
+    else if (tool === 'brush') t = 'Dibujá arrastrando';
+    else if (tool !== 'cursor') { const i = creating ? creating.stage : 0, q = punto(tool, i); t = !cruz ? 'Hacé clic en ' + q : i ? `Deslizá hasta ${q} y tocá` : `Deslizá la cruz y tocá para marcar ${q}`; }
     else if (ruler) t = 'Tocá el gráfico para quitar la medición';
     el.textContent = t; el.hidden = !t;
     renderSel();
@@ -7984,7 +7982,7 @@ const Draw = (() => {
     const T = (s, x, y, col, align = 'left', base = 'bottom', size = 11) => { c.font = `${size * vr}px ${FF}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = base; c.fillText(s, x * hr, y * vr); };
     const path = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x * hr, p.y * vr) : c.moveTo(p.x * hr, p.y * vr)); };
     const big = matchMedia('(pointer: coarse)').matches;
-    if (activo && cruz && creating) { const q = enCruz(); if (q) creating.pts[1] = q; }
+    if (activo && cruz && creating) { const q = enCruz(); if (q) creating.pts.fill(q, creating.stage); }
     const items = [...(visible ? (activo ? list : guardados()).filter(shown) : []), ...(activo && creating ? [creating] : []), ...(activo && ruler ? [ruler] : [])];
     for (const d of items) {
       if (!BASE[d.type]) continue;
@@ -7998,16 +7996,16 @@ const Draw = (() => {
           c.fillRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr); g.lines.forEach((s, i) => T(s, b.x + 7, b.y + 3 + (i + .5) * b.size * 1.4, g.tc || '#ffffff', 'left', 'middle', b.size)); }
       }
       if (!on || !P.length || d.type === 'ruler') continue;
-      if (!locked(d)) for (const p of handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
+      if (!locked(d)) for (const p of cruz && d === creating ? P.slice(0, d.stage) : handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
       // dibujo seleccionado: precio de cada punto pegado al eje (como TradingView)
-      if (d.pts.length < 4 && !['vline', 'ruler', 'brush', 'text', 'fibtime', 'regr', 'fibtx', 'fibwedge', 'cyc', 'tcyc', 'sine', 'plabel', 'gsq'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
+      if (!(cruz && d === creating) && d.pts.length < 4 && !['vline', 'ruler', 'brush', 'text', 'fibtime', 'regr', 'fibtx', 'fibwedge', 'cyc', 'tcyc', 'sine', 'plabel', 'gsq'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
         c.fillStyle = '#2962ff'; c.fillRect((W - tw) * hr, (p.y - 9) * vr, tw * hr, 18 * vr); T(txt, W - tw + 5, p.y, '#fff', 'left', 'middle'); });
     }
   }
-  /* La regla marca sus dos puntos en los ejes, y en el celular se mide con una cruz que se mueve deslizando el dedo:
-     así el dedo no tapa el punto. Si el eje de tiempo está en otro panel, la fecha va al pie del gráfico. */
+  /* La regla marca sus dos puntos en los ejes. En el celular, la regla y todas las herramientas que se marcan por puntos
+     usan una cruz que se mueve deslizando el dedo: así el dedo no tapa el punto. Los ejes muestran el último punto marcado y el actual. Si el eje de tiempo está en otro panel, la fecha va al pie del gráfico. */
   const enCruz = () => cruz && pt(Math.min(cruz.x, plotW() - 1), Math.min(cruz.y, box.getBoundingClientRect().height - 1), 14, true);
-  const marcas = () => { const d = ruler || (creating && creating.type === 'ruler' ? creating : null); if (d) return d.pts; const q = enCruz(); return q ? [q] : []; };
+  const marcas = () => { const d = ruler || (creating && creating.type === 'ruler' ? creating : null); if (d) return d.pts; if (cruz && creating) return creating.pts.slice(creating.stage - 1, creating.stage + 1); const q = enCruz(); return q ? [q] : []; };
   const separar = (a, b, min) => { const f = (min - Math.abs(a - b)) / 2, s = a <= b ? 1 : -1; return f > 0 ? [a - f * s, b + f * s] : [a, b]; };
   const dia = (t) => fechaEje(toCT(t), velasDiarias());
   function ejePrecio({ context: c, bitmapSize: { width: W, height: H }, horizontalPixelRatio: hr, verticalPixelRatio: vr }) {
@@ -8085,6 +8083,22 @@ const Draw = (() => {
   const freeze = (on) => main.applyOptions({ handleScroll: on ? false : SCROLL_ON, handleScale: on ? false : SCALE_ON });
   const done = () => setTool(keep && tool !== 'text' ? tool : 'cursor');
   function add(d) { snap(); list.push(d); persist(); done(); sel = tool === 'cursor' ? d.id : null; req(); renderBar(); }
+  // suma un punto a la herramienta elegida; devuelve true si con ese punto el dibujo quedó terminado
+  function ponerPunto(q) {
+    const n = TOOLS[tool][3];
+    if (n === 1) {
+      const d = make(tool, [q]);
+      if (isPos(d)) { // riesgo inicial: una décima parte de lo que se ve, con objetivo del doble
+        const s = d.type === 'long' ? 1 : -1, h = box.getBoundingClientRect().height, a = candle.coordinateToPrice(h * .1), b = candle.coordinateToPrice(h * .9), r = Math.min(Math.abs(a - b) * .125, q.p * .3);
+        const w = ts().getVisibleLogicalRange(), t = Math.round(lToT(tToL(q.t) + Math.max(5, w ? (w.to - w.from) * .2 : 20)));
+        d.pts.push({ t, p: q.p + 2 * r * s }, { t, p: q.p - r * s });
+      }
+      add(d); if (d.type === 'text') openOpts(d.id, true); return true;
+    }
+    if (!creating) { creating = { ...make(tool, Array(n).fill(q)), stage: 1 }; return false; }
+    creating.pts.fill(q, creating.stage); creating.stage++; if (creating.stage < n) return false;
+    finish(); return true;
+  }
   function down(e) {
     if (e.target.closest && e.target.closest(cruz ? '#drawBar, #resetView' : '#drawBar, #drawSel, .legend, #resetView')) return; toque = null;   // con la cruz se toca en cualquier lado, también sobre los nombres
     if (e.touches && e.touches.length > 1) { if (drag) { if (drag.d && drag.moved) persist(); if (drag.brush) creating = null; drag = null; touchNow = null; freeze(false); req(); } return; }
@@ -8095,7 +8109,7 @@ const Draw = (() => {
       ruler = null; req(); renderBar(); if (tool === 'cursor' && !e.shiftKey) return;
     }
     if (tool === 'cursor' && e.shiftKey && !e.touches) setTool('ruler');
-    if (tool === 'ruler' && e.touches) { block(e); if (!cruz) cruz = { ...p }; drag = { cruz: true, at: p, de: { ...cruz } }; freeze(true); req(); return; }
+    if (conCruz(tool) && e.touches) { block(e); if (!cruz) cruz = { ...p }; drag = { cruz: true, at: p, de: { ...cruz } }; freeze(true); req(); return; }
     if (tool === 'eraser') { block(e); const h = hitTest(p, !!e.touches); if (h && !locked(h.d)) { snap(); list = list.filter(x => x !== h.d); persist(); renderBar(); req(); } drag = { tap: true }; freeze(true); return; }
     if (tool === 'cursor') {
       const h = hitTest(p, !!e.touches);
@@ -8105,21 +8119,10 @@ const Draw = (() => {
       block(e); drag = { d: h.d, idx: h.idx, at: p, start: pt(p.x, p.y), orig: clone(h.d.pts), before: JSON.stringify(list) }; freeze(true); req(); renderBar(); return;
     }
     block(e);
-    const snapPx = e.touches ? 28 : 14, type = TOOLS[tool][2], n = TOOLS[tool][3];
-    const q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : snapPx, type === 'ruler'); if (!q) return; touchNow = e.touches && type !== 'brush' ? q : null;
+    const type = TOOLS[tool][2], q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : 14, type === 'ruler'); if (!q) return;
     if (type === 'brush') { creating = { ...make(tool, [q]), stage: 1 }; drag = { brush: true, at: p }; freeze(true); req(); return; }
-    if (n === 1) {
-      const d = make(tool, [q]); touchNow = null;
-      if (isPos(d)) { // riesgo inicial: una décima parte de lo que se ve, con objetivo del doble
-        const s = d.type === 'long' ? 1 : -1, h = box.getBoundingClientRect().height, a = candle.coordinateToPrice(h * .1), b = candle.coordinateToPrice(h * .9), r = Math.min(Math.abs(a - b) * .125, q.p * .3);
-        const w = ts().getVisibleLogicalRange(), t = Math.round(lToT(tToL(q.t) + Math.max(5, w ? (w.to - w.from) * .2 : 20)));
-        d.pts.push({ t, p: q.p + 2 * r * s }, { t, p: q.p - r * s });
-      }
-      add(d); if (type === 'text') { drag = null; openOpts(d.id, true); } return;
-    }
-    if (creating) { creating.pts.fill(q, creating.stage); creating.stage++; if (creating.stage >= n) finish(); drag = { tap: true }; freeze(true); req(); return; }
-    creating = { ...make(tool, Array(n).fill(q)), stage: 1 };
-    drag = { creating: true, at: p }; freeze(true); req();
+    const uno = TOOLS[tool][3] === 1, antes = creating; ponerPunto(q); if (uno) return;
+    drag = antes ? { tap: true } : { creating: true, at: p }; freeze(true); req();
   }
   function move(e) {
     if (!D || !D.t.length) return;
@@ -8132,7 +8135,7 @@ const Draw = (() => {
     if (drag && drag.brush && creating) { block(e); if (Math.hypot(p.x - drag.at.x, p.y - drag.at.y) > 3) { const q = pt(p.x, p.y); if (q) { creating.pts.push(q); drag.at = p; req(); } } return; }
     lastP = p;
     if (creating && (drag || !e.touches)) {
-      const q = pt(p.x, p.y, e.touches ? 28 : 14, creating.type === 'ruler'); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); touchNow = e.touches ? q : null; req(); }
+      const q = pt(p.x, p.y, 14, creating.type === 'ruler'); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); req(); }
       if (drag) block(e); return;
     }
     if (drag && drag.d) {
@@ -8150,7 +8153,8 @@ const Draw = (() => {
     if (toque) { const a = toque, p = posOf(e); toque = null; if (e.type === 'touchend' && !e.touches.length && p && Math.hypot(p.x - a.x, p.y - a.y) < 8) { ruler = null; req(); renderBar(); } return; }
     if (!drag) return; const w = drag; drag = null; freeze(false); e.stopPropagation(); touchNow = null; setTimeout(hint, 0); req();
     if (w.cruz) { // un toque sin mover marca el punto donde está la cruz
-      const q = !w.moved && e.type === 'touchend' ? enCruz() : null; if (q) { if (creating) { creating.pts[1] = q; finish(); } else creating = { ...make('ruler', [q, clone(q)]), stage: 1 }; }
+      const q = !w.moved && e.type === 'touchend' ? enCruz() : null; const u = creating && creating.pts[creating.stage - 1];
+      if (q && !(u && u.t === q.t && u.p === q.p)) ponerPunto(q);   // tocar dos veces seguidas sin mover la cruz no repite el punto
       req(); return;
     }
     if (w.brush && creating) { if (creating.pts.length > 1) finish(); else creating = null; req(); return; }
@@ -8301,7 +8305,7 @@ const Draw = (() => {
   });
   ['mousedown', 'touchstart', 'dblclick'].forEach(ev => $('#drawSel').addEventListener(ev, (e) => e.stopPropagation(), { capture: true, passive: true }));
   function setTool(t) {
-    tool = t; ruler = null; cruz = t === 'ruler' && matchMedia('(pointer: coarse)').matches ? { x: plotW() / 2, y: box.getBoundingClientRect().height / 2 } : null;
+    tool = t; ruler = null; cruz = conCruz(t) && matchMedia('(pointer: coarse)').matches ? cruz || { x: plotW() / 2, y: box.getBoundingClientRect().height / 2 } : null;
     if (t !== 'cursor') { sel = null; if (!visible) { visible = true; store.set('drawVisible', true); } const g = GROUPS.find(x => x[2].includes(t)); if (g && last[g[0]] !== t) { last[g[0]] = t; store.set('drawLast', last); } }
     creating = null; renderBar(); req(); box.style.cursor = t !== 'cursor' ? 'crosshair' : '';
   }
