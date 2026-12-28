@@ -51,6 +51,25 @@ test('los segundos de futuros, desde las operaciones, coinciden con las velas de
   const V = await A.Velas.traer('BTCUSDT.P', '1s', 500), K = klines('1s', OPS.slice(0, hasta)).slice(-V.length).map(r => ({ t: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5], b: r[9] }));
   assert.equal(V.length, 500); iguales(V, K, '1s');
 });
+test('segundos sin operaciones: la vela abre en la primera operación y no en el precio quieto de antes', () => {
+  const k = (s, o, h, l, c, v) => ({ t: s * 1000, o, h, l, c, v, b: 0 });
+  const [x] = A.agrupar([k(0, 10, 10, 10, 10, 0), k(1, 12, 13, 12, 13, 2), k(2, 13, 13, 13, 13, 0), k(3, 13, 14, 13, 14, 1), k(4, 14, 14, 14, 14, 0)], '5s');
+  assert.deepEqual([x.t, x.o, x.h, x.l, x.c, x.v], [0, 12, 14, 12, 14, 3]);
+  const [q] = A.agrupar([k(5, 14, 14, 14, 14, 0), k(6, 14, 14, 14, 14, 0)], '5s'); assert.deepEqual([q.t, q.o, q.c, q.v], [5000, 14, 14, 0]);
+});
+test('futuros: cambiar de una temporalidad en segundos a otra usa lo ya bajado, y nunca pasa el límite de Binance', async () => {
+  const B = crear(binance), cuantos = async (tf, n) => { const a = pedidos.length, V = await B.Velas.traer('BTCUSDT.P', tf, n); return [pedidos.length - a, V]; };
+  const [n1] = await cuantos('5s', 600); assert.ok(n1 > 10);
+  const [n2, V] = await cuantos('15s', 150); assert.ok(n2 <= 3, `${n2} pedidos`); iguales(V, (await crear(binance).Velas.traer('BTCUSDT.P', '15s', 150)), '15s');
+  const C = crear(binance), a = pedidos.length; for (const s of ['AUSDT.P', 'BUSDT.P', 'CUSDT.P', 'DUSDT.P']) assert.ok((await C.Velas.traer(s, '45s', 3000)).length);
+  assert.ok((pedidos.length - a) * 20 <= 1300, `${(pedidos.length - a) * 20} de peso`);
+});
+test('segundos: sin operaciones nuevas, la vela cierra igual y una sola vez', () => {
+  const a = A.Velas.armador('5s', 2), o = (t, p) => ({ t, q: 1, b: 0, pts: [p], f: 1, l: 1 });
+  a.dato(o(1000, 5)); a.vencer(4000); assert.equal(a.sacar()[0].x, false);
+  a.vencer(6600); const [c] = a.sacar(); assert.equal(c.x, true); assert.equal(c.b.c, 5); a.vencer(9000); assert.equal(a.sacar().length, 0);
+  a.dato(o(11000, 6)); const L = a.sacar(); assert.equal(L.length, 1); assert.deepEqual([L[0].b.t, L[0].x], [10000, false]);
+});
 test('tics: cada vela tiene exactamente N operaciones y no hay dos con la misma hora', async () => {
   for (const n of [1, 10, 100]) {
     const V = await A.Velas.traer('BTCUSDT', n + 'T', 300); assert.equal(V.length, 300);

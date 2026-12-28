@@ -465,7 +465,9 @@ function agrupar(bars, tf) {
   const G = []; let g = null;
   for (const b of bars) {
     const t = abreVela(b.t, tf);
-    if (!g || g.t !== t) G.push(g = { ...b, t }); else { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
+    if (!g || g.t !== t) G.push(g = { ...b, t });
+    else if (!g.v && b.v) Object.assign(g, b, { t });   // hasta acá no se había operado: la vela abre en la primera operación
+    else if (b.v || !g.v) { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; g.b = g.b === undefined || b.b === undefined ? undefined : g.b + b.b; }
   }
   return G;
 }
