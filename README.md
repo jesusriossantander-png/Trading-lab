@@ -59,6 +59,14 @@ En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del b
 - **Medir:** tocá la regla en la barra de dibujo. En la PC, hacé clic en el inicio y en el final, o mantené Shift y hacé clic para empezar sin elegirla. En el celular aparece una cruz: deslizá el dedo para moverla y tocá para marcar cada punto. El cartel muestra la diferencia de precio, el porcentaje, los ticks, las velas, el tiempo y el volumen. Otro toque la quita.
 - **Favoritas:** en la barra de dibujo, la estrella abre la lista de herramientas. Las que marques quedan en una barra flotante, que se mueve desde los puntitos. Tocá los puntitos para ocultarla. Las favoritas se copian con tu usuario; el lugar de la barra es de cada dispositivo.
 
+## Analizar un tramo
+
+Clic derecho en el gráfico → **Analizar un tramo**, o su botón en la barra de dibujo (en el celular, ••• → Analizar un tramo). Se marcan el inicio y el final, y los bordes se pueden mover después. El panel muestra qué pasó, qué hizo el precio después de tramos parecidos, las operaciones de la estrategia y las señales que no entraron, con el motivo, y los indicadores. Dos botones crean alertas en el máximo y el mínimo.
+
+No usa IA ni manda datos afuera: todo se calcula con las velas cargadas (bloques `Analisis` y `Tramo` de `index.html`). Un tramo es parecido si la forma coincide (correlación de 0,85 o más) y el recorrido mide entre la mitad y el doble. El resultado se compara con lo que pasa desde cualquier vela, y con menos de 10 casos no se muestra porcentaje.
+
+En el mismo menú están la **vista de tabla**, que se copia o se baja en CSV, y la **información del símbolo** con sus **métricas**.
+
 ## Comparar activos
 
 El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.

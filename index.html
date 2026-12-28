@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 12, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
   {"v": 10, "dia": "2026-12-28", "cambios": ["Mis estrategias tiene dos pestañas: Guardadas y Papelera", "Desde la Papelera recuperás, recuperás y usás, o borrás para siempre"]},
   {"v": 9, "dia": "2026-12-28", "cambios": ["Usar en el gráfico, desde el Editor, ya no pierde los cambios sin guardar: pregunta antes", "Al borrar una estrategia aparece Deshacer, y en Borrados hay Recuperar y usar", "El nombre de la estrategia en uso se ve siempre junto a los resultados", "Ya no se juntan borradores repetidos en el Editor"]},
   {"v": 8, "dia": "2026-12-28", "cambios": ["En el celular, Fibonacci, líneas y las demás herramientas se dibujan como la regla", "Deslizá para mover la cruz y tocá para marcar cada punto: el dedo ya no lo tapa", "Mientras dibujás, los ejes muestran el precio y la fecha de cada punto"]},
@@ -763,6 +764,22 @@ body.cel .irow .ibtn{width:44px;height:44px} body.cel .irow.just .on-chart{displ
   body.cel:has(>#setDlg:not([hidden])) #mid{margin-bottom:calc(max(300px,46dvh) - env(safe-area-inset-bottom,0px))}
   body.cel:has(>#setDlg:not([hidden]))>:is(.celtools,.celtabs,.splitter,#tester){display:none}
 }
+/* análisis de un tramo: en el celular, media pantalla con el gráfico a la vista */
+.borde,.borde *{cursor:ew-resize!important}
+.tr-frase{font-size:15px;line-height:1.5;margin:8px 0} .tr-fechas{margin:8px 0 0}
+#tramoBody section{border-top:1px solid var(--line);margin-top:16px} #tramoBody h3{font-size:15px;font-weight:600;margin:14px 0 6px}
+#tramoBody .kv{border:0;padding:5px 0;gap:12px} #tramoBody .kv b{text-align:right;font-variant-numeric:tabular-nums} #tramoBody p{line-height:1.5}
+.tr-it{padding:7px 0;font-size:13px;line-height:1.45} .tr-it b{display:block;font-weight:600} .tr-it i{font-style:normal} .tr-it span{color:var(--muted)} .tr-it span b{display:inline;font-weight:400}
+.tr-ojo{color:var(--amber);margin:4px 0} .tr-sub{color:var(--muted);font-size:12px;margin:10px 0 0}
+.tr-casos{display:flex;flex-direction:column;margin:8px 0} .tr-casos button:not([hidden]){display:flex;justify-content:space-between} .tr-casos button{background:none;border:0;border-radius:6px;padding:9px 8px;margin:0 -8px;font-size:13px;font-variant-numeric:tabular-nums} .tr-casos button[hidden]{display:none} .tr-casos button:hover{background:var(--panel2)}
+.simseg{margin:10px 14px 0} #simBody .kv{gap:12px} #simBody .kv b{text-align:right;font-variant-numeric:tabular-nums} #simBody .kv b span{color:inherit} #simBody .kv b .pos,#tramoBody .kv b .pos{color:var(--up)} #simBody .kv b .neg,#tramoBody .kv b .neg{color:var(--down)}
+#tablaDlg .tvbox{width:min(1100px,100%)} #tablaC{overflow:auto;flex:1;min-height:0;font-size:13px} #tablaC tbody tr{cursor:default} #tablaC :is(th,td):nth-child(2){text-align:right} #tablaC th{background:var(--panel);z-index:1}
+.tbacc{display:flex;align-items:center;gap:8px;padding:8px 14px} .tbacc span{flex:1;color:var(--muted);font-size:12px}
+@media (max-width:700px){
+  body.cel #tramoDrawer{top:auto;height:52dvh;background:var(--panel);border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding-top:0;transform:translateY(100%)} body.cel #tramoDrawer.open{transform:none}
+  body.cel:has(>#tramoDrawer.open) #mid{margin-bottom:calc(52dvh - env(safe-area-inset-bottom,0px))}
+  body.cel:has(>#tramoDrawer.open)>:is(.celtools,.celtabs,.splitter,#tester){display:none}
+}
 /* pantallas completas: lista y menú */
 body.cel #watch,body.cel .celpag:not([hidden]){position:fixed;inset:0 0 var(--pie);z-index:19;width:auto;border:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 body.cel #watch[hidden]{display:none}
@@ -1150,6 +1167,22 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
   <div class="dfoot sfoot"><div id="stratLive" class="slive"><span class="hint">El resultado se actualiza solo al cambiar los valores.</span></div><button class="btn" id="runBt">Ver resultado</button></div>
 </aside>
 
+<aside class="drawer" id="tramoDrawer" aria-label="Análisis del tramo" aria-hidden="true">
+  <div class="dhead"><h2>Análisis del tramo</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div class="dbody" id="tramoBody"></div>
+</aside>
+<aside class="drawer" id="simDrawer" aria-label="Símbolo" aria-hidden="true">
+  <div class="dhead"><h2 id="simT">Símbolo</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div class="seg simseg" role="group" aria-label="Qué ver"><button data-sim="info">Información</button><button data-sim="metricas">Métricas</button></div>
+  <div class="dbody" id="simBody"></div>
+</aside>
+<div class="tvdlg" id="tablaDlg" hidden>
+  <div class="tvbox" role="dialog" aria-modal="true" aria-labelledby="tablaT">
+    <div class="tvhead"><b id="tablaT"></b><button class="x" data-tbx aria-label="Cerrar">×</button></div>
+    <div class="tbacc"><span id="tablaN"></span><button class="mini" data-tbcopiar>Copiar</button><button class="mini" data-tbcsv>Descargar CSV</button></div>
+    <div id="tablaC"></div>
+  </div>
+</div>
 <aside class="drawer" id="alertDrawer" aria-label="Alertas" aria-hidden="true">
   <div class="dhead"><h2>Alertas</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="dbody" id="alertBody"></div>
@@ -6465,13 +6498,22 @@ const Alerts = (() => {
     $('#afSave').disabled = true; $('#afSave').textContent = 'Comprobando…';
     const fd = await Feed.ensure(keyOf(f), 700);
     if (!fd || !fd.bars.length) { $('#afSave').disabled = false; $('#afSave').textContent = f.id ? 'Guardar' : 'Crear alerta'; return err(/Invalid symbol/i.test(fd?.err || '') ? `${f.sym} no existe en Binance.` : 'No se pudieron cargar las velas.'); }
+    registrar(f, fd); view = 'list'; render();
+  }
+  function registrar(f, fd) {
     const a = { ...JSON.parse(JSON.stringify(f)), exp: f.noExp ? null : f.exp, active: true, status: 'activa', lastBar: null, lastChecked: null }; rearmar(a, fd.bars[fd.bars.length - 1].c);
     if (f.id && L.some(x => x.id === f.id)) { const k = L.findIndex(x => x.id === f.id); a.created = L[k].created; a.fires = L[k].fires || 0; L[k] = a; }
     else { a.id = f.id || uid(); a.created = Date.now(); a.fires = 0; L.unshift(a); }
-    persist(); Feed.connect(); chartLines(); view = 'list'; render();
+    persist(); Feed.connect(); chartLines();
     toast(f.id ? 'Alerta guardada' : 'Alerta creada', `${a.sym} ${tfLbl(a.tf)} · ${a.name || summary(a)}`, '');
     if (a.n.push && supported && !Push.on() && (Notification.permission === 'default' || (Notification.permission === 'granted' && !store.get('pushOff', false)))) Push.activar(true);
     if (quiereBg() && !bgOn()) startBg(true);
+  }
+  // una alerta de precio con un toque, sin pasar por el formulario
+  async function rapida(op, v) {
+    const f = newForm({ op, rv: v }), fd = await Feed.ensure(keyOf(f), 700);
+    if (!fd || !fd.bars.length) { toast('No se pudo crear la alerta', 'No llegaron los precios. Probá de nuevo.', 'sell'); return false; }
+    registrar(f, fd); if (view === 'list') render(); return true;
   }
 
   /* ---- lista ---- */
@@ -6607,7 +6649,7 @@ const Alerts = (() => {
   function reset() { log = []; L = []; fired.clear(); persist(); chartLines(); Feed.connect(); if (view === 'list') render(); }
   LabSync.live('lab:alertList', () => { L = leer(); Feed.connect(); chartLines(); if ($('#alertDrawer').classList.contains('open') && view === 'list') render(); });
   setTimeout(refresh, 600);
-  return { notify, toast, soltarPush: Push.soltar, mediaInfo, reset, onFeed, refresh, chartLines, openForm, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
+  return { notify, toast, soltarPush: Push.soltar, mediaInfo, reset, onFeed, refresh, chartLines, openForm, rapida, menuDe, enLinea: (y, tol) => { const l = lineaEn(y, tol); return l && l.id; }, cancelDrag: () => soltar(false), srcOf: (type) => Object.keys(SER).find(k => k.startsWith(`i:${type}:`)), keys: () => [...new Set(L.filter(a => a.active).map(keyOf))],
     onBarClose() {}, onPrice() {} };
 })();
 
@@ -7633,6 +7675,7 @@ const Draw = (() => {
     range: ['Rango de precio y fecha', I('<rect x="3" y="3" width="14" height="14" stroke-dasharray="2 2"/><path d="M10 14V6M8 8l2-2 2 2M6 11h8"/>'), 'range', 2],
     ruler: ['Medir', I('<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M6 6.5v3M9 6.5v2M12 6.5v3M15 6.5v2"/>'), 'ruler', 2],
   };
+  TOOLS.tramo = ['Analizar un tramo', I('<path d="M4 2v16M16 2v16"/><path d="M6.500 13l2.500-4 2 2 2.500-5"/>'), 'tramo', 2];
   const GROUPS = [
     ['lines', 'Herramientas de tendencia', ['trend', 'ray', 'info', 'extended', 'angle', 'arrow', 'hline', 'hray', 'vline', 'cross', 'channel', 'regr', 'flat', 'disj', 'pitch', 'schiff', 'schiffm', 'pitchin']],
     ['fibs', 'Gann y Fibonacci', ['fib', 'fibext', 'fibchan', 'fibtime', 'fibfan', 'fibtx', 'fibcirc', 'spiral', 'fibarc', 'fibwedge', 'fibpfan', 'fibgbox', 'gsqf', 'gsq', 'gfan']],
@@ -7665,7 +7708,7 @@ const Draw = (() => {
     regr: { ...area, fa: 12, dev: 2 }, flat: { ...area, fa: 12 }, disj: { ...area, fa: 12 }, spiral: thin, gfan: { ...thin, one: false, fill: true, fa: 8 }, gsq: { ...thin, w: 1, fill: true, fa: 5, arcs: true, fans: true },
     fibtx: { ...fibo, lv: FIBTX, fill: false }, fibcirc: { ...fibo, lv: FIBR, prices: false }, fibarc: { ...fibo, lv: FIBR, prices: false, full: false }, fibwedge: { ...fibo, lv: FIBR, prices: false }, fibpfan: { ...fibo, lv: FIBP, prices: false }, fibgbox: { ...fibo, lv: GBOX, prices: false, tl: false },
     pat: { ...area, fa: 12, nums: true }, cyc: thin, tcyc: { ...thin, fill: true, fa: 8 }, sine: line, plabel: { color: '#2962ff', size: 13 },
-    long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: {},
+    long: posn, short: posn, range: { auto: true, color: '#2962ff', fill: true, fa: 18, dprice: true, dtime: true }, ruler: {}, tramo: {},
   };
   const opt = (d) => ({ ...BASE[d.type], ...d });
   const kOf = (d) => d.k && TOOLS[d.k] && TOOLS[d.k][2] === d.type ? d.k : d.type;
@@ -7673,7 +7716,7 @@ const Draw = (() => {
   const isFib = (d) => d.type.startsWith('fib'), isPos = (d) => d.type === 'long' || d.type === 'short';
   const KEEP_KEYS = ['id', 'type', 'k', 'pts', 'pat', 'vr', 'fijo', 'text', 'lock', 'tfs'];
   const clone = (x) => JSON.parse(JSON.stringify(x));
-  let list = [], tool = 'cursor', sel = null, ruler = null, cruz = null, toque = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
+  let list = [], tool = 'cursor', sel = null, ruler = null, tramo = null, ejemplo = null, cruz = null, toque = null, creating = null, drag = null, lastP = null, touchNow = null, dlg = null;
   let magnet = store.get('drawMagnet', true), keep = store.get('drawKeep', false), lockAll = store.get('drawLock', false);
   const last = { lines: 'trend', fibs: 'fib', shapes: 'rect', pats: 'xabcd', notes: 'text', pos: 'long', ...store.get('drawLast', {}) };
   let undo = [], redo = [];
@@ -7719,7 +7762,7 @@ const Draw = (() => {
   const PUNTOS = { fib: ['el inicio del movimiento', 'el final del movimiento'], fibext: ['el punto A', 'el punto B', 'el punto C (el retroceso)'],
     channel: ['el inicio de la línea', 'el final de la línea', 'el lugar de la paralela'], fibchan: ['el inicio de la línea base', 'el final de la línea base', 'el lugar del nivel 1'],
     pitch: ['el pivote', 'el primer extremo', 'el segundo extremo'], fibpfan: ['el pivote', 'el primer extremo', 'el segundo extremo'], fibtime: ['el inicio de la primera zona', 'el final de la primera zona'],
-    ruler: ['el inicio', 'el final'], range: ['el inicio', 'el final'], hline: ['el precio de la línea'], vline: ['la vela de la línea'], cross: ['el punto donde se cruzan'], text: ['el lugar del texto'],
+    ruler: ['el inicio', 'el final'], tramo: ['el inicio del tramo', 'el final del tramo'], range: ['el inicio', 'el final'], hline: ['el precio de la línea'], vline: ['la vela de la línea'], cross: ['el punto donde se cruzan'], text: ['el lugar del texto'],
     plabel: ['el precio que querés señalar'], regr: ['la primera vela del tramo', 'la última vela del tramo'], flat: ['el inicio de la línea inclinada', 'el final de la línea inclinada', 'la altura de la línea horizontal'],
     disj: ['el inicio de la primera línea', 'el final de la primera línea', 'el final de la otra línea'], fibtx: ['el inicio del movimiento', 'el final del movimiento', 'el punto desde donde contar'],
     fibwedge: ['el vértice', 'el final del primer lado', 'el final del otro lado'], cyc: ['la primera línea', 'la segunda línea'], tcyc: ['el inicio del ciclo', 'el final del ciclo'], sine: ['un máximo', 'el mínimo siguiente'],
@@ -7967,6 +8010,10 @@ const Draw = (() => {
         G.push({ k: 'b', x: mx, y: abajo ? bot + 10 : top - 10 - alto, cx: true, lines: ls, c, size: 12, lh: 18, pad: 6, r: 4, clamp: Math.max(P[0].x, P[1].x) > 0 && Math.min(P[0].x, P[1].x) < W, top: bot > 0 && top < H });
         break;
       }
+      case 'tramo': // de arriba a abajo del gráfico: importan las velas, no el precio
+        F([{ x: P[0].x, y: 0 }, { x: P[1].x, y: 0 }, { x: P[1].x, y: H }, { x: P[0].x, y: H }], d.c || '#2962ff', 14);
+        for (const p of P) L({ x: p.x, y: 0 }, { x: p.x, y: H }, { c: d.c || '#2962ff', w: 2, s: d.c ? 'dash' : 'solid' });
+        break;
       case 'range': {
         const a = d.pts[0], b = d.pts[1], up = b.p >= a.p, c = o.auto ? (up ? '#2962ff' : '#f23645') : o.color, q = { c, w: 1.5, s: 'solid' }, mx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
         if (o.fill) F([P[0], { x: P[1].x, y: P[0].y }, P[1], { x: P[0].x, y: P[1].y }], c, o.fa, true);
@@ -8014,7 +8061,7 @@ const Draw = (() => {
     const path = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x * hr, p.y * vr) : c.moveTo(p.x * hr, p.y * vr)); };
     const big = matchMedia('(pointer: coarse)').matches;
     if (activo && cruz && creating) { const q = enCruz(); if (q) creating.pts.fill(q, creating.stage); }
-    const items = [...(visible ? (activo ? list : guardados()).filter(shown) : []), ...(activo && creating ? [creating] : []), ...(activo && ruler ? [ruler] : [])];
+    const items = [...(visible ? (activo ? list : guardados()).filter(shown) : []), ...(activo && ejemplo ? [ejemplo] : []), ...(activo && tramo ? [tramo] : []), ...(activo && creating ? [creating] : []), ...(activo && ruler ? [ruler] : [])];
     for (const d of items) {
       if (!BASE[d.type]) continue;
       const { G, P } = geom(d, W, H), on = activo && (d.id === sel || d === creating);
@@ -8026,7 +8073,8 @@ const Draw = (() => {
           if (g.r) { c.beginPath(); c.roundRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr, g.r * hr); c.fill(); g.lines.forEach((s, i) => T(s, b.x + b.w / 2, b.y + g.pad + (i + .5) * g.lh, '#ffffff', 'center', 'middle', b.size)); continue; }
           c.fillRect(b.x * hr, b.y * vr, b.w * hr, b.h * vr); g.lines.forEach((s, i) => T(s, b.x + 7, b.y + 3 + (i + .5) * b.size * 1.4, g.tc || '#ffffff', 'left', 'middle', b.size)); }
       }
-      if (!on || !P.length || d.type === 'ruler') continue;
+      if (d === tramo) for (const p of P) { const r = big ? 9 : 6; c.beginPath(); c.roundRect((p.x - r) * hr, (H / 2 - r) * vr, 2 * r * hr, 2 * r * vr, 4 * hr); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
+      if (!on || !P.length || d.type === 'ruler' || d.type === 'tramo') continue;
       if (!locked(d)) for (const p of cruz && d === creating ? P.slice(0, d.stage) : handles(d, P)) { c.beginPath(); c.arc(p.x * hr, p.y * vr, (big ? 8 : 5) * hr, 0, Math.PI * 2); c.fillStyle = '#131722'; c.fill(); c.lineWidth = 2 * hr; c.strokeStyle = '#2962ff'; c.stroke(); }
       // dibujo seleccionado: precio de cada punto pegado al eje (como TradingView)
       if (!(cruz && d === creating) && d.pts.length < 4 && !['vline', 'ruler', 'brush', 'text', 'fibtime', 'regr', 'fibtx', 'fibwedge', 'cyc', 'tcyc', 'sine', 'plabel', 'gsq'].includes(d.type)) d.pts.forEach((q, k) => { const p = P[k], txt = fp(q.p), tw = textW(txt, 11) + 10;
@@ -8140,6 +8188,7 @@ const Draw = (() => {
       ruler = null; req(); renderBar(); if (tool === 'cursor' && !e.shiftKey) return;
     }
     if (tool === 'cursor' && e.shiftKey && !e.touches) setTool('ruler');
+    if (tramo && tool === 'cursor') { const x = tramo.pts.map(q => (xy(q) || { x: -1e4 }).x - p.x), k = Math.abs(x[0]) <= Math.abs(x[1]) ? 0 : 1; if (Math.abs(x[k]) < (e.touches ? 20 : 7)) { block(e); drag = { tramo: k }; freeze(true); return; } }
     if (conCruz(tool) && e.touches) { block(e); if (!cruz) cruz = { ...p }; drag = { cruz: true, at: p, de: { ...cruz } }; freeze(true); req(); return; }
     if (tool === 'eraser') { block(e); const h = hitTest(p, !!e.touches); if (h && !locked(h.d)) { snap(); list = list.filter(x => x !== h.d); persist(); renderBar(); req(); } drag = { tap: true }; freeze(true); return; }
     if (tool === 'cursor') {
@@ -8150,7 +8199,7 @@ const Draw = (() => {
       block(e); drag = { d: h.d, idx: h.idx, at: p, start: pt(p.x, p.y), orig: clone(h.d.pts), before: JSON.stringify(list) }; freeze(true); req(); renderBar(); return;
     }
     block(e);
-    const type = TOOLS[tool][2], q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : 14, type === 'ruler'); if (!q) return;
+    const type = TOOLS[tool][2], q = pt(p.x, p.y, type === 'brush' || type === 'text' ? 0 : 14, type === 'ruler' || type === 'tramo'); if (!q) return;
     if (type === 'brush') { creating = { ...make(tool, [q]), stage: 1 }; drag = { brush: true, at: p }; freeze(true); req(); return; }
     const uno = TOOLS[tool][3] === 1, antes = creating; ponerPunto(q); if (uno) return;
     drag = antes ? { tap: true } : { creating: true, at: p }; freeze(true); req();
@@ -8163,10 +8212,11 @@ const Draw = (() => {
       block(e); const dx = p.x - drag.at.x, dy = p.y - drag.at.y; if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
       const lim = (v, m) => Math.max(0, Math.min(m, v)); cruz = { x: lim(drag.de.x + dx, plotW() - 1), y: lim(drag.de.y + dy, box.getBoundingClientRect().height - 1) }; req(); return;
     }
+    if (drag && drag.tramo !== undefined) { block(e); const q = tramo && pt(Math.max(0, Math.min(p.x, plotW() - 1)), p.y, 0, true); if (q) { drag.moved = true; tramo.pts[drag.tramo] = { t: q.t, p: tramo.pts[drag.tramo].p }; req(); } return; }
     if (drag && drag.brush && creating) { block(e); if (Math.hypot(p.x - drag.at.x, p.y - drag.at.y) > 3) { const q = pt(p.x, p.y); if (q) { creating.pts.push(q); drag.at = p; req(); } } return; }
     lastP = p;
     if (creating && (drag || !e.touches)) {
-      const q = pt(p.x, p.y, 14, creating.type === 'ruler'); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); req(); }
+      const q = pt(p.x, p.y, 14, creating.type === 'ruler' || creating.type === 'tramo'); if (q && creating.stage < creating.pts.length) { creating.pts.fill(q, creating.stage); req(); }
       if (drag) block(e); return;
     }
     if (drag && drag.d) {
@@ -8178,6 +8228,7 @@ const Draw = (() => {
       else { const dl = tToL(cur.t) - tToL(drag.start.t), dp = cur.p - drag.start.p; drag.d.pts = drag.orig.map(o => ({ t: Math.round(lToT(tToL(o.t) + dl)), p: o.p + dp })); }
       req(); return;
     }
+    if (!e.touches) box.classList.toggle('borde', !!tramo && tool === 'cursor' && tramo.pts.some(q => Math.abs((xy(q) || { x: -1e4 }).x - p.x) < 7));   // con una clase: otros módulos también cambian el cursor
     if (!e.touches) box.style.cursor = tool !== 'cursor' ? 'crosshair' : (hitTest(p, false) ? 'pointer' : box.style.cursor === 'ns-resize' ? 'ns-resize' : '');
   }
   function up(e) {
@@ -8188,6 +8239,7 @@ const Draw = (() => {
       if (q && !(u && u.t === q.t && u.p === q.p)) ponerPunto(q);   // tocar dos veces seguidas sin mover la cruz no repite el punto
       req(); return;
     }
+    if (w.tramo !== undefined) { if (w.moved && tramo) Tramo.abrir(tramo.pts[0].t, tramo.pts[1].t); return; }
     if (w.brush && creating) { if (creating.pts.length > 1) finish(); else creating = null; req(); return; }
     if (w.creating && creating) {
       if (lastP && Math.hypot(lastP.x - w.at.x, lastP.y - w.at.y) > 6) { creating.stage++; if (creating.stage >= creating.pts.length) finish(); }
@@ -8198,6 +8250,7 @@ const Draw = (() => {
   function finish() {
     const { stage, ...d } = creating; creating = null; d.pts = clone(d.pts);
     if (d.pts.length > 300) { const k = Math.ceil(d.pts.length / 300); d.pts = d.pts.filter((_, i) => i % k === 0 || i === d.pts.length - 1); }
+    if (d.type === 'tramo') { setTool('cursor'); Tramo.abrir(d.pts[0].t, d.pts[1].t); return; }
     if (d.type === 'ruler') { setTool('cursor'); ruler = d; renderBar(); req(); } else add(d);
   }
   const pane = $('#mainPane');
@@ -8352,7 +8405,7 @@ const Draw = (() => {
   const opcion = (k) => ({ icon: TOOLS[k][1], label: TOOLS[k][0], on: tool === k, run: () => setTool(k), fav: favs.includes(k), marcar: () => marcar(k) });
   function menuFav(x, y) {
     Ctx.show(x, y, 'Tocá la estrella para sumar o quitar', [...(favs.length ? [{ icon: '', label: favOn ? 'Ocultar la barra flotante' : 'Mostrar la barra flotante', run: () => verFavs(!favOn) }] : []),
-      { head: 'Herramientas' }, ...['ruler', 'eraser'].map(opcion), ...GROUPS.flatMap(([, l, ks]) => [{ head: l }, ...ks.map(opcion)])]);
+      { head: 'Herramientas' }, ...['ruler', 'tramo', 'eraser'].map(opcion), ...GROUPS.flatMap(([, l, ks]) => [{ head: l }, ...ks.map(opcion)])]);
   }
   function renderFav() {
     favBar.hidden = !favOn || !favs.length; if (favBar.hidden) return;
@@ -8384,7 +8437,7 @@ const Draw = (() => {
     const one = (k) => `<button data-tool="${k}" title="${TOOLS[k][0]}" aria-label="${TOOLS[k][0]}" aria-pressed="${tool === k || (k === 'ruler' && !!ruler)}">${TOOLS[k][1]}</button>`;
     const grp = ([g, l, ks]) => { const on = ks.includes(tool), k = on ? tool : ks.includes(last[g]) ? last[g] : ks[0]; return `<button class="grp" data-grp="${g}" title="${l}" aria-label="${l}" aria-haspopup="menu" aria-pressed="${on}">${TOOLS[k][1]}</button>`; };
     const tog = (k, on, l, ic, dis) => `<button data-dact="${k}" title="${l}" aria-label="${l}" ${on === null ? '' : `aria-pressed="${on}"`} ${dis ? 'disabled' : ''}>${I(ic)}</button>`;
-    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('ruler') + one('eraser')
+    bar.innerHTML = one('cursor') + GROUPS.map(grp).join('') + one('ruler') + one('tramo') + one('eraser')
       + `<button data-dact="favs" title="Herramientas favoritas" aria-label="Herramientas favoritas" aria-haspopup="menu">${STAR}</button>`
       + tog('magnet', magnet, 'Imán: pegar a máximos, mínimos, aperturas y cierres', '<path d="M5 3v7a5 5 0 0010 0V3h-3v7a2 2 0 01-4 0V3z"/><path d="M5 6h3M12 6h3"/>')
       + `<span class="dsep"></span>`
@@ -8413,14 +8466,14 @@ const Draw = (() => {
   }
   // lo que muestra la hoja de dibujos del celular
   const catalogo = () => ({
-    grupos: GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => [k, TOOLS[k][0], TOOLS[k][1]])]), sueltas: ['ruler', 'eraser'].map(k => [k, TOOLS[k][0], TOOLS[k][1]]),
+    grupos: GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => [k, TOOLS[k][0], TOOLS[k][1]])]), sueltas: ['ruler', 'tramo', 'eraser'].map(k => [k, TOOLS[k][0], TOOLS[k][1]]),
     favs, favOn, magnet, keep, lockAll, visible, undo: undo.length, redo: redo.length, hay: list.length,
   });
   $('#drawBar').addEventListener('mousedown', (e) => e.stopPropagation(), true);
   $('#drawBar').addEventListener('touchstart', (e) => e.stopPropagation(), { capture: true, passive: true });
   $('#toggleDraw').onclick = () => { barOpen = !barOpen; store.set('drawBar', barOpen); if (!barOpen) setTool('cursor'); renderBar(); };
   let shownKey = '';
-  function load() { if (dlg) { dlg = null; dlgEl.hidden = true; } if (key() !== shownKey) { undo = []; redo = []; shownKey = key(); } otros = {}; list = store.get(key(), []); sel = null; ruler = null; creating = null; renderBar(); req(); }
+  function load() { if (dlg) { dlg = null; dlgEl.hidden = true; } if (key() !== shownKey) { undo = []; redo = []; shownKey = key(); } otros = {}; list = store.get(key(), []); sel = null; ruler = null; creating = null; ejemplo = null; renderBar(); req(); if (tramo) setTimeout(() => Tramo.recargar(), 0); }
   LabSync.live('lab:draw:', () => { otros = {}; if (JSON.stringify(store.get(key(), [])) !== JSON.stringify(list)) load(); else Multi.pintar(); }, () => !drag && !creating && !dlg);
   function resetAll() { try { Object.keys(localStorage).filter(k => k.startsWith('lab:draw:')).forEach(k => localStorage.removeItem(k)); } catch {} load(); }
   renderBar();
@@ -8440,9 +8493,266 @@ const Draw = (() => {
     it.push({ sep: true }, { icon: '🗑', label: 'Borrar', danger: true, run: () => act(id, 'rm') });
     return [nameOf(d) + (d.type === 'hline' ? ' ' + fp(d.pts[0].p) : ''), it];
   }
-  return { espejo, undo: () => doUndo(), redo: () => doRedo(), load, resetAll, hitAt, selectId, addH, cancel, toggleVisible, menu, setTool: (t) => { showBar(); setTool(t); }, tool: () => tool, visible: () => visible, catalogo, marcar, accion, verFavs };
+  // el tramo que se está analizando, y otro parecido para comparar; los pone y los saca Tramo
+  function ponerTramo(t, otro) {
+    const banda = t && D && D.t.length ? { type: 'tramo', pts: t.map(x => ({ t: x, p: D.c[D.c.length - 1] })) } : null;
+    if (otro) ejemplo = { ...banda, c: '#f7a600' }; else { tramo = banda; ejemplo = null; if (!banda) box.classList.remove('borde'); } req();
+  }
+  return { espejo, tramo: ponerTramo, undo: () => doUndo(), redo: () => doRedo(), load, resetAll, hitAt, selectId, addH, cancel, toggleVisible, menu, setTool: (t) => { showBar(); setTool(t); }, tool: () => tool, visible: () => visible, catalogo, marcar, accion, verFavs };
 })();
 
+
+/* ---------- Analizar un tramo del gráfico ----------
+   Todo sale de las velas cargadas, los indicadores puestos y el backtest: no usa ninguna IA ni manda datos afuera.
+   Analisis son sólo cuentas (las prueba tests/tramo.test.mjs); Tramo arma el panel. */
+/* tramo:inicio */
+const Analisis = (() => {
+  const med = (L) => { const a = [...L].sort((x, y) => x - y), m = a.length >> 1; return a.length ? a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2 : null; };
+  const suma = (L, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += L[i] || 0; return s; };
+  // qué pasó entre las velas a y b: desde la apertura de la primera hasta el cierre de la última
+  function datos(d, a, b) {
+    const n = b - a + 1, base = d.o[a], fin = d.c[b]; let hi = a, lo = a, fuerte = a, verdes = 0, rojas = 0, pico = -Infinity, valle = Infinity, caida = 0, suba = 0;
+    for (let i = a; i <= b; i++) {
+      if (d.h[i] > d.h[hi]) hi = i; if (d.l[i] < d.l[lo]) lo = i;
+      if (Math.abs(d.c[i] / d.o[i] - 1) > Math.abs(d.c[fuerte] / d.o[fuerte] - 1)) fuerte = i;
+      if (d.c[i] > d.o[i]) verdes++; else if (d.c[i] < d.o[i]) rojas++;
+      pico = Math.max(pico, d.c[i]); valle = Math.min(valle, d.c[i]); caida = Math.min(caida, d.c[i] / pico - 1); suba = Math.max(suba, d.c[i] / valle - 1);   // entre cierres: dentro de una vela no se sabe qué fue primero
+    }
+    const vol = suma(d.v, a, b), antes = a >= n ? suma(d.v, a - n, a - 1) : 0; let compra = d.b ? 0 : null;
+    if (d.b) for (let i = a; i <= b; i++) { if (d.b[i] === null || d.b[i] === undefined) { compra = null; break; } compra += d.b[i]; }
+    return { n, base, fin, cambio: (fin / base - 1) * 100, hi, lo, max: d.h[hi], min: d.l[lo], rango: (d.h[hi] / d.l[lo] - 1) * 100, verdes, rojas, caida: caida * 100, suba: suba * 100,
+      vol, volAntes: antes > 0 ? vol / antes : null, compra: compra !== null && vol > 0 ? compra / vol * 100 : null, fuerte, fuerteCambio: (d.c[fuerte] / d.o[fuerte] - 1) * 100, fuerteVol: vol > 0 ? d.v[fuerte] / (vol / n) : null };
+  }
+  /* Busca en lo cargado otros tramos del mismo largo con un recorrido parecido y mira qué hizo el precio en las n velas siguientes.
+     Parecido: la forma coincide (correlación de 0,85 o más) y el recorrido mide entre la mitad y el doble. No se cuentan dos veces las mismas velas.
+     "normal" es lo mismo medido desde cualquier vela: sin eso, "subió 60%" no dice nada. La última vela no se usa porque puede no haber cerrado. */
+  const PUNTOS = 32, MINIMO = 5;
+  function parecidos(d, a, b, tope = 40) {
+    const n = b - a + 1, ult = d.c.length - 2, m = Math.min(PUNTOS, n), at = Array.from({ length: m }, (_, k) => m === 1 ? 0 : Math.round(k * (n - 1) / (m - 1)));
+    const forma = (s) => { const p = [0]; let mn = 0, mx = 0, t = 0; for (const k of at) { const v = Math.log(d.c[s + k] / d.o[s]); p.push(v); t += v; if (v < mn) mn = v; if (v > mx) mx = v; } const u = t / p.length; let e = 0; for (let i = 0; i < p.length; i++) { p[i] -= u; e += p[i] * p[i]; } return { p, e, r: mx - mn }; };
+    if (n < MINIMO) return { corto: true, casos: [] };
+    const yo = forma(a), C = []; let sube = 0, total = 0;
+    for (let s = 0; s + 2 * n - 1 <= ult; s++) {
+      const sal = d.c[s + 2 * n - 1] / d.c[s + n - 1] - 1; total++; if (sal > 0) sube++;
+      if (s + n - 1 >= a && s <= b) continue;
+      const f = forma(s); if (!(f.e > 0) || !(yo.e > 0) || f.r < yo.r / 2 || f.r > yo.r * 2) continue;
+      let x = 0; for (let i = 0; i < f.p.length; i++) x += f.p[i] * yo.p[i]; const c = x / Math.sqrt(f.e * yo.e);
+      if (c >= .85) C.push({ s, c, sal: sal * 100 });
+    }
+    C.sort((x, y) => y.c - x.c); const casos = [];
+    for (const k of C) { if (casos.length >= tope) break; if (casos.every(q => Math.abs(q.s - k.s) >= n)) casos.push(k); }
+    const S = casos.map(k => k.sal);
+    return { casos, n, sube: S.filter(v => v > 0).length, medio: med(S), mejor: S.length ? Math.max(...S) : null, peor: S.length ? Math.min(...S) : null, normal: total ? sube / total * 100 : null, total, despues: b + n <= ult ? (d.c[b + n] / d.c[b] - 1) * 100 : null };
+  }
+  // veces que la serie x pasó de un lado al otro de y (una serie o un número) dentro del tramo
+  function cruces(x, y, a, b) {
+    const L = [], v = (i) => typeof y === 'number' ? y : y[i], ok = (q) => typeof q === 'number' && isFinite(q); let lado = 0;
+    for (let i = Math.max(0, a - 1); i <= b; i++) { if (!ok(x[i]) || !ok(v(i))) { lado = 0; continue; } const s = Math.sign(x[i] - v(i)); if (s && lado && s !== lado && i >= a) L.push({ i, sube: s > 0 }); if (s) lado = s; }
+    return L;
+  }
+  return { datos, parecidos, cruces, MINIMO };
+})();
+/* tramo:fin */
+
+const Tramo = (() => {
+  const dr = $('#tramoDrawer'), cuerpo = $('#tramoBody'); let R = null;   // R: { sym, tf, t0, t1, a, b }
+  const n1 = (v, k = 1) => v.toLocaleString('es-AR', { minimumFractionDigits: k, maximumFractionDigits: k }), velas = (n) => `${n} ${n === 1 ? 'vela' : 'velas'}`;
+  const kv = (l, v, c = '') => `<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`;
+  const abierto = () => dr.classList.contains('open');
+  const indice = (t) => { const T = D.t; let lo = 0, hi = T.length; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m + 1; else hi = m; } return Math.max(0, lo - 1); };
+  function dura(ms) { const m = Math.round(ms / 6e4); if (m < 1) return Math.round(ms / 1000) + ' s'; const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), k = m % 60; return [d && d + ' d', h && h + ' h', !d && k && k + ' min'].filter(Boolean).join(' '); }
+
+  function abrir(t0, t1) {
+    if (!D || !D.t.length) return;
+    const [x, y] = t0 <= t1 ? [t0, t1] : [t1, t0]; let a = indice(x), b = indice(y);
+    if (a === b) { if (b < D.t.length - 1) b++; else a--; }
+    if (a < 0) return;
+    R = { sym: S.symbol, tf: S.tf, src: S.src, t0: D.t[a], t1: D.t[b], a, b }; Draw.tramo([R.t0, R.t1]);
+    const nuevo = !abierto(); pintar(); if (nuevo) { openDrawer('#tramoDrawer'); $('#scrim').hidden = true; cuerpo.scrollTop = 0; }   // sin fondo: los bordes del tramo se pueden seguir moviendo
+    setTimeout(aLaVista, 60);
+  }
+  // si el panel tapa el tramo, corre el gráfico lo justo
+  function aLaVista() {
+    if (!R || !abierto() || esCel()) return; const c = $('#mainChart').getBoundingClientRect(), ts = main.timeScale(), x = ts.logicalToCoordinate(R.b), v = ts.getVisibleLogicalRange(), lim = dr.getBoundingClientRect().left - c.left - 24;
+    if (x === null || !v || x <= lim || lim < 80) return; const paso = (v.to - v.from) / ts.width(), k = (x - lim) * paso; ts.setVisibleLogicalRange({ from: v.from + k, to: v.to + k });
+  }
+  // el gráfico volvió a cargarse: mismo par, se recalcula; otro par, se cierra
+  function recargar() {
+    if (!R || !abierto()) return; if (R.sym !== S.symbol || R.src !== S.src || !D || !D.t.length || R.t1 < D.t[0] || R.t0 > D.t[D.t.length - 1]) { closeDrawers(); return; }
+    abrir(R.t0, R.t1);
+  }
+  new MutationObserver(() => { if (!abierto() && R) { R = null; Draw.tramo(null); } }).observe(dr, { attributes: true, attributeFilter: ['class'] });
+
+  /* ---- 1) qué pasó ---- */
+  function resumen(x) {
+    const dir = Math.abs(x.cambio) < .005 ? 'quedó casi igual' : `${x.cambio > 0 ? 'subió' : 'bajó'} <b class="${sg(x.cambio)}">${n1(Math.abs(x.cambio), 2)}%</b>`;
+    const v = x.volAntes === null ? '' : ` Se operó ${x.volAntes >= 1.15 ? `<b>${n1(x.volAntes)} veces</b> el volumen` : x.volAntes <= .87 ? `el <b>${n1(x.volAntes * 100, 0)}%</b> del volumen` : 'un volumen parecido al'} de las ${velas(x.n)} anteriores.`;
+    const f = x.fuerteCambio ? ` La vela más fuerte fue la del ${fdate(D.t[x.fuerte])}: ${pct(x.fuerteCambio)}${x.fuerteVol !== null ? `, con ${n1(x.fuerteVol)} veces el volumen promedio del tramo` : ''}.` : '';
+    return `<p class="tr-frase">${esc(R.sym.replace(/^[A-Z]{2}:/, ''))} ${dir} en ${velas(x.n)}.${v}${f}</p>`;
+  }
+  /* ---- 2) indicadores ---- */
+  function indicadores(a, b) {
+    const L = [], nom = (o, tit) => esc(o.type === 'user' ? (IndLib.find(x => x.id === o.def) || {}).name || 'Indicador propio' : IND[o.type].short) + (tit && !tit.startsWith(IND[o.type].short) ? ' · ' + esc(tit) : '');
+    const util = (o) => !o.noLegend && !o.aux && Array.isArray(o.data) && TA.isNum(o.data[b]), val = (o, i) => TA.isNum(o.data[i]) ? outVal(o, i) : '—';
+    for (const { inst, out } of overlaySeries) {
+      if (inst.type === 'cmp' || !util(out)) continue; const X = Analisis.cruces(D.c, out.data, a, b), u = X[X.length - 1], arr = D.c[b] >= out.data[b];
+      L.push([nom(inst, out.title), `El precio terminó <b class="${arr ? 'pos' : 'neg'}">${arr ? 'por encima' : 'por debajo'}</b> (${val(out, b)}). ${u ? `La cruzó ${X.length === 1 ? 'una vez' : X.length + ' veces'}; la última, hacia ${u.sube ? 'arriba' : 'abajo'}, el ${fdate(D.t[u.i])}.` : 'No la cruzó.'}`]);
+    }
+    for (const p of panes) {
+      const niv = levelsOf(p.inst, built.get(p.inst.id)?.levels).filter(l => l.on && TA.isNum(+l.v)); let primera = true;
+      for (const { out } of p.items) {
+        if (!util(out)) continue; let mn = Infinity, mx = -Infinity; for (let i = a; i <= b; i++) { const v = out.data[i]; if (TA.isNum(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); } }
+        const f = (v) => out.vol ? fvol(v) : fp(v, out.dp ?? PDP), N = primera ? niv.map(l => { const X = Analisis.cruces(out.data, +l.v, a, b), u = X[X.length - 1]; return u ? `Pasó ${u.sube ? 'por encima' : 'por debajo'} de ${(+l.v).toLocaleString('es-AR')} el ${fdate(D.t[u.i])}${X.length > 1 ? ` (${X.length} cruces en total)` : ''}.` : ''; }).filter(Boolean) : [];
+        L.push([nom(p.inst, out.title), `De ${val(out, a)} a <b>${val(out, b)}</b>. Mínimo ${f(mn)}, máximo ${f(mx)}. ${N.join(' ')}`]); primera = false;
+      }
+    }
+    return L.length ? L.map(([t, x]) => `<div class="tr-it"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="hint">No hay indicadores con líneas en el gráfico. Agregá alguno y volvé a marcar el tramo.</p>';
+  }
+  /* ---- 3) tramos parecidos ---- */
+  function historia(a, b) {
+    const x = Analisis.parecidos(D, a, b), n = b - a + 1;
+    if (x.corto) return `<p class="hint">Para comparar hacen falta al menos ${Analisis.MINIMO} velas. Agrandá el tramo.</p>`;
+    const des = x.despues === null ? '' : kv(`Después de este tramo (${velas(n)})`, pct(x.despues), sg(x.despues)), k = x.casos.length;
+    if (!k) return `<p>No hay otro tramo con un recorrido parecido en las ${D.t.length.toLocaleString('es-AR')} velas cargadas.</p>${des}<p class="hint">Con más velas descargadas o un tramo más corto puede haber.</p>`;
+    const poco = k < 10;
+    return `<p>Hubo <b>${k}</b> ${k === 1 ? 'tramo parecido' : 'tramos parecidos'}. En las ${velas(n)} siguientes el precio subió en <b>${x.sube}</b> y no subió en <b>${k - x.sube}</b>.</p>`
+      + (poco ? `<p class="tr-ojo">Son pocos casos: puede ser casualidad.</p>` : kv('Subió después', `${n1(x.sube / k * 100, 0)}%`) + kv('Lo normal, desde cualquier vela', `${n1(x.normal, 0)}%`))
+      + kv('Resultado típico (mediana)', pct(x.medio), sg(x.medio)) + kv('Mejor y peor', `<span class="${sg(x.mejor)}">${pct(x.mejor)}</span> / <span class="${sg(x.peor)}">${pct(x.peor)}</span>`) + des
+      + `<div class="tr-casos">${x.casos.slice(0, 5).map(c => `<button data-ver="${c.s}"><span>${fdate(D.t[c.s])}</span><b class="${sg(c.sal)}">${pct(c.sal)}</b></button>`).join('')}<button data-vuelve hidden><span>← Volver a tu tramo</span></button></div>
+      <p class="hint">Los más parecidos; tocá uno para verlo. Es lo que pasó en las ${D.t.length.toLocaleString('es-AR')} velas cargadas, no una predicción.</p>`;
+  }
+  /* ---- 4) la estrategia ---- */
+  function estrategia(a, b) {
+    const r = S.result, sig = S.sig, nom = `<p class="hint">${esc(Lib.name() || 'Estrategia en uso')}</p>`; if (!r || !sig) return '<p class="hint">No hay un resultado de la estrategia para mostrar.</p>';
+    const o = r.openTrade, T = r.trades.filter(t => t.entryIdx <= b && t.exitIdx >= a), C = T.filter(t => t.exitIdx <= b), neto = C.reduce((s, t) => s + t.pnl, 0), oIn = o && o.entryIdx <= b;
+    const lado = (t) => t.side === 1 ? 'Largo' : 'Corto'; let h = nom;
+    if (T.length || oIn) {
+      if (C.length) h += kv(`${C.length === 1 ? 'Cerró 1 operación' : `Cerró ${C.length} operaciones`} (${C.filter(t => t.pnl > 0).length} con ganancia)`, money(neto), sg(neto));
+      h += T.slice(-8).map(t => `<div class="tr-it"><b>${lado(t)} <i class="${sg(t.pnl)}">${pct(t.pnlPct)}</i></b><span>Entró el ${fdate(t.entryTime)} a ${fp(t.entry)}${t.entryIdx < a ? ' (antes del tramo)' : ''} y salió el ${fdate(t.exitTime)} a ${fp(t.exit)}${t.exitIdx > b ? ' (después del tramo)' : ''}. Motivo: ${esc(String(t.reason || '').toLowerCase())}.</span></div>`).join('');
+      if (T.length > 8) h += `<p class="hint">Se ven las últimas 8 de ${T.length}.</p>`;
+      if (oIn) h += `<div class="tr-it"><b>${lado(o)} abierto</b><span>Entró el ${fdate(o.entryTime)} a ${fp(o.entry)} y sigue abierto.</span></div>`;
+    } else h += '<p>No tuvo ninguna operación en este tramo.</p>';
+    const P = porQueNo(a, b, r, sig); if (P === null) return h + '<p class="hint">Con esta estrategia no se puede saber qué señales se descartaron.</p>';
+    if (P.length) h += `<p class="tr-sub">Señales que no entraron</p>` + P.slice(-6).map(p => `<div class="tr-it"><b>${p.side === 1 ? 'Compra' : 'Venta'} · ${fdate(D.t[p.i])}</b><span>${p.por}</span></div>`).join('') + (P.length > 6 ? `<p class="hint">Se ven las últimas 6 de ${P.length}.</p>` : '');
+    else if (!T.length && !oIn) h += '<p class="hint">No apareció ninguna señal de entrada: no se dio la condición que pide la estrategia.</p>';
+    return h;
+  }
+  // las señales del tramo que no abrieron una operación, con el motivo
+  function porQueNo(a, b, r, sig) {
+    if (sig.fills) return null;
+    try {
+      const O = r.openTrade ? [...r.trades, { ...r.openTrade, exitIdx: Infinity }] : r.trades, abrio = new Set(O.map(t => t.entryIdx + '|' + t.side)), dir = sig.direction || S.cfg.direction, puede = (s) => s === 1 ? sig.longOnly || dir !== 'short' : !sig.longOnly && dir !== 'long';
+      const FIL = S.mode === 'code' || S.strat.entry === 'btfBuy' ? [] : [['useTrend', 'de tendencia'], ['useRsi', 'del RSI'], ['useAdx', 'del ADX']].filter(f => S.strat[f[0]]), off = { useTrend: false, useRsi: false, useAdx: false };
+      const libre = FIL.length ? buildStrategy(S.bars, { ...S.strat, ...off }) : sig, solo = FIL.map(([k, l]) => [l, buildStrategy(S.bars, { ...S.strat, ...off, [k]: true })]), L = [];
+      const da = (g, i, s) => !!(s === 1 ? g.longEntry(i) : g.shortEntry(i));
+      for (let i = a; i <= b; i++) for (const s of [1, -1]) {
+        if (!da(libre, i, s) || abrio.has((i + 1) + '|' + s)) continue; let por;
+        if (!puede(s)) por = `La estrategia sólo opera ${s === 1 ? 'cortos' : 'largos'}.`;
+        else if (!da(sig, i, s)) por = `La descartó el filtro ${solo.filter(([, g]) => !da(g, i, s)).map(x => x[0]).join(' y ')}.`;
+        else if (i >= D.t.length - 1) por = 'Es la última vela: entraría en la próxima.';
+        else if (O.some(t => t.side === s && t.entryIdx <= i && t.exitIdx > i)) por = 'Ya había una operación abierta en ese sentido.';
+        else por = 'Había señal, pero no se abrió la operación con los niveles que calcula la estrategia.';
+        L.push({ i, side: s, por });
+      }
+      return L;
+    } catch { return null; }
+  }
+
+  function pintar() {
+    const { a, b } = R, x = Analisis.datos(D, a, b), alertas = S.src !== 'csv';
+    const sec = (t, f) => { let h; try { h = f(); } catch (e) { console.error('tramo', e); h = '<p class="hint">No se pudo calcular esta parte.</p>'; } return `<section><h3>${t}</h3>${h.replace(/ m\.\./g, ' m.')}</section>`; };   // la hora puede terminar en "p. m."
+    const y = cuerpo.scrollTop;
+    cuerpo.innerHTML = `<p class="hint tr-fechas">${fdate(R.t0)} → ${fdate(R.t1)} · ${esc(tfLbl(S.tf))} · ${dura(cierraVela(R.t1, S.tf) - R.t0 || R.t1 - R.t0)}</p>${resumen(x)}`
+      + (alertas ? `<div class="datarow tr-al"><button class="btn ghost" data-al="crossUp" data-v="${x.max}">Avisar si supera ${fp(x.max)}</button><button class="btn ghost" data-al="crossDown" data-v="${x.min}">Avisar si pierde ${fp(x.min)}</button></div>` : '')
+      + sec('Qué pasó', () => kv('Máximo', `${fp(x.max)} · ${fdate(D.t[x.hi])}`) + kv('Mínimo', `${fp(x.min)} · ${fdate(D.t[x.lo])}`) + kv('Distancia entre los dos', n1(x.rango, 2) + '%') + kv('Mayor suba y mayor caída entre cierres', `<span class="pos">${pct(x.suba)}</span> / <span class="neg">${pct(x.caida)}</span>`)
+        + kv('Velas que subieron y bajaron', `${x.verdes} / ${x.rojas}`) + (x.vol ? kv('Volumen', fvol(x.vol)) : '') + (x.compra !== null ? kv('Volumen comprador', n1(x.compra) + '%') : ''))
+      + sec('Qué pasó otras veces', () => historia(a, b)) + sec('Tu estrategia en este tramo', () => estrategia(a, b)) + sec('Tus indicadores', () => indicadores(a, b))
+      + `<div class="datarow" style="margin-top:14px"><button class="btn ghost" data-otro>Marcar otro tramo</button><button class="btn ghost" data-tabla>Ver en tabla</button></div>
+      <p class="hint">Cuentas hechas en la app con las velas cargadas. ${b === D.t.length - 1 ? 'La última vela puede no haber cerrado. ' : ''}No es una recomendación.</p>`;
+    cuerpo.scrollTop = y;
+  }
+  cuerpo.addEventListener('click', async (e) => {
+    const q = e.target.closest('button'); if (!q || !R) return; const d = q.dataset;
+    if (d.al) { q.disabled = true; const ok = await Alerts.rapida(d.al, +d.v); if (ok) q.textContent = 'Alerta creada'; else q.disabled = false; }
+    if (d.ver) { const n = R.b - R.a + 1, s = +d.ver, m = Math.max(10, n); main.timeScale().setVisibleLogicalRange({ from: s - m * .5, to: s + n * 2 + m * (esCel() ? .5 : 1.2) }); Draw.tramo([D.t[s], D.t[s + n - 1]], true); $('[data-vuelve]', cuerpo).hidden = false; }
+    if (d.vuelve !== undefined) { const n = R.b - R.a + 1, m = Math.max(20, n); main.timeScale().setVisibleLogicalRange({ from: R.a - m * .5, to: R.b + m }); Draw.tramo([R.t0, R.t1]); q.hidden = true; setTimeout(aLaVista, 60); }
+    if (d.otro !== undefined) { closeDrawers(); Draw.setTool('tramo'); }
+    if (d.tabla !== undefined) Tabla.abrir(R.a, R.b);
+  });
+  return { abrir, recargar };
+})();
+
+/* ---------- Vista de tabla: las velas y los indicadores en números ---------- */
+const Tabla = (() => {
+  const dlg = $('#tablaDlg'); let F = null;
+  function abrir(a, b) {
+    if (!D || !D.t.length) return; const n = D.t.length;
+    if (a === undefined) { const v = main.timeScale().getVisibleLogicalRange(); a = v ? Math.max(0, Math.ceil(v.from)) : n - 200; b = v ? Math.min(n - 1, Math.floor(v.to)) : n - 1; if (b < a) { a = Math.max(0, n - 200); b = n - 1; } }
+    const corta = b - a + 1 > 1000; if (corta) a = b - 999;
+    const nom = (i) => i.type === 'user' ? (IndLib.find(x => x.id === i.def) || {}).name || 'Indicador propio' : i.type === 'cmp' ? i.p.sym : IND[i.type].short;
+    const O = [...overlaySeries.map(o => [o.inst, o.out]), ...panes.flatMap(p => p.items.map(x => [p.inst, x.out]))].filter(([, o]) => !o.noLegend && !o.aux && Array.isArray(o.data)).map(([i, o]) => [nom(i) + (o.title && o.title !== nom(i) ? ' ' + o.title : ''), o]);
+    const cab = ['Fecha', 'Apertura', 'Máximo', 'Mínimo', 'Cierre', 'Cambio %', 'Volumen', ...O.map(o => o[0])], filas = [];
+    for (let i = b; i >= a; i--) filas.push([D.t[i], D.o[i], D.h[i], D.l[i], D.c[i], i ? (D.c[i] / D.c[i - 1] - 1) * 100 : null, D.v[i], ...O.map(o => TA.isNum(o[1].data[i]) ? o[1].data[i] : null)]);
+    F = { cab, filas, nombre: `${S.symbol}_${S.tf}`.replace(/[^\w.-]+/g, '_') };
+    $('#tablaT').textContent = `${S.symbol.replace(/^TV:/, '')} · ${tfLbl(S.tf)}`;
+    $('#tablaN').textContent = `${filas.length.toLocaleString('es-AR')} velas, la más nueva primero${corta ? ' (hasta 1.000)' : ''}`;
+    $('#tablaC').innerHTML = `<table><thead><tr>${cab.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr><td>${fdate(f[0])}</td>${f.slice(1, 5).map(v => `<td>${fp(v)}</td>`).join('')}<td class="${sg(f[5])}">${f[5] === null ? '—' : pct(f[5])}</td><td>${fvol(f[6])}</td>${O.map(([, o], k) => `<td>${f[7 + k] === null ? '—' : o.vol ? fvol(f[7 + k]) : fp(f[7 + k], o.dp ?? PDP)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    dlg.hidden = false; $('#tablaC').scrollTop = 0; $('[data-tbx]', dlg).focus();
+  }
+  const cerrar = () => { dlg.hidden = true; $('#tablaC').innerHTML = ''; F = null; };
+  const texto = (s) => F.filas.map((f, k) => (k ? '' : F.cab.map(c => /[",;\t\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join(s) + '\n') + f.map((v, i) => i ? v ?? '' : new Date(v).toISOString()).join(s)).join('\n');
+  dlg.addEventListener('click', async (e) => {
+    if (e.target === dlg || e.target.closest('[data-tbx]')) { cerrar(); return; }
+    if (e.target.closest('[data-tbcopiar]')) { try { await navigator.clipboard.writeText(texto('\t')); Alerts.toast('Tabla copiada', 'Pegala en una planilla.', ''); } catch { Alerts.toast('No se pudo copiar', 'Probá con Descargar CSV.', 'sell'); } }
+    if (e.target.closest('[data-tbcsv]')) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([texto(',')], { type: 'text/csv' })); a.href = u; a.download = F.nombre + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.hidden) { e.stopImmediatePropagation(); cerrar(); } }, true);
+  return { abrir, cerrar };
+})();
+
+/* ---------- Información del símbolo y métricas ---------- */
+const Simbolo = (() => {
+  const cuerpo = $('#simBody'); let vista = 'info', pedido = 0;
+  const kv = (l, v, c = '') => `<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`, pc = (v) => v === null || !isFinite(v) ? '—' : `<span class="${sg(v)}">${pct(v)}</span>`;
+  function abrir(v) { vista = v; openDrawer('#simDrawer'); cuerpo.scrollTop = 0; pintar(); }
+  async function pintar() {
+    const id = ++pedido, s = S.symbol, sigue = () => id === pedido && s === S.symbol;
+    $$('#simDrawer [data-sim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sim === vista));
+    $('#simT').textContent = s.replace(/^[A-Z]{2}:/, '');
+    if (vista === 'info') {
+      const ext = extOf(s), n = D ? D.t.length : 0, base = (extra) => kv('Nombre', esc(Picker.name(s) || '—')) + kv('Precios de', esc(S.src === 'csv' ? 'Archivo importado' : srcName(s))) + (ext || S.src === 'csv' ? '' : kv('Tipo', isFut(s) ? 'Contrato perpetuo' : 'Contado'))
+        + (n ? kv('Último precio', fp(D.c[n - 1])) + kv('Decimales que se muestran', PDP) : '') + extra
+        + (n ? `<div class="sec">Velas cargadas</div>` + kv('Temporalidad', esc(tfLbl(S.tf))) + kv('Cantidad', n.toLocaleString('es-AR')) + kv('Desde', fdate(D.t[0])) + kv('Hasta', fdate(D.t[n - 1])) : '');
+      const pinta = (x) => { cuerpo.innerHTML = base(x); };
+      pinta(ext || S.src === 'csv' ? '' : '<p class="hint">Cargando más datos…</p>'); if (ext || S.src === 'csv') return;
+      const f = isFut(s), q = '?symbol=' + baseSym(s), [t, p] = await Promise.allSettled([fetchJSON((f ? '/fapi/v1' : '/api/v3') + '/ticker/24hr' + q, f), fetchJSON(f ? '/fapi/v1/premiumIndex' + q : '/api/v3/exchangeInfo' + q, f)]); if (!sigue() || vista !== 'info') return;
+      let x = '';
+      if (t.value) x += `<div class="sec">Últimas 24 horas</div>` + kv('Cambio', pc(+t.value.priceChangePercent)) + kv('Máximo', fp(+t.value.highPrice)) + kv('Mínimo', fp(+t.value.lowPrice)) + kv('Volumen', fvol(+t.value.quoteVolume) + ' ' + esc((/(USDT|USDC|FDUSD|BTC|ETH|BNB|EUR|TRY)$/.exec(baseSym(s)) || [''])[0]));
+      if (p.value && f) x += `<div class="sec">Contrato</div>` + kv('Precio de referencia', fp(+p.value.markPrice)) + kv('Financiamiento', (100 * p.value.lastFundingRate).toLocaleString('es-AR', { maximumFractionDigits: 4 }) + '%') + kv('Próximo cobro', fdate(+p.value.nextFundingTime));
+      if (p.value && !f && p.value.symbols?.[0]) { const y = p.value.symbols[0], fl = (k) => (y.filters || []).find(z => z.filterType === k), num = (v) => (+v).toLocaleString('es-AR', { maximumFractionDigits: 10 }); x += `<div class="sec">Reglas del par</div>` + (fl('PRICE_FILTER') ? kv('Movimiento mínimo del precio', num(fl('PRICE_FILTER').tickSize)) : '') + (fl('LOT_SIZE') ? kv('Cantidad mínima', num(fl('LOT_SIZE').minQty) + ' ' + esc(y.baseAsset)) : '') + (fl('NOTIONAL') ? kv('Orden mínima', num(fl('NOTIONAL').minNotional) + ' ' + esc(y.quoteAsset)) : ''); }
+      pinta(x || '<p class="hint">No se pudieron cargar los datos de las últimas 24 horas.</p>');
+      return;
+    }
+    if (S.src === 'csv') { cuerpo.innerHTML = '<p class="hint">Las métricas necesitan un símbolo con precios en línea.</p>'; return; }
+    cuerpo.innerHTML = '<p class="hint">Cargando velas diarias…</p>'; let B; try { B = await fetchKlines(s, '1d', 400); } catch { B = []; } if (!sigue() || vista !== 'metricas') return;
+    const m = B.length ? medir(B, Date.now()) : null; if (!m) { cuerpo.innerHTML = '<p class="hint">No se pudieron cargar las velas diarias de este símbolo.</p>'; return; }
+    cuerpo.innerHTML = `<div class="sec">Rendimiento</div>` + m.rend.map(([l, v]) => kv(l, pc(v))).join('') + `<div class="sec">Último año</div>` + (m.anio ? '' : `<p class="hint">Hay ${B.length} velas diarias: los valores son desde ${fdate(B[0].t).slice(0, 8)}.</p>`)
+      + kv('Máximo', `${fp(m.max)} (${pct(m.dMax)})`) + kv('Mínimo', `${fp(m.min)} (${pct(m.dMin)})`) + `<div class="sec">Movimiento</div>` + kv('Variación diaria típica (30 días)', m.desvio === null ? '—' : pct(m.desvio).replace('+', '±')) + kv('Recorrido diario promedio (14 días)', m.rango === null ? '—' : pct(m.rango).replace('+', ''))
+      + (m.vol ? `<div class="sec">Volumen</div>` + kv('Promedio diario (30 días)', fvol(m.vol)) + kv('Ayer contra el promedio', m.volAyer.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' veces') : '') + '<p class="hint">Calculado con velas diarias. Entre paréntesis, la distancia del precio actual.</p>';
+  }
+  /* metricas:inicio */
+  // B: velas diarias, la última en curso
+  function medir(B, ahora) {
+    const n = B.length, c = B[n - 1].c, DIA = 864e5, hace = (d) => { const t = ahora - d * DIA; if (B[0].t > t) return null; let k = null; for (const b of B) { if (b.t + DIA > t) break; k = b; } return k ? (c / k.c - 1) * 100 : null; };
+    const enero = Date.UTC(new Date(ahora).getUTCFullYear(), 0, 1), previa = B.filter(b => b.t < enero).pop(), A = B.filter(b => b.t > ahora - 366 * DIA), max = Math.max(...A.map(b => b.h)), min = Math.min(...A.map(b => b.l));
+    const z = B.slice(0, -1), u = z.slice(-31), r = u.slice(1).map((b, i) => b.c / u[i].c - 1), mu = r.reduce((s, v) => s + v, 0) / r.length, q = z.slice(-14), v30 = z.slice(-30), vol = v30.length ? v30.reduce((s, b) => s + (b.v || 0), 0) / v30.length : 0;
+    return { rend: [['7 días', hace(7)], ['30 días', hace(30)], ['90 días', hace(90)], ['180 días', hace(180)], ['1 año', hace(365)], ['En lo que va del año', previa ? (c / previa.c - 1) * 100 : null]], max, min, dMax: (c / max - 1) * 100, dMin: (c / min - 1) * 100, anio: B[0].t <= ahora - 364 * DIA,
+      desvio: r.length >= 10 ? Math.sqrt(r.reduce((s, v) => s + (v - mu) ** 2, 0) / (r.length - 1)) * 100 : null, rango: q.length ? q.reduce((s, b) => s + (b.h - b.l) / b.c, 0) / q.length * 100 : null, vol, volAyer: vol ? (z[z.length - 1].v || 0) / vol : 0 };
+  }
+  /* metricas:fin */
+  $('#simDrawer').addEventListener('click', (e) => { const b = e.target.closest('[data-sim]'); if (b) { vista = b.dataset.sim; pintar(); } });
+  return { abrir };
+})();
 
 /* ---------- Ajustes y copia de seguridad ---------- */
 (() => {
@@ -8899,16 +9209,21 @@ const Ctx = (() => {
       { icon: '▲', label: `Comprar con orden límite en ${n(pr)}`, run: () => Manual.prefill(1, pr) },
       { icon: '▼', label: `Vender con orden límite en ${n(pr)}`, run: () => Manual.prefill(-1, pr) },
       { sep: true },
+      { icon: '✦', label: 'Analizar un tramo', run: () => Draw.setTool('tramo') },
       { icon: '📏', label: 'Medir con la regla', run: () => Draw.setTool('ruler') },
       { icon: Draw.visible() ? '🙈' : '👁', label: Draw.visible() ? 'Ocultar dibujos' : 'Mostrar dibujos', run: () => Draw.toggleVisible() },
       { icon: '⤢', label: 'Restablecer el zoom', run: () => $('#resetView').click() },
-      { sep: true }, { head: 'Escala del precio' },
-      ...Compare.MODES.map(([m, l]) => ({ icon: Compare.mode() === m ? '✓' : '', label: l, run: () => Compare.setMode(m) })),
       { sep: true },
       { icon: '⊕', label: 'Comparar con otro activo…', run: Compare.open },
       { icon: 'ƒ', label: 'Indicadores…', run: () => $('#openInd').click() },
       { icon: '⚙', label: 'Estrategia…', run: () => $('#openStrat').click() },
+      { sep: true },
+      { icon: 'ⓘ', label: 'Información del símbolo…', run: () => Simbolo.abrir('info') },
+      { icon: '▦', label: 'Métricas…', run: () => Simbolo.abrir('metricas') },
+      { icon: '☰', label: 'Vista de tabla…', run: () => Tabla.abrir() },
       { icon: '⧉', label: 'Copiar precio', run: () => { try { navigator.clipboard.writeText(String(pr)); } catch {} } },
+      { sep: true }, { head: 'Escala del precio' },
+      ...Compare.MODES.map(([m, l]) => ({ icon: Compare.mode() === m ? '✓' : '', label: l, run: () => Compare.setMode(m) })),
     ]);
   }
   const SERMAP = { ...Object.fromEntries(['ema', 'sma', 'wma', 'rsi', 'atr', 'macd', 'st'].map(k => [k, (p) => [k, p]])), stoch: (p) => ['stk', p], adx: (p) => ['adx', { len: p.len, sm: p.smooth }], bb: (p) => ['bbu', p], vwap: (p) => ['vwap', { per: p.per, src: p.src }], vol: () => ['vol', {}] };
@@ -9686,6 +10001,7 @@ const Cel = (() => {
     lupa: I('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'), estrella: I('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/>'), iman: I('<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4zM6 8h4M14 8h4"/>'),
     candado: I('<rect x="5.500" y="11" width="13" height="9" rx="1.500"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/>'), repetir: I('<path d="M4 20l1-4L15 6l3 3L8 19l-4 1zM14 20h6"/>'), deshacer: I('<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 9h-2"/>'), rehacer: I('<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h2"/>'),
     zoom: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), codigo: I('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'), ajustes: I('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'),
+    tramo: I('<path d="M5 3v18M19 3v18M8 15l3-5 2.500 2.500L16 7"/>'), info: I('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.100"/>'), tabla: I('<rect x="4" y="5" width="16" height="14" rx="1.500"/><path d="M4 10h16M4 14.500h16M10 5v14"/>'),
     archivo: I('<path d="M12 4v10M8 10l4 4 4-4M4 17v3h16v-3"/>'), auto: I('<path d="M20 12a8 8 0 11-2.500-5.800M20 3v4h-4"/>'), datos: I('<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800V6M4.500 12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800"/>'),
   };
   const TABS = [['lista', 'Lista'], ['grafico', 'Gráfico'], ['estrategia', 'Estrategia'], ['operar', 'Operar'], ['menu', 'Perfil']];
@@ -9734,7 +10050,7 @@ const Cel = (() => {
     crear: () => Crear.open('pegar'),
     alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
     edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
-    dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
+    dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), tramo: () => Draw.setTool('tramo'), simbolo: () => Simbolo.abrir('info'), tabla: () => Tabla.abrir(), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
     salir: () => { HACER.datos(); const b = $('#dataBody [data-cl="off"]'); if (b) b.click(); closeDrawers(); },   // pregunta antes, igual que desde Ajustes
     personas: () => { HACER.datos(); setTimeout(() => $('#dataBody [data-cl="invitar"]')?.scrollIntoView({ block: 'center' }), 600); },   // la lista llega de la nube
     valores: () => setLegend(!S.legendShow), comparar: () => Compare.open(),
@@ -9765,7 +10081,7 @@ const Cel = (() => {
     const punto = $('#alertBadge').hidden ? '' : '<span class="punto"></span>';
     abrirHoja(`${cab('Centro de análisis')}<div class="celmos borde">${mos('diseno', 'diseno', 'Gráficos en pantalla')}${mos('config', 'rueda', 'Configuración del gráfico')}${mos('zoom', 'zoom', 'Ver todo')}</div><hr>
       <div class="celmos">${mos('operar', 'operar', 'Operar en la cuenta simulada', 'g op')}</div>
-      <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}</div>
+      <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}${mos('tramo', 'tramo', 'Analizar un tramo', 'm')}${mos('simbolo', 'info', 'Símbolo y métricas', 'm')}${mos('tabla', 'tabla', 'Vista de tabla', 'm')}</div>
       <h4>Más</h4><div class="celmos">${mos('crear', 'codigo', 'Crear o pegar código', 'm')}${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>
       <h4>Botones del gráfico</h4><div class="celgrilla celsync">${[[false, 'Nuevos'], [true, 'Anteriores']].map(([v, l]) => `<button data-hb="${v ? 1 : 0}" aria-pressed="${antes === v}">${l}</button>`).join('')}</div>`);
   }
@@ -9908,7 +10224,7 @@ const Cel = (() => {
   }
 
   /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
-  const CAPAS = [['#tfDlg', () => $('#tfNo').click()], ['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()],
+  const CAPAS = [['#tfDlg', () => $('#tfNo').click()], ['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()], ['#tablaDlg', () => Tabla.cerrar()],
     ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja], ['#celRueda', () => soltarTira()], ['#multiTabs', () => donde() === 'grafico' ? Multi.max(false) : ir('grafico')]];
   const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
   const algo = () => !!abierta() || donde() !== 'grafico';
