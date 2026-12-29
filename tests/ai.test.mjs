@@ -28,7 +28,7 @@ test('responde, manda los datos y descuenta la pregunta y las neuronas', async (
   assert.ok(Math.abs(fila().neuronas - (1000 * 9091 + 200 * 27273) / 1e6) < 1e-6);
 });
 test('rechaza pedidos mal armados o demasiado largos', async () => {
-  for (const b of [{}, { contexto: 'x', mensajes: [] }, { contexto: 'x'.repeat(6001), mensajes: P.mensajes }, { contexto: 'x', mensajes: [{ de: 'yo', t: 'a'.repeat(801) }] }, { contexto: 'x', mensajes: [{ de: 'ia', t: 'a' }] }, { contexto: 'x', mensajes: [{ de: 'system', t: 'a' }] }]) assert.equal((await f({ b })).s, 400);
+  for (const b of [{}, { contexto: 'x', mensajes: [] }, { contexto: 'x'.repeat(9001), mensajes: P.mensajes }, { contexto: 'x', mensajes: [{ de: 'yo', t: 'a'.repeat(801) }] }, { contexto: 'x', mensajes: [{ de: 'ia', t: 'a' }] }, { contexto: 'x', mensajes: [{ de: 'system', t: 'a' }] }]) assert.equal((await f({ b })).s, 400);
   assert.equal(pedidos.length, 0);
   const L = Array.from({ length: 20 }, (_, i) => ({ de: i % 2 ? 'ia' : 'yo', t: 'm' + i })); L.push({ de: 'yo', t: 'última' });
   const a = armar({ contexto: 'x', mensajes: L }); assert.ok(a.length <= 8); assert.equal(a[1].role, 'user'); assert.equal(a.at(-1).content, 'última');
