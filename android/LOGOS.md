@@ -1,0 +1,1 @@
+Los logos de las monedas (`app/src/main/res/drawable-nodpi/m_*.webp`) son de [web3icons](https://github.com/0xa3k5/web3icons) (`@web3icons/core` 4.1.1), licencia MIT, © 0xa3k5, recortados en círculo. Las marcas son de sus dueños.

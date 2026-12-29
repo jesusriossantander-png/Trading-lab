@@ -1,75 +1,20 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/fila"
-    android:layout_width="match_parent"
-    android:layout_height="54dp"
-    android:background="@drawable/tocar"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingEnd="16dp">
-    <FrameLayout
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginEnd="10dp">
-        <ImageView
-            android:id="@+id/tono"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/circulo" />
-        <TextView
-            android:id="@+id/letra"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-    </FrameLayout>
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-        <TextView
-            android:id="@+id/simbolo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/texto"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/nombre"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/suave"
-            android:textSize="12sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/fila" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/tocar" android:gravity="center_vertical" android:minHeight="57dp" android:orientation="horizontal" android:paddingStart="19dp" android:paddingEnd="19dp">
+        <FrameLayout android:id="@+id/logo" android:layout_width="37dp" android:layout_height="37dp" android:layout_marginEnd="11dp">
+            <ImageView android:id="@+id/tono" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/circulo" />
+            <TextView android:id="@+id/letra" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:importantForAccessibility="no" android:textColor="#FFFFFF" android:textSize="16sp" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <TextView android:id="@+id/simbolo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_texto" android:textSize="16sp" />
+                    <TextView android:id="@+id/precio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_texto" android:textSize="16sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:orientation="horizontal">
+                    <TextView android:id="@+id/nombre" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_suave" android:textSize="14sp" />
+                    <TextView android:id="@+id/cuando" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_suave" android:textSize="14sp" />
+                    <TextView android:id="@+id/cambio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="13dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_suave" android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <ImageView android:id="@+id/linea" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/w_linea" android:importantForAccessibility="no" />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="end"
-        android:orientation="vertical">
-        <TextView
-            android:id="@+id/precio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textColor="@color/texto"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/cambio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textColor="@color/suave"
-            android:textSize="12sp" />
-    </LinearLayout>
-</LinearLayout>

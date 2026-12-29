@@ -8,6 +8,22 @@
     <color name="baja">#F23645</color>
     <color name="icono_fondo">#131722</color>
     <color name="azul">#2962FF</color>
+    <!-- el widget: acá claro, en values-night oscuro. Los fijos son para cuando se elige un tema -->
+    <color name="w_fondo">@color/claro_fondo</color>
+    <color name="w_cabecera">@color/claro_cabecera</color>
+    <color name="w_texto">@color/claro_texto</color>
+    <color name="w_suave">@color/claro_suave</color>
+    <color name="w_linea">@color/claro_linea</color>
+    <color name="claro_fondo">#FFFFFF</color>
+    <color name="claro_cabecera">#F2F2F2</color>
+    <color name="claro_texto">#0F0F0F</color>
+    <color name="claro_suave">#707070</color>
+    <color name="claro_linea">#E3E3E3</color>
+    <color name="oscuro_fondo">#000000</color>
+    <color name="oscuro_cabecera">#0F0F0F</color>
+    <color name="oscuro_texto">#DBDBDB</color>
+    <color name="oscuro_suave">#8C8C8C</color>
+    <color name="oscuro_linea">#1F1F1F</color>
     <dimen name="esquina">20dp</dimen>
     <style name="Tema" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/azul</item>

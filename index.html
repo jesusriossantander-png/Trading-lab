@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 17, "dia": "2026-12-29", "cambios": ["Varias listas de seguimiento: tocá el nombre de la lista para crear otra o cambiar", "El widget tiene una rueda: elegís la lista, el tema claro u oscuro y los logos", "Letras y números del widget como en el de TradingView", "Para tener el widget nuevo: Lista, ícono de la casita, y descargarlo otra vez"]},
   {"v": 16, "dia": "2026-12-29", "cambios": ["Widget para Android: tu lista de seguimiento con precios en la pantalla de inicio", "Se instala desde Lista, con el ícono de la casita, y sigue los cambios de tu lista"]},
   {"v": 15, "dia": "2026-12-29", "cambios": ["El Asistente ahora busca en tus velas cuándo pasó algo, por ejemplo un cruce de medias", "Muestra las fechas y el precio, y al tocar una la ves en el gráfico", "Analizar un tramo muestra la estructura, divergencias del RSI, techos, pisos y canales", "Desde ese panel, Preguntarle al Asistente abre el chat sobre el tramo"]},
   {"v": 14, "dia": "2026-12-29", "cambios": ["Asistente con IA gratis: preguntale por tu estrategia desde el botón del gráfico", "Ve el resultado del backtest que tenés en pantalla y lo explica en palabras simples", "Para usarlo hay que entrar con tu usuario. Hasta 50 preguntas por día"]},
@@ -568,7 +569,9 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 #watch{flex:none;width:270px;border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);min-height:0}
 #watch[hidden]{display:none}
 .whead{display:flex;align-items:center;padding:8px 6px 8px 12px;border-bottom:1px solid var(--line);flex:none}
-.whead b{flex:1;font-size:13px}
+.whead b{font-size:13px}
+.wnom{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:inherit;text-align:left}
+.wnom b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .wnom svg{flex:none;color:var(--muted)}
 .wcols,.wrow{display:grid;grid-template-columns:minmax(0,1fr) 76px 56px 18px;align-items:center;gap:4px;padding:0 4px 0 12px;font-variant-numeric:tabular-nums}
 .wcols{color:var(--muted);font-size:11px;height:24px;flex:none}
 .wcols span:not(:first-child),.wrow span{text-align:right}
@@ -818,7 +821,7 @@ body.cel:has(>#tester:not(.collapsed)) .iabt,body.cel .drawsel:not([hidden])~.ia
 body.cel #watch,body.cel .celpag:not([hidden]){position:fixed;inset:0 0 var(--pie);z-index:19;width:auto;border:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 body.cel #watch[hidden]{display:none}
 body.cel .whead,.celcab{flex:none;display:flex;align-items:center;gap:4px;padding:10px 8px 10px 16px;border:0}
-body.cel .whead b,.celcab b{flex:1;font-size:22px;font-weight:700}
+.celcab b{flex:1} body.cel .whead b,.celcab b{font-size:22px;font-weight:700}
 body.cel .whead .x{font-size:26px;width:44px;height:44px;color:var(--text)}
 body.cel #wClose,body.cel .wcols{display:none}
 .celaj.lapiz{padding:0} body.cel #wWidget:not([hidden]){display:flex;align-items:center;justify-content:center;padding:0}
@@ -829,7 +832,7 @@ body.cel .celaj.lapiz[aria-pressed="true"]{color:var(--blue)}
 .wcel>div{flex:1;min-width:0;display:flex;flex-direction:column}
 .wcel>div+div{flex:none;text-align:right}
 .wcel b{font-size:16px;font-weight:600} .wcel span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wcel span.pos{color:var(--up)} .wcel span.neg{color:var(--down)}
+.wcant{color:var(--muted);margin-left:6px} .wcel span.pos{color:var(--up)} .wcel span.neg{color:var(--down)}
 .wcel>button{display:none;width:40px;height:44px;margin-right:-12px;background:none;border:0;color:var(--down);font-size:24px}
 #watch.editar .wcel>button{display:block}
 .celpag .cuerpo{flex:1;overflow:auto;padding:0 0 16px}
@@ -1083,7 +1086,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 </div>
 </div>
 <aside id="watch" aria-label="Lista de seguimiento" hidden>
-  <div class="whead"><b>Lista de seguimiento</b><button class="x celaj lapiz" id="wEdit" title="Editar la lista" aria-label="Editar la lista" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button><button class="x lapiz" id="wWidget" title="Widget para la pantalla de inicio" aria-label="Widget para la pantalla de inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M8.500 13h7M8.500 16.500h7"/></svg></button><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
+  <div class="whead"><button class="wnom" id="wNom" aria-haspopup="menu" title="Cambiar de lista o crear otra"><b></b><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 4.500L6 8l3.500-3.500"/></svg></button><button class="x celaj lapiz" id="wEdit" title="Editar la lista" aria-label="Editar la lista" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button><button class="x lapiz" id="wWidget" title="Widget para la pantalla de inicio" aria-label="Widget para la pantalla de inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M8.500 13h7M8.500 16.500h7"/></svg></button><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
   <div class="wcols"><span>Símbolo</span><span>Último</span><span>Var. 24 h</span><span></span></div>
   <div id="wlist"></div>
   <div id="wdet" class="pc" hidden></div>
@@ -2956,7 +2959,7 @@ window.Instalar = (() => {
 window.LabSync = (() => {
   const API = 'api/sync', PRE = 'lab:', MAX = 1500000;
   // cosas de cada pantalla, o que se vuelven a bajar solas: no viajan
-  const LOCAL = new Set(['symCache', 'tfCerrados', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'celAntes', 'secOpen', 'indCat', 'libOpen',
+  const LOCAL = new Set(['listaOn', 'symCache', 'tfCerrados', 'scaleMode', 'barsN', 'layout', 'slots', 'mainPos', 'multiSync', 'testerH', 'paneH', 'bgMode', 'drawBar', 'drawLast', 'drawKeep', 'drawLock', 'drawFavOn', 'drawFavPos', 'drawCat', 'celAntes', 'secOpen', 'indCat', 'libOpen',
     'lastBackup', 'backupNag', 'autoView', 'alertLog', 'legendShow', 'watchOpen', 'tdKey', 'tdUse', 'edCur', 'edHelp', 'alertSeen', 'alertSrv', 'pushOff'].map(k => PRE + k));
   const read = (k, d) => { try { const v = localStorage.getItem('labsync:' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem('labsync:' + k) : localStorage.setItem('labsync:' + k, JSON.stringify(v)); } catch {} };
@@ -5053,7 +5056,27 @@ const Picker = (() => {
   const STABLE = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|USD1|EUR|EURI|AEUR|PYUSD|USDE|XUSD|BFUSD|RLUSD)USDT$/;
   const VER = 2, guardada = () => { const c = store.get('symCache', null); return c && c.ver === VER ? c : null; };
   let list = guardada()?.list || null, loading = null, errs = [], cat = 'all', q = '', hi = 0, cb = null, conTV = false;
-  let favs = store.get('favs', ['BTCUSDT', 'ETHUSDT', 'XAUUSDT.P']);
+  /* Listas de seguimiento. La de siempre vive en 'favs'; las que agrega cada uno, en 'listas': [{ id, n: nombre, s: símbolos, updated }].
+     Si la de siempre cambió de nombre, también está ahí, con id 'favs' y sin símbolos. La que se ve es de cada dispositivo.
+     functions/api/widget.js lee lo mismo para el widget de Android. */
+  let mias = [], enUso = 'favs', favs = [];
+  function leerListas() {
+    const l = store.get('listas', []); mias = Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && (x.id === 'favs' || Array.isArray(x.s))) : [];
+    enUso = store.get('listaOn', 'favs'); const x = mias.find(y => y.id === enUso);
+    if (!x || !x.s) enUso = 'favs';
+    favs = enUso === 'favs' ? store.get('favs', ['BTCUSDT', 'ETHUSDT', 'XAUUSDT.P']) : x.s;
+  }
+  leerListas();
+  const nombreLista = (id) => (mias.find(x => x.id === id) || {}).n || 'Lista de seguimiento';
+  const Listas = {
+    enUso: () => enUso, nombre: nombreLista,
+    todas: () => [{ id: 'favs', n: nombreLista('favs'), s: store.get('favs', enUso === 'favs' ? favs : ['BTCUSDT', 'ETHUSDT', 'XAUUSDT.P']) }, ...mias.filter(x => x.s).map(({ id, n, s }) => ({ id, n, s }))],
+    usar(id) { store.set('listaOn', id); cambio(); },
+    crear(n) { const id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); store.set('listas', [...mias, { id, n, s: [], updated: Date.now() }]); Listas.usar(id); },
+    renombrar(n) { const x = mias.find(y => y.id === enUso), z = { ...(x || { id: enUso }), n, updated: Date.now() }; store.set('listas', x ? mias.map(y => y === x ? z : y) : [...mias, z]); cambio(); },
+    borrar() { if (enUso === 'favs') return; store.set('listas', mias.filter(x => x.id !== enUso)); Listas.usar('favs'); },
+  };
+  function cambio() { leerListas(); try { Watch.tick(); Watch.render(); } catch {} if (!$('#pick').hidden) renderList(); }
   const QUOTE = new RegExp('(' + QUOTES.join('|') + ')$');
   Object.assign(NAMES, { SP500: 'S&P 500', XYZ100: 'Nasdaq 100', JP225: 'Nikkei 225', KR200: 'KOSPI 200', NIFTY: 'Nifty 50, India', GOLD: 'Oro', SILVER: 'Plata', PLATINUM: 'Platino', PALLADIUM: 'Paladio', BRENTOIL: 'Petróleo Brent', HO: 'Gasoil de calefacción',
     '2Y': 'Tasa de EE.UU. a 2 años', '10Y': 'Tasa de EE.UU. a 10 años', '30Y': 'Tasa de EE.UU. a 30 años', SMSN: 'Samsung', SKHX: 'SK Hynix', HYUNDAI: 'Hyundai', SOFTBANK: 'SoftBank', KIOXIA: 'Kioxia', RELIANCE: 'Reliance', EWY: 'Corea del Sur (ETF)', EWJ: 'Japón (ETF)', EWT: 'Taiwán (ETF)' });
@@ -5147,8 +5170,13 @@ const Picker = (() => {
     const on = box.querySelector('.prow.on'); on && on.scrollIntoView({ block: 'nearest' });
   }
   function renderTabs() { $('#ptabs').innerHTML = CATS.map(([k, l]) => `<button data-pcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join(''); }
-  LabSync.live('lab:favs', () => { favs = store.get('favs', favs); try { Watch.tick(); Watch.render(); } catch {} if (!$('#pick').hidden) renderList(); });
-  function toggleFav(s) { favs = favs.includes(s) ? favs.filter(x => x !== s) : [...favs, s]; store.set('favs', favs); try { Watch.tick(); Watch.render(); } catch {} }
+  LabSync.live('lab:favs', cambio); LabSync.live('lab:listas', cambio);
+  // la estrella agrega o quita de la lista que se está viendo
+  function toggleFav(s) {
+    favs = favs.includes(s) ? favs.filter(x => x !== s) : [...favs, s];
+    if (enUso === 'favs') store.set('favs', favs); else store.set('listas', mias = mias.map(x => x.id === enUso ? { ...x, s: favs, updated: Date.now() } : x));
+    try { Watch.tick(); Watch.render(); } catch {}
+  }
   // tv: también los que sólo se pueden mirar en TradingView (para el gráfico principal y la lista)
   function open(callback, current, typed = '', tv = false) {
     cb = callback; conTV = tv; pie(); q = typed; hi = 0; $('#pq').value = typed; $('#pick').hidden = false; renderTabs(); renderList();
@@ -5185,7 +5213,7 @@ const Picker = (() => {
     e.preventDefault(); inp.blur();
     open((sym) => { inp.value = sym; inp.dispatchEvent(new Event('change', { bubbles: true })); }, inp.value, '', inp.id === 'symbol');
   });
-  return { open, name, loadList, toggleFav, fmtP, favs: () => favs };
+  return { open, name, loadList, toggleFav, fmtP, favs: () => favs, listas: Listas };
 })();
 
 const shownErr = new Set();
@@ -10683,7 +10711,7 @@ const Cel = (() => {
 const Watch = (() => {
   const box = $('#watch'), px = {}; let open = !esCel() && store.get('watchOpen', innerWidth >= 1100), timer = null;
   function render() {
-    box.hidden = !open; $('#toggleWatch').setAttribute('aria-pressed', open); if (!open) return;
+    box.hidden = !open; $('#toggleWatch').setAttribute('aria-pressed', open); $('#wNom b').textContent = Picker.listas.nombre(Picker.listas.enUso()); if (!open) return;
     detail(); const L = Picker.favs();
     $('#wlist').innerHTML = L.map(s => { const q = px[s], up = q && q.chg >= 0; if (esCel()) return Cel.fila(s, q); return `<div class="wrow ${s === S.symbol ? 'on' : ''}" data-w="${esc(s)}" role="button" tabindex="0" title="${esc(Picker.name(s) || s)}"><b>${esc(s)}</b><span>${q ? Picker.fmtP(q.last) : '—'}</span><span class="${q ? (up ? 'pos' : 'neg') : ''}">${q ? (up ? '+' : '') + q.chg.toFixed(2) + '%' : ''}</span><button data-wrm="${esc(s)}" title="Quitar de la lista" aria-label="Quitar ${esc(s)} de la lista">×</button></div>`; }).join('')
       || '<p class="hint" style="padding:12px">La lista está vacía. Tocá + para agregar un símbolo.</p>';
@@ -10707,6 +10735,16 @@ const Watch = (() => {
   }
   function toggle(v) { open = v; if (!esCel()) store.set('watchOpen', v); render(); tick(); }
   $('#toggleWatch').onclick = () => toggle(!open); $('#wClose').onclick = () => toggle(false);
+  $('#wNom').onclick = (e) => {
+    const L = Picker.listas, on = L.enUso(), r = e.currentTarget.getBoundingClientRect();
+    const pedir = (t, ok, value, f) => ask(t, { ok, value, placeholder: 'Nombre' }).then(v => { if (v) f(v.slice(0, 40)); });
+    Ctx.show(r.left, r.bottom + 4, 'Listas de seguimiento', [
+      ...L.todas().map(x => ({ icon: x.id === on ? '✓' : '', on: x.id === on, label: `${esc(x.n)} <small class="wcant">${x.s.length}</small>`, run: () => L.usar(x.id) })),
+      { sep: true }, { icon: '+', label: 'Crear una lista…', run: () => pedir('Lista nueva', 'Crear', '', L.crear) },
+      { icon: '✎', label: 'Cambiarle el nombre…', run: () => pedir('Nombre de la lista', 'Guardar', L.nombre(on), L.renombrar) },
+      ...(on === 'favs' ? [] : [{ icon: '×', danger: true, label: 'Borrar esta lista', run: () => { if (confirm(`¿Borrar la lista "${L.nombre(on)}"? Los símbolos siguen en tus otras listas.`)) L.borrar(); } }]),
+    ]);
+  };
   $('#wAdd').onclick = () => Picker.open((s) => { if (!Picker.favs().includes(s)) Picker.toggleFav(s); tick(); }, '', '', true);
   $('#wlist').addEventListener('click', (e) => {
     const rm = e.target.closest('[data-wrm]'); if (rm) { Picker.toggleFav(rm.dataset.wrm); return; }
@@ -10732,11 +10770,11 @@ const WidgetInicio = (() => {
   function abrir() {
     const s = LabSync.status(), con = s.on && !s.fuera;
     dlg.innerHTML = `<div class="askbox" role="dialog" aria-modal="true" aria-labelledby="widT"><b id="widT">Tu lista en la pantalla de inicio</b>
-      <p>En Android los widgets los pone una app aparte, chiquita. Se instala una sola vez.</p>
+      <p>En Android los widgets los pone una app aparte, chiquita. Si ya la tenés, bajala de nuevo para actualizarla: el widget queda como está.</p>
       <p><b>1. Instalá el widget.</b> Al terminar la descarga, abrila. Android va a avisar que no viene de Play Store: tocá Ajustes, permití instalar desde este navegador y seguí.</p>
       <a class="btn" href="trading-lab-widget.apk" download>Descargar el widget</a>
-      <p style="margin-top:16px"><b>2. Conectá tu lista.</b> ${con ? 'Después, lo que agregues o quites acá aparece solo en el widget.' : 'Como no entraste con tu usuario, cada vez que cambies la lista vas a tener que volver a tocar este botón.'}</p>
-      <button class="btn" data-wid="conectar">Conectar mi lista</button><p class="err" role="alert"></p>
+      <p style="margin-top:16px"><b>2. Conectá tus listas.</b> ${con ? 'Después, lo que agregues o quites acá aparece solo en el widget.' : 'Como no entraste con tu usuario, cada vez que cambies una lista vas a tener que volver a tocar este botón.'}</p>
+      <button class="btn" data-wid="conectar">Conectar mis listas</button><p class="err" role="alert"></p>
       <div class="datarow"><button class="btn ghost" data-wid="no">Cerrar</button></div></div>`;
     dlg.hidden = false; $('a', dlg).focus();
   }
@@ -10746,7 +10784,7 @@ const WidgetInicio = (() => {
       b.disabled = true;
       try { llave = (await LabSync.widget()).token; } catch (e) { err.textContent = e.message; return; } finally { b.disabled = false; }
     }
-    const q = new URLSearchParams({ l: Picker.favs().join(',') }); if (llave && s.on) q.set('t', llave);
+    const L = Picker.listas.todas(), q = new URLSearchParams({ l: L[0].s.join(','), j: JSON.stringify(L) }); if (llave && s.on) q.set('t', llave);
     location.href = `intent://conectar?${String(q).replace(/\+/g, '%20')}#Intent;scheme=tradinglab;package=${APP};end`;
     setTimeout(() => { if (document.visibilityState === 'visible') err.textContent = 'Si no se abrió nada, falta instalar el widget: es el paso 1.'; }, 2500);
   }
@@ -10850,7 +10888,7 @@ const Cloud = (() => {
     const d = $('#cloudDot'); d.hidden = !s.on; d.className = 'sdot ' + (s.state === 'sync' ? 'ok' : s.state); $('#openData').title = 'Tu usuario, ajustes y copia de seguridad' + (s.on ? ' · Nube: ' + TXT[s.state] : '');
     $('#stale').hidden = !s.held; const b = $('#cloudSt'); if (b) b.textContent = TXT[s.state] || ''; const m = $('#cloudMsg'); if (m) m.textContent = s.msg;
   }
-  const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', drawDef: 'Dibujos predeterminados', trash: 'Borrados' };
+  const NAMES = { indLib: 'Mis indicadores', stratLib: 'Biblioteca de estrategias', indTpl: 'Plantillas', inds: 'Indicadores del gráfico', manual: 'Operaciones manuales', strat: 'Ajustes de la estrategia', cfg: 'Capital y costos', code: 'Código de la estrategia en uso', favs: 'Lista de seguimiento', listas: 'Más listas de seguimiento', drawDef: 'Dibujos predeterminados', trash: 'Borrados' };
   const nameOf = (k) => { k = k.slice(4); return k.startsWith('draw:') ? 'Dibujos de ' + k.slice(5) : NAMES[k] || k; };
   /* ---- usuarios ----
      vista: null = lo normal; 'nuevo' = crear la cuenta con una invitación; 'propio' = el dueño se pone usuario; 'cambiar' = contraseña nueva */

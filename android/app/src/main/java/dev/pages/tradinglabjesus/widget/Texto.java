@@ -30,8 +30,8 @@ final class Texto {
         double dif = Math.abs(ultimo - ultimo / (1 + pct / 100));
         int dec = Math.min(ultimo >= 100 ? 2 : ultimo >= 1 ? 4 : 8, Math.max(2, new BigDecimal(String.valueOf(ultimo)).stripTrailingZeros().scale()));
         String s = pct >= 0 ? "+" : "−";
-        if (corto || ultimo < 0.01) return s + numero(Math.abs(pct), 2, 2) + "%";
-        return s + numero(dif, 2, dec) + " (" + s + numero(Math.abs(pct), 2, 2) + "%)";
+        if (corto || ultimo < 0.001) return s + numero(Math.abs(pct), 2, 2) + "%";
+        return s + numero(dif, 2, dec) + "  " + s + numero(Math.abs(pct), 2, 2) + "%";
     }
 
     static String base(String s) {
@@ -49,6 +49,13 @@ final class Texto {
     }
     /** El símbolo sin el prefijo de la fuente, que va abajo. */
     static String corto(String s) { return Precios.fuente(s).isEmpty() ? s : s.substring(s.lastIndexOf(':') + 1); }
+    /** El dibujo con el logo de la moneda, o 0 si no está. Los hay sólo de criptomonedas. */
+    static int logo(Context c, String s) {
+        String f = Precios.fuente(s);
+        if (!f.isEmpty()) return 0;
+        String b = base(s).toLowerCase(Locale.ROOT).replaceFirst("^1000+(?=[a-z])", "");
+        return b.matches("[a-z0-9]+") ? c.getResources().getIdentifier("m_" + b, "drawable", c.getPackageName()) : 0;
+    }
     static String letra(String s) { return base(s).substring(0, 1); }
     static int tono(String s) {
         // la app usa números con decimales: se hace la misma cuenta para que cada símbolo tenga el mismo color

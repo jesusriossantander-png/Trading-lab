@@ -1,75 +1,20 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@android:id/background"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/fondo_widget"
-    android:clipToOutline="true"
-    android:orientation="vertical">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp">
-        <TextView
-            android:id="@+id/titulo"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:text="Seguimiento"
-            android:textColor="@color/texto"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/hora"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:maxLines="1"
-            android:textColor="@color/suave"
-            android:textSize="12sp" />
-        <FrameLayout
-            android:id="@+id/actualizar"
-            android:layout_width="48dp"
-            android:layout_height="match_parent"
-            android:background="@drawable/tocar"
-            android:contentDescription="Actualizar los precios">
-            <ImageView
-                android:id="@+id/flecha"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/actualizar" />
-            <ProgressBar
-                android:id="@+id/girando"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:visibility="gone" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fondo_widget" android:clipToOutline="true" android:orientation="vertical">
+    <LinearLayout android:id="@+id/cabecera" android:layout_width="match_parent" android:layout_height="48dp" android:background="@color/w_cabecera" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="17dp" android:paddingEnd="8dp">
+        <ImageView android:id="@+id/marca" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no" android:src="@drawable/velas_chicas" />
+        <LinearLayout android:id="@+id/titulos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="12dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
+            <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_texto" android:textSize="16sp" />
+            <TextView android:id="@+id/hora" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/w_suave" android:textSize="14sp" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/actualizar" android:layout_width="46dp" android:layout_height="match_parent" android:background="@drawable/tocar" android:contentDescription="Actualizar los precios">
+            <ImageView android:id="@+id/flecha" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/actualizar" android:tint="@color/w_texto" />
+            <ProgressBar android:id="@+id/girando" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:indeterminate="true" android:visibility="gone" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/ajustes" android:layout_width="46dp" android:layout_height="match_parent" android:background="@drawable/tocar" android:contentDescription="Ajustes del widget">
+            <ImageView android:id="@+id/rueda_img" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/rueda" android:tint="@color/w_texto" />
         </FrameLayout>
     </LinearLayout>
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-        <ListView
-            android:id="@+id/lista"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:divider="@null"
-            android:listSelector="@drawable/tocar" />
-        <TextView
-            android:id="@+id/vacio"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="16dp"
-            android:textColor="@color/suave"
-            android:textSize="14sp"
-            android:visibility="gone" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <ListView android:id="@+id/lista" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:listSelector="@drawable/tocar" android:scrollbars="none" />
+        <TextView android:id="@+id/vacio" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="16dp" android:textColor="@color/w_suave" android:textSize="14sp" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
