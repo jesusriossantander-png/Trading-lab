@@ -1,0 +1,2 @@
+<!-- los logos se buscan por nombre: que no se quiten al achicar la app -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/m_*" />

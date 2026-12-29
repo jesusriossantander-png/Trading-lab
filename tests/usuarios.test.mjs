@@ -116,6 +116,8 @@ test('el widget lee sólo la lista de su usuario, y su llave no sirve para nada 
   assert.match(token, /^w_[\w-]{43}$/); assert.equal((await f('widget', { k: token })).simbolos, null);
   await guardar(S, 'lab:favs', '["SOLUSDT","HL:SP500"]');
   assert.deepEqual((await f('widget', { k: token })).simbolos, ['SOLUSDT', 'HL:SP500']); assert.equal((await f('widget', { k: dueno })).simbolos, null);
+  await guardar(S, 'lab:listas', '[{"id":"favs","n":"Mía"},{"id":"ls1","n":"Lista roja","s":["DOGEUSDT",3]},{"id":"rota"}]');
+  assert.deepEqual((await f('widget', { k: token })).listas, [{ id: 'favs', nombre: 'Mía', simbolos: ['SOLUSDT', 'HL:SP500'] }, { id: 'ls1', nombre: 'Lista roja', simbolos: ['DOGEUSDT'] }]);
   assert.equal((await f('sync?since=0', { k: token })).s, 401); assert.equal((await f('widget', { k: token, b: { crear: true } })).s, 401);
   sq.prepare('UPDATE usuarios SET clave = NULL WHERE id = ?').run(id); assert.equal((await f('widget', { k: token })).s, 401);
   for (const t of ['docs WHERE k LIKE', 'hist WHERE k LIKE']) sq.prepare(`DELETE FROM ${t} ?`).run(id + '%'); sq.prepare('DELETE FROM usuarios WHERE id = ?').run(id);

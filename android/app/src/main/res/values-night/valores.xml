@@ -1,0 +1,7 @@
+<resources>
+    <color name="w_fondo">@color/oscuro_fondo</color>
+    <color name="w_cabecera">@color/oscuro_cabecera</color>
+    <color name="w_texto">@color/oscuro_texto</color>
+    <color name="w_suave">@color/oscuro_suave</color>
+    <color name="w_linea">@color/oscuro_linea</color>
+</resources>

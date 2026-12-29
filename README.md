@@ -163,10 +163,12 @@ El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y
 Android no deja que una app web ponga widgets en la pantalla de inicio, así que lo hace una app aparte y chica: el código está en `android/` y el archivo que se instala es `trading-lab-widget.apk`. No hay versión para iPhone.
 
 1. En el celular: Lista → ícono de la casita → **Descargar el widget**, y aceptar instalarlo. Android avisa porque no viene de Play Store.
-2. En la misma ventana: **Conectar mi lista**.
+2. En la misma ventana: **Conectar mis listas**.
 3. En la app que se abre: **Poner el widget en el inicio**.
 
-Los precios los pide el celular directo a Binance, Hyperliquid, Bybit y Kraken, cada minuto con la pantalla prendida y al tocar la flecha. Los símbolos de TradingView y Twelve Data aparecen sin precio. La lista se vuelve a leer cada 5 minutos con una llave que sólo sirve para eso (`functions/api/widget.js`). Tocar un símbolo abre la app con `?ver=SÍMBOLO`.
+En el widget, la rueda elige qué lista muestra, el tema (sistema, claro u oscuro) y si se ven los logos. Cada widget puede tener una lista distinta. Las listas se crean en la app: Lista → tocar el nombre de la lista.
+
+Los precios los pide el celular directo a Binance, Hyperliquid, Bybit y Kraken, cada minuto con la pantalla prendida y al tocar la flecha. Los símbolos de TradingView y Twelve Data aparecen sin precio. Las listas se vuelven a leer cada 5 minutos con una llave que sólo sirve para eso (`functions/api/widget.js`). Tocar un símbolo abre la app con `?ver=SÍMBOLO`.
 
 **Para generar el APK** hacen falta el SDK de Android y la llave con la que se firma, que no está en este repositorio porque es público. Con otra llave, Android no deja actualizar: hay que desinstalar el widget y ponerlo de nuevo. Subir `versionCode` en `android/app/build.gradle` y después:
 

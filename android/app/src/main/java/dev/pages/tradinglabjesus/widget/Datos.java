@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,24 +20,64 @@ final class Datos {
     /** La lista se arma con símbolos que vienen de un link o de la red: se descarta lo que no lo parezca. */
     static boolean valido(String s) { return s != null && s.matches("[A-Z0-9][A-Z0-9:._!/&-]{0,39}"); }
 
-    boolean conectado() { return p.contains("lista"); }
+    static final class Lista {
+        final String id, nombre;
+        final List<String> simbolos;
+        Lista(String id, String nombre, Iterable<String> l) {
+            this.id = id;
+            this.nombre = nombre == null || nombre.trim().isEmpty() ? "Lista de seguimiento" : nombre.trim();
+            simbolos = new ArrayList<>();
+            for (String s : l) if (valido(s) && !simbolos.contains(s) && simbolos.size() < MAX) simbolos.add(s);
+        }
+    }
+
+    boolean conectado() { return p.contains("listas") || p.contains("lista"); }
     String llave() { return p.getString("llave", ""); }
 
-    List<String> lista() {
-        String t = p.getString("lista", "");
-        return t.isEmpty() ? new ArrayList<>() : new ArrayList<>(Arrays.asList(t.split(",")));
+    /** Nunca vacía: la primera es la principal, con id "favs". */
+    List<Lista> listas() {
+        List<Lista> r = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(p.getString("listas", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject x = a.getJSONObject(i);
+                r.add(new Lista(x.getString("id"), x.optString("n"), textos(x.optJSONArray("s"))));
+            }
+        } catch (JSONException e) { r.clear(); }
+        // la versión 1.0 guardaba una sola, separada por comas
+        if (r.isEmpty()) r.add(new Lista("favs", null, Arrays.asList(p.getString("lista", "").split(","))));
+        return r;
     }
-
-    void lista(Iterable<String> l) {
+    void listas(List<Lista> l) {
+        JSONArray a = new JSONArray();
+        try { for (Lista x : l) a.put(new JSONObject().put("id", x.id).put("n", x.nombre).put("s", new JSONArray(x.simbolos))); }
+        catch (JSONException e) { return; }
+        p.edit().putString("listas", a.toString()).apply();
+    }
+    static List<String> textos(JSONArray a) {
         List<String> r = new ArrayList<>();
-        for (String s : l) if (valido(s) && !r.contains(s) && r.size() < MAX) r.add(s);
-        p.edit().putString("lista", String.join(",", r)).apply();
+        for (int i = 0; a != null && i < a.length(); i++) r.add(a.optString(i));
+        return r;
+    }
+    void conectar(String llave, List<Lista> l) {
+        p.edit().putString("llave", llave).remove("cuandoLista").remove("fuera").apply();
+        listas(l);
     }
 
-    void conectar(String llave, List<String> l) {
-        p.edit().putString("llave", llave).remove("cuandoLista").remove("fuera").apply();
-        lista(l);
+    /* Lo que se eligió para cada widget con la rueda */
+    static final int SISTEMA = 0, CLARO = 1, OSCURO = 2;
+    Lista listaDe(int widget) {
+        List<Lista> l = listas();
+        String id = p.getString("w" + widget + ".lista", "favs");
+        for (Lista x : l) if (x.id.equals(id)) return x;
+        return l.get(0);   // la borraron
     }
+    int tema(int widget) { return p.getInt("w" + widget + ".tema", SISTEMA); }
+    boolean sinLogos(int widget) { return p.getBoolean("w" + widget + ".sinLogos", false); }
+    void ajustes(int widget, String lista, int tema, boolean sinLogos) {
+        p.edit().putString("w" + widget + ".lista", lista).putInt("w" + widget + ".tema", tema).putBoolean("w" + widget + ".sinLogos", sinLogos).apply();
+    }
+    void olvidar(int widget) { p.edit().remove("w" + widget + ".lista").remove("w" + widget + ".tema").remove("w" + widget + ".sinLogos").apply(); }
 
     long cuandoLista() { return p.getLong("cuandoLista", 0); }
     void listaLeida() { p.edit().putLong("cuandoLista", System.currentTimeMillis()).remove("fuera").apply(); }
