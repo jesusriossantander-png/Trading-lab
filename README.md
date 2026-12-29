@@ -158,6 +158,25 @@ El servidor revisa las alertas una vez por minuto (`functions/api/vigilar.js`) y
 
 **Si cambian las fórmulas** marcadas con `motor:inicio` en `index.html`, hay que correr `node scripts/motor.mjs` para que el servidor use las mismas. `node --test tests/*.test.mjs` avisa si faltó.
 
+## Widget de Android con la lista de seguimiento
+
+Android no deja que una app web ponga widgets en la pantalla de inicio, así que lo hace una app aparte y chica: el código está en `android/` y el archivo que se instala es `trading-lab-widget.apk`. No hay versión para iPhone.
+
+1. En el celular: Lista → ícono de la casita → **Descargar el widget**, y aceptar instalarlo. Android avisa porque no viene de Play Store.
+2. En la misma ventana: **Conectar mi lista**.
+3. En la app que se abre: **Poner el widget en el inicio**.
+
+Los precios los pide el celular directo a Binance, Hyperliquid, Bybit y Kraken, cada minuto con la pantalla prendida y al tocar la flecha. Los símbolos de TradingView y Twelve Data aparecen sin precio. La lista se vuelve a leer cada 5 minutos con una llave que sólo sirve para eso (`functions/api/widget.js`). Tocar un símbolo abre la app con `?ver=SÍMBOLO`.
+
+**Para generar el APK** hacen falta el SDK de Android y la llave con la que se firma, que no está en este repositorio porque es público. Con otra llave, Android no deja actualizar: hay que desinstalar el widget y ponerlo de nuevo. Subir `versionCode` en `android/app/build.gradle` y después:
+
+```
+cd android && LAB_LLAVE=/ruta/llave.properties gradle assembleRelease
+cp app/build/outputs/apk/release/app-release.apk ../trading-lab-widget.apk
+```
+
+Si cambian los nombres de los símbolos en `index.html`: `node scripts/nombres-widget.mjs`. Para probar en un emulador, `gradle assembleDebug` usa precios inventados de `android/herramientas/servidor.mjs`.
+
 ## Avisar que hay una versión nueva
 
 Quien tiene la app abierta ve "Hay una versión nueva", con lo que cambió y el botón Actualizar. Se revisa cada 5 minutos y al volver a la app. Nunca se recarga sola.

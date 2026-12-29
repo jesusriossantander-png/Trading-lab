@@ -7,6 +7,7 @@ import * as sync from '../functions/api/sync.js';
 import * as cuenta from '../functions/api/cuenta.js';
 import * as push from '../functions/api/push.js';
 import * as vigilar from '../functions/api/vigilar.js';
+import * as widget from '../functions/api/widget.js';
 
 const sq = new DatabaseSync(':memory:');
 const stmt = (q, a = []) => ({
@@ -21,7 +22,7 @@ const par = await webcrypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-25
 const keys = { p256dh: Buffer.from(await webcrypto.subtle.exportKey('raw', par.publicKey)).toString('base64url'), auth: randomBytes(16).toString('base64url') };
 sq.prepare("INSERT INTO push_subs VALUES ('https://push/jesus', ?, ?, 'UTC', 'PC', 1)").run(keys.p256dh, keys.auth);
 
-const M = 'clave-maestra-1234', env = { DB, LAB_CLAVE: M }, D = (c) => createHash('sha256').update(c).digest('base64url'), MODS = { sync, cuenta, push, vigilar };
+const M = 'clave-maestra-1234', env = { DB, LAB_CLAVE: M }, D = (c) => createHash('sha256').update(c).digest('base64url'), MODS = { sync, cuenta, push, vigilar, widget };
 const f = async (ruta, { k, b } = {}) => {
   const r = await MODS[ruta.split('?')[0]].onRequest({ env, request: new Request('https://lab.test/api/' + ruta, { method: b ? 'POST' : 'GET', body: b && JSON.stringify(b), headers: k ? { authorization: 'Bearer ' + encodeURIComponent(k) } : {} }) });
   return { s: r.status, ...await r.json() };
@@ -106,6 +107,20 @@ test('si hay más alertas que lugar, se reparte parejo', () => {
   const muchas = (n) => Array.from({ length: n }, (_, i) => ({ id: 'a' + i, sym: 'S' + i, tf: '1h', src: 'price', op: 'gt', rtype: 'value', rv: 1, trig: 'once', active: true, n: { push: true } }));
   const gs = vigilar.repartir(new Map([['', muchas(3)], ['u1', muchas(100)]]), Date.now());
   assert.equal(gs.length, 45); assert.equal(gs.filter(g => g.u === '').length, 3);
+});
+test('el widget lee sólo la lista de su usuario, y su llave no sirve para nada más', async () => {
+  assert.equal((await f('widget', { b: { crear: true } })).s, 401); assert.equal((await f('widget', { k: B })).s, 401);
+  const id = 'u-prueba'; sq.prepare("INSERT INTO usuarios (id, usuario, nombre, clave, t) VALUES (?, 'wanda', 'Wanda', ?, 1)").run(id, 'x');
+  const S = 's_wanda'; sq.prepare('INSERT INTO sesiones VALUES (?, ?, 1)').run(createHash('sha256').update(S).digest('hex'), id);
+  const { token } = await f('widget', { k: S, b: { crear: true } }), dueno = (await f('widget', { k: M, b: { crear: true } })).token;
+  assert.match(token, /^w_[\w-]{43}$/); assert.equal((await f('widget', { k: token })).simbolos, null);
+  await guardar(S, 'lab:favs', '["SOLUSDT","HL:SP500"]');
+  assert.deepEqual((await f('widget', { k: token })).simbolos, ['SOLUSDT', 'HL:SP500']); assert.equal((await f('widget', { k: dueno })).simbolos, null);
+  assert.equal((await f('sync?since=0', { k: token })).s, 401); assert.equal((await f('widget', { k: token, b: { crear: true } })).s, 401);
+  sq.prepare('UPDATE usuarios SET clave = NULL WHERE id = ?').run(id); assert.equal((await f('widget', { k: token })).s, 401);
+  for (const t of ['docs WHERE k LIKE', 'hist WHERE k LIKE']) sq.prepare(`DELETE FROM ${t} ?`).run(id + '%'); sq.prepare('DELETE FROM usuarios WHERE id = ?').run(id);
+  for (let i = 0; i < 12; i++) await f('widget', { k: M, b: { crear: true } });
+  assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM widgets WHERE u = ''").get().n, 10);
 });
 test('quitar el acceso guarda los datos; borrar los elimina sin tocar los demás', async () => {
   const id = (await f('cuenta', { k: M })).personas.find(p => p.usuario === 'beto').id;

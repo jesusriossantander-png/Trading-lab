@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 16, "dia": "2026-12-29", "cambios": ["Widget para Android: tu lista de seguimiento con precios en la pantalla de inicio", "Se instala desde Lista, con el ícono de la casita, y sigue los cambios de tu lista"]},
   {"v": 15, "dia": "2026-12-29", "cambios": ["El Asistente ahora busca en tus velas cuándo pasó algo, por ejemplo un cruce de medias", "Muestra las fechas y el precio, y al tocar una la ves en el gráfico", "Analizar un tramo muestra la estructura, divergencias del RSI, techos, pisos y canales", "Desde ese panel, Preguntarle al Asistente abre el chat sobre el tramo"]},
   {"v": 14, "dia": "2026-12-29", "cambios": ["Asistente con IA gratis: preguntale por tu estrategia desde el botón del gráfico", "Ve el resultado del backtest que tenés en pantalla y lo explica en palabras simples", "Para usarlo hay que entrar con tu usuario. Hasta 50 preguntas por día"]},
   {"v": 13, "dia": "2026-12-28", "cambios": ["Comparar: 2 o 3 estrategias o temporalidades lado a lado, junto a comprar y mantener", "Todas se miden en las mismas fechas, con el mismo capital y la misma comisión"]},
@@ -128,6 +129,7 @@ body.cel .cell .legend *{pointer-events:none}
 .overlay p{color:var(--muted);margin:0 0 16px}
 .btn{background:var(--blue);border:0;border-radius:4px;padding:8px 14px;color:#fff;font-weight:600}
 .btn.ghost{background:var(--panel2);color:var(--text)}
+a.btn{display:inline-block;text-decoration:none}
 .spinner{width:28px;height:28px;border:3px solid var(--panel2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
@@ -636,7 +638,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none!impor
 .sdot[hidden]{display:none}
 .askbox{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .askbox b{display:block;font-size:15px;margin-bottom:12px}
-.askbox p{margin:0 0 12px;color:var(--muted)}
+.askbox p{margin:0 0 12px;color:var(--muted)} .askbox p b{color:var(--text);font-size:14px;margin-bottom:4px}
 .txt{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;outline:none}
 .txt:focus{border-color:var(--blue)}
 .stale{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:46;display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:6px;padding:8px 10px 8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 24px)}
@@ -819,7 +821,7 @@ body.cel .whead,.celcab{flex:none;display:flex;align-items:center;gap:4px;paddin
 body.cel .whead b,.celcab b{flex:1;font-size:22px;font-weight:700}
 body.cel .whead .x{font-size:26px;width:44px;height:44px;color:var(--text)}
 body.cel #wClose,body.cel .wcols{display:none}
-.celaj.lapiz{padding:0}
+.celaj.lapiz{padding:0} body.cel #wWidget:not([hidden]){display:flex;align-items:center;justify-content:center;padding:0}
 body.cel .celaj.lapiz{display:flex;align-items:center;justify-content:center}
 body.cel .celaj.lapiz[aria-pressed="true"]{color:var(--blue)}
 .wcel{display:flex;align-items:center;gap:12px;padding:0 16px;height:64px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -1081,7 +1083,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 </div>
 </div>
 <aside id="watch" aria-label="Lista de seguimiento" hidden>
-  <div class="whead"><b>Lista de seguimiento</b><button class="x celaj lapiz" id="wEdit" title="Editar la lista" aria-label="Editar la lista" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
+  <div class="whead"><b>Lista de seguimiento</b><button class="x celaj lapiz" id="wEdit" title="Editar la lista" aria-label="Editar la lista" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button><button class="x lapiz" id="wWidget" title="Widget para la pantalla de inicio" aria-label="Widget para la pantalla de inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M8.500 13h7M8.500 16.500h7"/></svg></button><button class="x" id="wAdd" title="Agregar símbolo" aria-label="Agregar símbolo">+</button><button class="x" id="wClose" title="Cerrar" aria-label="Cerrar lista">×</button></div>
   <div class="wcols"><span>Símbolo</span><span>Último</span><span>Var. 24 h</span><span></span></div>
   <div id="wlist"></div>
   <div id="wdet" class="pc" hidden></div>
@@ -3113,6 +3115,7 @@ window.LabSync = (() => {
       location.reload();
     },
     // pedidos a api/cuenta. Sin sesión, para entrar o usar una invitación
+    widget: () => call('', { url: 'api/widget', body: '{"crear":true}' }),
     cuenta: (body, suelto) => call('', { url: 'api/cuenta', ...(body ? { body: JSON.stringify(body) } : {}) }, suelto ? null : cfg && cfg.key),
     live: (k, f, puede = () => true) => { vivas[k] = { f, puede }; },
     api: (url, body, ms) => call('', { url, ms, ...(body ? { body: JSON.stringify(body) } : {}) }),
@@ -4225,6 +4228,13 @@ return {
     { title: 'EMA 89', data: emaS, color: '#2962ff' },
   ],
 };`;
+
+// ?ver=ETHUSDT abre ese símbolo: así llegan los toques en el widget del celular
+(() => {
+  const v = new URLSearchParams(location.search).get('ver'); if (v === null) return;
+  if (/^[A-Z0-9][A-Z0-9:._!/&-]{1,39}$/.test(v)) store.set('symbol', v);
+  history.replaceState(null, '', location.pathname + location.hash);
+})();
 
 const S = {
   symbol: store.get('symbol', 'BTCUSDT'), tf: store.get('tf', '1h'), barsN: store.get('barsN', 3000),
@@ -9063,6 +9073,7 @@ const Simbolo = (() => {
     $('#dataBody').innerHTML = `
       ${Cloud.html()}
       ${Instalar.modo() && !Instalar.interno ? '<button class="btn ghost" id="instBt" style="width:100%;margin-top:8px">Instalar la app en este dispositivo</button>' : ''}
+      ${WidgetInicio.puede ? '<button class="btn ghost" id="widBt" style="width:100%;margin-top:8px">Poner la lista en la pantalla de inicio</button>' : ''}
       <div class="sec">En este navegador</div>
       <p class="hint">${LabSync.status().on ? 'Todo se guarda también acá, así la app funciona sin conexión.' : `Todo se guarda solo en <b>este navegador</b> y en <b>esta dirección</b> (${esc(location.host || 'archivo local')}). Si no entrás con tu usuario, la PC y el celular tienen datos separados.`}</p>
       <div class="kv"><span>Protección contra borrado</span><b class="${persisted ? 'pos' : ''}">${persisted === null ? 'no disponible' : persisted ? 'activada' : 'pedida al navegador'}</b></div>
@@ -9084,7 +9095,7 @@ const Simbolo = (() => {
       <div class="sec">Liberar espacio</div>
       <button class="btn ghost" id="cleanBt" style="width:100%">Borrar sesiones automáticas terminadas</button>
       <p class="hint" style="margin-top:12px">Si en Brave borrás "cookies y datos de sitios", o si Shields está configurado para borrarlos al cerrar, se pierde lo guardado. Hacé una copia antes.</p>`;
-    Cloud.bind(render, exportAll); if ($('#instBt')) $('#instBt').onclick = () => { closeDrawers(); Instalar.abrir(); };
+    Cloud.bind(render, exportAll); if ($('#widBt')) $('#widBt').onclick = () => { closeDrawers(); WidgetInicio.abrir(); }; if ($('#instBt')) $('#instBt').onclick = () => { closeDrawers(); Instalar.abrir(); };
     $('#rsGo').onclick = () => { empezarDeCero(); render(); };
     $('#expBt').onclick = exportAll; $('#impBt').onclick = () => $('#importFile').click();
     $('#cleanBt').onclick = () => {
@@ -10632,7 +10643,7 @@ const Cel = (() => {
   }
 
   /* ---- botón Atrás de Android: cierra lo que esté abierto antes de salir de la app ---- */
-  const CAPAS = [['#tfDlg', () => $('#tfNo').click()], ['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()], ['#tablaDlg', () => Tabla.cerrar()],
+  const CAPAS = [['#widDlg', () => WidgetInicio.cerrar()], ['#tfDlg', () => $('#tfNo').click()], ['#askDlg', () => $('#askNo').click()], ['#ctx', () => Ctx.hide()], ['#pick', () => $('[data-pclose]').click()], ['#setDlg', () => $('[data-scancel]').click()], ['#drawDlg', () => $('[data-dx=no]').click()], ['#tablaDlg', () => Tabla.cerrar()],
     ['#openDlg', () => $('[data-oclose]').click()], ['#cmpDlg', () => Compare.close()], ['#indDlg', () => $('[data-dclose]').click()], ['.drawer.open', () => closeDrawers()], ['#hoja', cerrarHoja], ['#celRueda', () => soltarTira()], ['#multiTabs', () => donde() === 'grafico' ? Multi.max(false) : ir('grafico')]];
   const abierta = () => CAPAS.find(([s]) => { const x = $(s); return x && !x.hidden; });
   const algo = () => !!abierta() || donde() !== 'grafico';
@@ -10706,6 +10717,46 @@ const Watch = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   render(); setTimeout(tick, 600);
   return { render, tick, toggle };
+})();
+
+/* ---------- Widget de Android con la lista de seguimiento ----------
+   Una app web no puede poner widgets en Android: lo hace una app aparte (carpeta android/, publicada como
+   trading-lab-widget.apk). Se conecta con un link tradinglab:// que lleva la lista y, si hay usuario, una llave que sólo
+   sirve para leerla (functions/api/widget.js). */
+const WidgetInicio = (() => {
+  const APP = 'dev.pages.tradinglabjesus.widget', puede = /Android/i.test(navigator.userAgent) && !Instalar.interno;
+  let llave = null;   // se reusa mientras la página siga abierta
+  const dlg = document.createElement('div');
+  dlg.className = 'tvdlg'; dlg.id = 'widDlg'; dlg.hidden = true; $('#askDlg').before(dlg);
+  const cerrar = () => { dlg.hidden = true; };
+  function abrir() {
+    const s = LabSync.status(), con = s.on && !s.fuera;
+    dlg.innerHTML = `<div class="askbox" role="dialog" aria-modal="true" aria-labelledby="widT"><b id="widT">Tu lista en la pantalla de inicio</b>
+      <p>En Android los widgets los pone una app aparte, chiquita. Se instala una sola vez.</p>
+      <p><b>1. Instalá el widget.</b> Al terminar la descarga, abrila. Android va a avisar que no viene de Play Store: tocá Ajustes, permití instalar desde este navegador y seguí.</p>
+      <a class="btn" href="trading-lab-widget.apk" download>Descargar el widget</a>
+      <p style="margin-top:16px"><b>2. Conectá tu lista.</b> ${con ? 'Después, lo que agregues o quites acá aparece solo en el widget.' : 'Como no entraste con tu usuario, cada vez que cambies la lista vas a tener que volver a tocar este botón.'}</p>
+      <button class="btn" data-wid="conectar">Conectar mi lista</button><p class="err" role="alert"></p>
+      <div class="datarow"><button class="btn ghost" data-wid="no">Cerrar</button></div></div>`;
+    dlg.hidden = false; $('a', dlg).focus();
+  }
+  async function conectar(b) {
+    const err = $('.err', dlg), s = LabSync.status(); err.textContent = '';
+    if (s.on && !s.fuera && !llave) {
+      b.disabled = true;
+      try { llave = (await LabSync.widget()).token; } catch (e) { err.textContent = e.message; return; } finally { b.disabled = false; }
+    }
+    const q = new URLSearchParams({ l: Picker.favs().join(',') }); if (llave && s.on) q.set('t', llave);
+    location.href = `intent://conectar?${String(q).replace(/\+/g, '%20')}#Intent;scheme=tradinglab;package=${APP};end`;
+    setTimeout(() => { if (document.visibilityState === 'visible') err.textContent = 'Si no se abrió nada, falta instalar el widget: es el paso 1.'; }, 2500);
+  }
+  dlg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wid]');
+    if (e.target === dlg || b?.dataset.wid === 'no') cerrar(); else if (b) conectar(b);
+  });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
+  $('#wWidget').hidden = !puede; $('#wWidget').onclick = abrir;
+  return { puede, abrir, cerrar };
 })();
 
 /* ---------- Vista de PC: íconos a la derecha, franja de rangos, reloj y cuenta regresiva ----------

@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// La llave con la que se firma no está en el repositorio, que es público (ver el README).
+def llave = new Properties()
+def f = System.getenv('LAB_LLAVE') ? file(System.getenv('LAB_LLAVE')) : null
+if (f != null && f.exists()) f.withInputStream { llave.load(it) }
+
+android {
+    namespace 'dev.pages.tradinglabjesus.widget'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.pages.tradinglabjesus.widget'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'PRUEBA', '""'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        firma {
+            if (f != null && f.exists()) {
+                storeFile new File(f.parentFile, llave.archivo)
+                storePassword llave.clave
+                keyAlias llave.alias
+                keyPassword llave.clave
+            }
+        }
+    }
+    buildTypes {
+        // en debug los pedidos van a un servidor de prueba en la computadora (herramientas/servidor.mjs)
+        debug { buildConfigField 'String', 'PRUEBA', '"http://10.0.2.2:8099/"' }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (f != null && f.exists()) signingConfig signingConfigs.firma
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; disable 'HardcodedText', 'SetTextI18n', 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion' }
+}

@@ -12,6 +12,8 @@ export const tablasUsuarios = (db) => listas || (listas = db.batch([
   'CREATE TABLE IF NOT EXISTS sesiones (h TEXT PRIMARY KEY, u TEXT NOT NULL, t INTEGER NOT NULL)',
   // u: usuario que pone una contraseña nueva; NULL = alguien nuevo
   'CREATE TABLE IF NOT EXISTS invitaciones (h TEXT PRIMARY KEY, id TEXT NOT NULL, u TEXT, nombre TEXT NOT NULL, vence INTEGER NOT NULL)',
+  // llaves del widget de Android: sólo sirven para leer la lista de seguimiento (functions/api/widget.js)
+  'CREATE TABLE IF NOT EXISTS widgets (h TEXT PRIMARY KEY, u TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS intentos (k TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS intentos_k ON intentos (k, t)',
 ].map(q => db.prepare(q))).catch((e) => { listas = null; throw e; }));
