@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 14, "dia": "2026-12-29", "cambios": ["Asistente con IA gratis: preguntale por tu estrategia desde el botón del gráfico", "Ve el resultado del backtest que tenés en pantalla y lo explica en palabras simples", "Para usarlo hay que entrar con tu usuario. Hasta 50 preguntas por día"]},
   {"v": 13, "dia": "2026-12-28", "cambios": ["Comparar: 2 o 3 estrategias o temporalidades lado a lado, junto a comprar y mantener", "Todas se miden en las mismas fechas, con el mismo capital y la misma comisión"]},
   {"v": 12, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
   {"v": 10, "dia": "2026-12-28", "cambios": ["Mis estrategias tiene dos pestañas: Guardadas y Papelera", "Desde la Papelera recuperás, recuperás y usás, o borrás para siempre"]},
@@ -796,6 +797,17 @@ body.cel .irow .ibtn{width:44px;height:44px} body.cel .irow.just .on-chart{displ
   body.cel:has(>#tramoDrawer.open) #mid{margin-bottom:calc(52dvh - env(safe-area-inset-bottom,0px))}
   body.cel:has(>#tramoDrawer.open)>:is(.celtools,.celtabs,.splitter,#tester){display:none}
 }
+/* asistente con IA */
+.iabt{position:absolute;right:92px;bottom:70px;z-index:5;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:18px;background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.iabt svg{width:20px;height:20px} body:has(#iaDrawer.open) .iabt{display:none}
+body.cel .iabt{right:84px;bottom:78px;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%} body.cel .iabt span{display:none}
+body.cel:has(>#tester:not(.collapsed)) .iabt,body.cel .drawsel:not([hidden])~.iabt{display:none}
+#iaDrawer .dhead .mini{margin-right:6px} #iaBody{display:flex;flex-direction:column;gap:10px;padding-top:12px;overscroll-behavior:contain}
+.iam{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere} .iam p{margin:0 0 8px} .iam ul{margin:0 0 8px;padding-left:18px} .iam>:last-child{margin-bottom:0}
+.iam.yo{align-self:flex-end;background:var(--blue);color:#fff;white-space:pre-wrap} .iam.ia{align-self:flex-start;background:var(--panel2)} .iam.mal{align-self:flex-start;border:1px solid var(--down)}
+.iasug{display:flex;flex-direction:column;gap:8px;align-items:flex-start} .iasug button{background:none;border:1px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left} .iasug button:hover{background:var(--panel2)}
+#iaForm{flex:none;border-top:1px solid var(--line);padding:10px 14px} #iaForm>div{display:flex;gap:8px;align-items:flex-end} #iaForm .btn{flex:none}
+#iaIn{flex:1;min-width:0;resize:none;height:60px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px} #iaIn:focus{border-color:var(--blue);outline:none} body.cel #iaIn{font-size:16px} #iaForm .hint{margin:8px 0 0}
 /* pantallas completas: lista y menú */
 body.cel #watch,body.cel .celpag:not([hidden]){position:fixed;inset:0 0 var(--pie);z-index:19;width:auto;border:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 body.cel #watch[hidden]{display:none}
@@ -1059,6 +1071,7 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
     <div class="drawsel" id="drawSel" hidden role="toolbar" aria-label="Opciones del dibujo seleccionado"></div>
     <button class="resetview" id="resetView" title="Restablecer zoom" aria-label="Restablecer zoom"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V3h4M15 7V3h-4M3 11v4h4M15 11v4h-4"/></svg></button>
     <button class="maxbt" data-max title="Ver sólo este gráfico (Alt+Enter)" aria-label="Ver sólo este gráfico"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 3h4v4M15 3l-5 5M7 15H3v-4M3 15l5-5"/></svg></button>
+    <button class="iabt" id="iaBt" title="Preguntarle al asistente" aria-label="Asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 011.500 1.500v9A1.500 1.500 0 0119 17h-7l-4.500 3.500V17H5a1.500 1.500 0 01-1.500-1.500v-9A1.500 1.500 0 015 5z"/><path d="M8 9.500h8M8 12.500h5"/></svg><span>Asistente</span></button>
     <div class="overlay" id="overlay"><div class="box"><div class="spinner"></div><p id="overlayTxt">Cargando…</p></div></div>
   </div>
 </div>
@@ -1188,6 +1201,11 @@ body.cel .ctx-ic svg{display:block;width:22px;height:22px}
 <aside class="drawer" id="tramoDrawer" aria-label="Análisis del tramo" aria-hidden="true">
   <div class="dhead"><h2>Análisis del tramo</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="dbody" id="tramoBody"></div>
+</aside>
+<aside class="drawer" id="iaDrawer" aria-label="Asistente" aria-hidden="true">
+  <div class="dhead"><h2>Asistente</h2><button class="mini" id="iaNueva" hidden>Nueva charla</button><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div class="dbody" id="iaBody" aria-live="polite"></div>
+  <form id="iaForm"><div><textarea id="iaIn" maxlength="800" aria-label="Tu pregunta" placeholder="Preguntá sobre tu estrategia"></textarea><button class="btn" id="iaGo">Enviar</button></div><p class="hint"><span id="iaQuedan"></span>Es información, no asesoramiento financiero. La IA puede equivocarse.</p></form>
 </aside>
 <aside class="drawer" id="simDrawer" aria-label="Símbolo" aria-hidden="true">
   <div class="dhead"><h2 id="simT">Símbolo</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
@@ -3093,7 +3111,7 @@ window.LabSync = (() => {
     // pedidos a api/cuenta. Sin sesión, para entrar o usar una invitación
     cuenta: (body, suelto) => call('', { url: 'api/cuenta', ...(body ? { body: JSON.stringify(body) } : {}) }, suelto ? null : cfg && cfg.key),
     live: (k, f, puede = () => true) => { vivas[k] = { f, puede }; },
-    api: (url, body) => call('', { url, ...(body ? { body: JSON.stringify(body) } : {}) }),
+    api: (url, body, ms) => call('', { url, ms, ...(body ? { body: JSON.stringify(body) } : {}) }),
     history: () => call('?history=1'), version: (id) => call('?version=' + id),
     // guardar lo pendiente y volver a abrir con lo que llegó de otro dispositivo
     async refresh() { await push(); location.reload(); },
@@ -8700,6 +8718,80 @@ const Tramo = (() => {
   return { abrir, recargar };
 })();
 
+/* ---------- Asistente con IA ----------
+   Le manda a functions/api/ai.js la pregunta y un resumen de lo que se ve: nunca las velas ni el código de la estrategia.
+   La charla vive en esta pestaña y se borra al cerrarla. */
+const Asistente = (() => {
+  const dr = $('#iaDrawer'), cuerpo = $('#iaBody'), inp = $('#iaIn'), ULT = 10;
+  const SUG = ['¿Qué tan buena es esta estrategia?', '¿Cuál es su mayor riesgo?', '¿Le gana a comprar y mantener?', '¿Qué me conviene probar para mejorarla?'];
+  let L = [], pensando = false, quedan = null, lista = null, vez = 0;   // L: { de: 'yo' | 'ia' | 'mal', t }
+  const n = (v, k = 2) => typeof v === 'number' && isFinite(v) ? v.toLocaleString('es-AR', { maximumFractionDigits: k }) : v === Infinity ? 'infinito (sin pérdidas)' : 'sin dato';
+  // el resumen, en texto: es lo único que la IA sabe
+  function resumen() {
+    const o = [`Activo: ${S.symbol.replace(/^TV:/, '')} · temporalidad: ${tfLbl(S.tf)}`];
+    if (isTV(S.symbol) && S.src !== 'csv') return o.concat('De este activo sólo está el gráfico de TradingView: la app no tiene sus velas, ni indicadores, ni backtest.').join('\n');
+    if (!D || !D.t.length) return o.concat('Todavía no hay velas cargadas.').join('\n');
+    const u = D.t.length - 1, desde = Math.max(0, u - 100), alto = Math.max(...D.h.slice(desde)), bajo = Math.min(...D.l.slice(desde));
+    o.push(`Velas cargadas: ${n(u + 1)}, del ${fdate(D.t[0])} al ${fdate(D.t[u])}`, `Precio actual: ${fp(D.c[u])} · en las últimas ${u - desde + 1} velas: máximo ${fp(alto)}, mínimo ${fp(bajo)}, cambio ${pct((D.c[u] / D.o[desde] - 1) * 100)}`);
+    const I = [...overlaySeries.map(x => [x.inst, x.out]), ...panes.flatMap(p => p.items.map(x => [p.inst, x.out]))].filter(([i, x]) => i.type !== 'cmp' && !x.noLegend && !x.aux && Array.isArray(x.data) && TA.isNum(x.data[u])).slice(0, 12)
+      .map(([i, x]) => { const a = i.type === 'user' ? (IndLib.find(q => q.id === i.def) || {}).name || 'Indicador propio' : IND[i.type].short; return `${a}${x.title && x.title !== a ? ' ' + x.title : ''}: ${outVal(x, u)}`; });
+    if (I.length) o.push('Indicadores en el gráfico, último valor: ' + I.join('; '));
+    const r = S.result; if (!r) return o.concat('La estrategia no tiene un resultado: puede tener un error o faltar velas.').join('\n');
+    const s = r.stats, a = r.openTrade, total = s.net + (a ? a.unrealized : 0), P = palabras(S.mode, S.strat, S.cfg), lado = (t) => t.side === 1 ? 'largo' : 'corto';
+    o.push('', `Estrategia en uso: ${Lib.name() || 'sin guardar'}${Lib.name() && Lib.dirty() ? ' (con cambios sin guardar)' : ''}`, 'Reglas: ' + P.frase, ...P.avisos.map(x => 'Aviso: ' + x));
+    if (S.mode === 'code') { const A = codeParams(S.code).slice(0, 15).map(x => `${x.label} = ${x.cur}`); o.push('Está escrita en código, que no se envía.' + (A.length ? ' Ajustes: ' + A.join('; ') : '')); }
+    o.push(`Capital inicial: ${n(S.cfg.capital)} USDT · usa ${n(S.cfg.sizePct)}% por operación · comisión ${n(S.cfg.commissionPct, 4)}% por orden`, '', 'RESULTADO DEL BACKTEST',
+      `Resultado total, con la operación abierta: ${pct(total / S.cfg.capital * 100)} (${money(total)})`, `Sólo operaciones cerradas: ${pct(s.netPct)} (${money(s.net)})`, `Comprar y mantener en el mismo período: ${pct(s.buyHoldPct)}`,
+      `Drawdown máximo: ${pct(-s.maxDDpct)} (${money(-s.maxDD)})`, `Operaciones cerradas: ${s.trades} (${s.longs} largos, ${s.shorts} cortos)`);
+    if (s.trades) o.push(`Ganadoras: ${n(s.winRate, 1)}% (${s.wins} de ${s.trades}) · factor de beneficio: ${n(s.profitFactor)}`, `Ganancia promedio: ${money(s.avgWin)} · pérdida promedio: ${money(-s.avgLoss)} · mayor ganancia: ${money(s.largestWin)} · mayor pérdida: ${money(s.largestLoss)}`);
+    o.push(a ? `Operación abierta: ${lado(a)} desde el ${fdate(a.entryTime)} a ${fp(a.entry)}, resultado ${money(a.unrealized)}, stop ${fp(a.sl)}, objetivo ${fp(a.tp)}` : 'Operación abierta: ninguna');
+    if (r.trades.length) o.push(`Últimas ${Math.min(ULT, r.trades.length)} operaciones, de la más vieja a la más nueva:`, ...r.trades.slice(-ULT).map(t => `- ${lado(t)}, ${fdate(t.entryTime)} a ${fp(t.entry)} → ${fdate(t.exitTime)} a ${fp(t.exit)}: ${pct(t.pnlPct)}${t.reason ? `, salió por ${t.reason}` : ''}`));
+    try { const x = document.createElement('div'); x.innerHTML = diagnose(r); o.push('', 'Diagnóstico de la app:', ...$$('li span', x).map(e => '- ' + e.textContent)); } catch {}
+    return o.join('\n').slice(0, 6000);
+  }
+  // negrita, listas y párrafos; todo lo demás se muestra como texto
+  function formato(t) {
+    const li = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, ''); let h = '', en = false;
+    for (const l of t.split('\n').map(x => x.trim())) {
+      const m = /^(?:[-*•]|\d+[.)])\s+(.*)/.exec(l); if (!!m !== en) { h += m ? '<ul>' : '</ul>'; en = !!m; }
+      if (m) h += `<li>${li(m[1])}</li>`; else if (l) h += `<p>${li(l.replace(/^#+\s*/, ''))}</p>`;
+    }
+    return h + (en ? '</ul>' : '');
+  }
+  function pintar() {
+    const s = LabSync.status(), dentro = s.on && !s.fuera;
+    cuerpo.innerHTML = !dentro ? '<p>Para usar el asistente, entrá con tu usuario: las preguntas gratis de cada día se reparten entre las personas con acceso.</p><button class="btn" data-entrar>Entrar</button>'
+      : lista === false ? '<p>El asistente todavía no está activado en Cloudflare. Falta vincular Workers AI al proyecto.</p>'
+      : (L.length ? '' : `<p>Preguntame por la estrategia que tenés en el gráfico. Veo el resultado del backtest, no tus velas ni tu código.</p><div class="iasug">${SUG.map(x => `<button data-sug>${x}</button>`).join('')}</div>`)
+        + L.map(m => `<div class="iam ${m.de}">${m.de === 'ia' ? formato(m.t) : esc(m.t)}</div>`).join('') + (pensando ? '<div class="iam ia">Pensando…</div>' : '');
+    $('#iaForm').hidden = !dentro || lista === false; $('#iaNueva').hidden = !L.length; $('#iaGo').disabled = pensando || quedan === 0;
+    $('#iaQuedan').textContent = quedan === null ? '' : quedan === 1 ? 'Te queda 1 pregunta hoy. ' : `Te quedan ${quedan} preguntas hoy. `;
+    // una respuesta larga se lee desde el principio
+    const z = cuerpo.lastElementChild; if (L.length && z) cuerpo.scrollTop = z.offsetTop - cuerpo.offsetTop - 60;
+  }
+  async function abrir() {
+    openDrawer('#iaDrawer'); if (!esCel()) { $('#scrim').hidden = true; setTimeout(() => inp.focus(), 60); }   // en PC el gráfico se sigue usando
+    pintar(); if (!LabSync.status().on) return;
+    try { const r = await LabSync.api('api/ai'); lista = r.lista; quedan = r.quedan; } catch (e) { if (e.code === 'none') lista = false; }
+    if (!pensando) pintar();
+  }
+  async function preguntar(t) {
+    t = t.trim(); if (!t || pensando || quedan === 0) return;
+    const id = ++vez, M = [...L.filter((m, i) => m.de !== 'mal' && !(L[i + 1] && L[i + 1].de === 'mal')), { de: 'yo', t }].slice(-7);   // lo que falló no se repite
+    L.push({ de: 'yo', t }); inp.value = ''; pensando = true; pintar(); let m;
+    try { const r = await LabSync.api('api/ai', { contexto: resumen(), mensajes: M }, 60000); quedan = r.quedan; m = { de: 'ia', t: r.texto }; }
+    catch (e) { m = { de: 'mal', t: e.code === 'net' ? 'No hubo respuesta. Revisá la conexión y probá de nuevo.' : e.message }; if (id === vez && !inp.value) inp.value = t; }
+    if (id !== vez) return;   // mientras tanto se empezó otra charla
+    pensando = false; L.push(m); pintar();
+  }
+  $('#iaBt').onclick = abrir;
+  $('#iaNueva').onclick = () => { vez++; L = []; pensando = false; inp.value = ''; pintar(); };
+  $('#iaForm').onsubmit = (e) => { e.preventDefault(); preguntar(inp.value); };
+  inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !esCel()) { e.preventDefault(); preguntar(inp.value); } };
+  cuerpo.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('sug' in b.dataset) preguntar(b.textContent); if ('entrar' in b.dataset) $('#openData').click(); });
+  return { abrir, resumen };
+})();
+
 /* ---------- Vista de tabla: las velas y los indicadores en números ---------- */
 const Tabla = (() => {
   const dlg = $('#tablaDlg'); let F = null;
@@ -10129,7 +10221,7 @@ const Cel = (() => {
     lupa: I('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'), estrella: I('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/>'), iman: I('<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4zM6 8h4M14 8h4"/>'),
     candado: I('<rect x="5.500" y="11" width="13" height="9" rx="1.500"/><path d="M8.500 11V8a3.500 3.500 0 017 0v3"/>'), repetir: I('<path d="M4 20l1-4L15 6l3 3L8 19l-4 1zM14 20h6"/>'), deshacer: I('<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 9h-2"/>'), rehacer: I('<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h2"/>'),
     zoom: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), codigo: I('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'), ajustes: I('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'),
-    tramo: I('<path d="M5 3v18M19 3v18M8 15l3-5 2.500 2.500L16 7"/>'), info: I('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.100"/>'), tabla: I('<rect x="4" y="5" width="16" height="14" rx="1.500"/><path d="M4 10h16M4 14.500h16M10 5v14"/>'),
+    asis: I('<path d="M5 5h14a1.500 1.500 0 011.500 1.500v9A1.500 1.500 0 0119 17h-7l-4.500 3.500V17H5a1.500 1.500 0 01-1.500-1.500v-9A1.500 1.500 0 015 5z"/><path d="M8 9.500h8M8 12.500h5"/>'), tramo: I('<path d="M5 3v18M19 3v18M8 15l3-5 2.500 2.500L16 7"/>'), info: I('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.100"/>'), tabla: I('<rect x="4" y="5" width="16" height="14" rx="1.500"/><path d="M4 10h16M4 14.500h16M10 5v14"/>'),
     archivo: I('<path d="M12 4v10M8 10l4 4 4-4M4 17v3h16v-3"/>'), auto: I('<path d="M20 12a8 8 0 11-2.500-5.800M20 3v4h-4"/>'), datos: I('<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800V6M4.500 12c0 1.600 3.300 2.800 7.500 2.800s7.500-1.200 7.500-2.800"/>'),
   };
   const TABS = [['lista', 'Lista'], ['grafico', 'Gráfico'], ['estrategia', 'Estrategia'], ['operar', 'Operar'], ['menu', 'Perfil']];
@@ -10178,7 +10270,7 @@ const Cel = (() => {
     crear: () => Crear.open('pegar'),
     alertas: () => $('#openAlerts').click(), ind: () => $('#openInd').click(), tpl: () => $('#openTpl').click(), ajustes: () => $('#openStrat').click(), csv: () => $('#csv').click(), datos: () => $('#openData').click(),
     edit: () => { ult.estrategia = 'edit'; ir('estrategia'); }, auto: () => { ult.operar = 'auto'; ir('operar'); },
-    dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), tramo: () => Draw.setTool('tramo'), simbolo: () => Simbolo.abrir('info'), tabla: () => Tabla.abrir(), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
+    dibujar: () => hojaDibujos(), diseno: hojaDiseno, config: hojaConfig, operar: () => { ult.operar = 'manual'; ir('operar'); }, estrategia: () => ir('estrategia'), regla: () => Draw.setTool('ruler'), tramo: () => Draw.setTool('tramo'), asis: () => Asistente.abrir(), simbolo: () => Simbolo.abrir('info'), tabla: () => Tabla.abrir(), ojo: () => Draw.toggleVisible(), zoom: () => $('#resetView').click(),
     salir: () => { HACER.datos(); const b = $('#dataBody [data-cl="off"]'); if (b) b.click(); closeDrawers(); },   // pregunta antes, igual que desde Ajustes
     personas: () => { HACER.datos(); setTimeout(() => $('#dataBody [data-cl="invitar"]')?.scrollIntoView({ block: 'center' }), 600); },   // la lista llega de la nube
     valores: () => setLegend(!S.legendShow), comparar: () => Compare.open(),
@@ -10209,7 +10301,7 @@ const Cel = (() => {
     const punto = $('#alertBadge').hidden ? '' : '<span class="punto"></span>';
     abrirHoja(`${cab('Centro de análisis')}<div class="celmos borde">${mos('diseno', 'diseno', 'Gráficos en pantalla')}${mos('config', 'rueda', 'Configuración del gráfico')}${mos('zoom', 'zoom', 'Ver todo')}</div><hr>
       <div class="celmos">${mos('operar', 'operar', 'Operar en la cuenta simulada', 'g op')}</div>
-      <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}${mos('tramo', 'tramo', 'Analizar un tramo', 'm')}${mos('simbolo', 'info', 'Símbolo y métricas', 'm')}${mos('tabla', 'tabla', 'Vista de tabla', 'm')}</div>
+      <h4>Herramientas</h4><div class="celmos">${mos('ind', 'ind', 'Indicadores', 'm')}${mos('comparar', 'comparar', 'Comparar', 'm')}${mos('alertas', 'alerta', 'Alertas', 'm', punto)}${mos('estrategia', 'estrategia', 'Probar la estrategia', 'm')}${mos('tpl', 'plantilla', 'Plantillas de indicadores')}${mos('dibujar', 'lapiz', 'Dibujos')}${mos('regla', 'regla', 'Medir')}${mos('asis', 'asis', 'Asistente', 'm')}${mos('tramo', 'tramo', 'Analizar un tramo', 'm')}${mos('simbolo', 'info', 'Símbolo y métricas', 'm')}${mos('tabla', 'tabla', 'Vista de tabla', 'm')}</div>
       <h4>Más</h4><div class="celmos">${mos('crear', 'codigo', 'Crear o pegar código', 'm')}${mos('edit', 'codigo', 'Editor de código', 'm')}${mos('ajustes', 'ajustes', 'Ajustes de la estrategia', 'm')}${mos('auto', 'auto', 'Operación automática', 'm')}${mos('csv', 'archivo', 'Importar velas (CSV)', 'm')}</div>
       <h4>Botones del gráfico</h4><div class="celgrilla celsync">${[[false, 'Nuevos'], [true, 'Anteriores']].map(([v, l]) => `<button data-hb="${v ? 1 : 0}" aria-pressed="${antes === v}">${l}</button>`).join('')}</div>`);
   }
