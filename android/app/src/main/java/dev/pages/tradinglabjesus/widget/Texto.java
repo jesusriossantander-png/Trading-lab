@@ -25,10 +25,12 @@ final class Texto {
     }
     static String precio(double v) { return numero(v, 0, v >= 100 ? 2 : v >= 1 ? 4 : 8); }
 
-    static String cambio(double ultimo, double pct) {
+    /** corto: sólo el porcentaje, para cuando el widget es angosto. */
+    static String cambio(double ultimo, double pct, boolean corto) {
         double dif = Math.abs(ultimo - ultimo / (1 + pct / 100));
-        int dec = Math.min(8, Math.max(2, new BigDecimal(String.valueOf(ultimo)).stripTrailingZeros().scale()));
+        int dec = Math.min(ultimo >= 100 ? 2 : ultimo >= 1 ? 4 : 8, Math.max(2, new BigDecimal(String.valueOf(ultimo)).stripTrailingZeros().scale()));
         String s = pct >= 0 ? "+" : "−";
+        if (corto || ultimo < 0.01) return s + numero(Math.abs(pct), 2, 2) + "%";
         return s + numero(dif, 2, dec) + " (" + s + numero(Math.abs(pct), 2, 2) + "%)";
     }
 

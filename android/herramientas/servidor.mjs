@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 
 let lista = ['BTCUSDT', 'ETHUSDT', 'XAUUSDT.P', 'SOLUSDT', 'HL:SP500', 'KR:EURUSD', 'BY:TSLAUSDT', 'PEPEUSDT', 'NOEXISTE', 'TV:BCBA:GGAL'];
 const PX = { BTCUSDT: [98420.5, 0.87], ETHUSDT: [3410.12, -1.2], SOLUSDT: [189.4, 2.31], XAUUSDT: [4512.3, 0.44], PEPEUSDT: [0.00001234, -3.05] };
-const tk = (s) => ({ symbol: s, lastPrice: String(PX[s][0] * (1 + Math.random() / 1e4)), priceChangePercent: String(PX[s][1]) });
+const tk = (s) => ({ symbol: s, lastPrice: (PX[s][0] * (1 + Math.random() / 1e4)).toFixed(PX[s][0] < 1 ? 8 : 2), priceChangePercent: String(PX[s][1]) });
 createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), [, host, ...p] = u.pathname.split('/'), ruta = p.join('/'), a = u.searchParams;
   const ok = (o, s = 200) => { console.log(new Date().toISOString().slice(11, 19), s, q.method, host, ruta, u.search); r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };

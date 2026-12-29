@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -38,6 +39,9 @@ public class Widget extends AppWidgetProvider {
         reloj(c, true);
         pintar(c, false);
         trabajar(c, false);
+    }
+    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
+        m.notifyAppWidgetViewDataChanged(id, R.id.lista);   // cambió de tamaño: entra más o menos texto
     }
     @Override public void onDisabled(Context c) { reloj(c, false); }
 

@@ -1,5 +1,6 @@
 package dev.pages.tradinglabjesus.widget;
 
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
@@ -10,17 +11,22 @@ import org.json.JSONObject;
 
 /** Las filas de la lista. */
 public class Filas extends RemoteViewsService {
-    @Override public RemoteViewsFactory onGetViewFactory(Intent i) { return new Fabrica(getApplicationContext()); }
+    @Override public RemoteViewsFactory onGetViewFactory(Intent i) { return new Fabrica(getApplicationContext(), Integer.parseInt(i.getData().getSchemeSpecificPart())); }
 
     static final class Fabrica implements RemoteViewsFactory {
         private final Context c;
+        private final int id;
+        private boolean angosto;
         private List<String> lista = new ArrayList<>();
         private JSONObject precios = new JSONObject();
 
-        Fabrica(Context c) { this.c = c; }
+        Fabrica(Context c, int id) { this.c = c; this.id = id; }
         @Override public void onCreate() { }
         @Override public void onDestroy() { }
-        @Override public void onDataSetChanged() { Datos d = new Datos(c); lista = d.lista(); precios = d.precios(); }
+        @Override public void onDataSetChanged() { Datos d = new Datos(c); lista = d.lista(); precios = d.precios();
+            int ancho = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+            angosto = ancho > 0 && ancho < 270;
+        }
         @Override public int getCount() { return lista.size(); }
         @Override public int getViewTypeCount() { return 1; }
         @Override public long getItemId(int i) { return i < lista.size() ? lista.get(i).hashCode() : i; }
@@ -39,7 +45,7 @@ public class Filas extends RemoteViewsService {
             if (x != null) {
                 double p = x.optDouble("p"), k = x.optDouble("c", 0);
                 v.setTextViewText(R.id.precio, Texto.precio(p));
-                v.setTextViewText(R.id.cambio, Texto.cambio(p, k));
+                v.setTextViewText(R.id.cambio, Texto.cambio(p, k, angosto));
                 v.setTextColor(R.id.cambio, c.getColor(k >= 0 ? R.color.sube : R.color.baja));
             } else {
                 v.setTextViewText(R.id.precio, "—");
