@@ -128,7 +128,7 @@ public class Widget extends AppWidgetProvider {
             boolean o = tema == Datos.OSCURO;
             int texto = c.getColor(o ? R.color.oscuro_texto : R.color.claro_texto), suave = c.getColor(o ? R.color.oscuro_suave : R.color.claro_suave);
             v.setInt(android.R.id.background, "setBackgroundResource", o ? R.drawable.fondo_oscuro : R.drawable.fondo_claro);
-            v.setInt(R.id.cabecera, "setBackgroundResource", o ? R.color.oscuro_cabecera : R.color.claro_cabecera);
+            v.setInt(R.id.cabecera, "setBackgroundResource", o ? R.drawable.cabecera_oscuro : R.drawable.cabecera_claro);
             v.setTextColor(R.id.titulo, texto);
             v.setTextColor(R.id.hora, suave);
             v.setTextColor(R.id.vacio, suave);
