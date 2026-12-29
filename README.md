@@ -67,6 +67,17 @@ No usa IA ni manda datos afuera: todo se calcula con las velas cargadas (bloques
 
 En el mismo menú están la **vista de tabla**, que se copia o se baja en CSV, y la **información del símbolo** con sus **métricas**.
 
+## Asistente con IA
+
+El botón **Asistente** del gráfico (en el celular también ••• → Asistente) abre un chat para preguntar por la estrategia en uso. Hay que haber entrado con un usuario.
+
+- **Qué ve la IA:** un resumen en texto con el activo, la temporalidad, las reglas y ajustes de la estrategia, el resultado del backtest, las últimas 10 operaciones, el diagnóstico y el último valor de los indicadores. No se mandan las velas ni el código. La app no guarda las preguntas ni las respuestas.
+- **Topes:** 50 preguntas por día por usuario, y un corte general a las 9.500 neuronas de las 10.000 gratis que da Cloudflare por día. Se renuevan a las 00:00 UTC.
+- **Activarlo, una sola vez:** en el proyecto de Cloudflare Pages, Settings → Bindings → Add → Workers AI, nombre de la variable `AI`, y volver a publicar. Sin eso, el panel avisa que falta.
+- **Modelos:** están en `MODELOS`, en `functions/api/ai.js`. Si Cloudflare retira el primero, usa el segundo. Los que se retiran se avisan en su [registro de cambios](https://developers.cloudflare.com/changelog/product/workers-ai/).
+
+El resumen lo arma el bloque `Asistente` de `index.html`.
+
 ## Comparar activos
 
 El botón ⊕ al lado del símbolo (en el celular, **⋯ → Comparar**) superpone otros activos sobre el gráfico. Cada uno puede ir en la misma escala en porcentaje, en una escala propia o en un panel aparte, con su color y estilo. Se guardan como los indicadores: se sincronizan y entran en las plantillas. La escala del precio (normal, logarítmica, porcentaje o base 100) se cambia ahí mismo o con el clic derecho sobre el gráfico.
