@@ -1,0 +1,19 @@
+<resources>
+    <string name="descripcion">Tu lista de seguimiento de Trading Lab, con el precio y la variación de 24 horas</string>
+    <color name="fondo">#0F0F0F</color>
+    <color name="panel">#1C1C1C</color>
+    <color name="texto">#DBDBDB</color>
+    <color name="suave">#8C8C8C</color>
+    <color name="sube">#089981</color>
+    <color name="baja">#F23645</color>
+    <color name="icono_fondo">#131722</color>
+    <color name="azul">#2962FF</color>
+    <dimen name="esquina">20dp</dimen>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/azul</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:navigationBarColor">@color/fondo</item>
+    </style>
+    <style name="Invisible" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

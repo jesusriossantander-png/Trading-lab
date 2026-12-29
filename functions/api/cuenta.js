@@ -122,7 +122,7 @@ export async function onRequest({ request, env }) {
     if (b.quitar) {
       // sin acceso en ningún dispositivo y sin avisos; sus datos quedan por si vuelve
       await db.batch([
-        db.prepare('UPDATE usuarios SET clave = NULL WHERE id = ?1').bind(id), db.prepare('DELETE FROM sesiones WHERE u = ?1').bind(id),
+        db.prepare('UPDATE usuarios SET clave = NULL WHERE id = ?1').bind(id), db.prepare('DELETE FROM sesiones WHERE u = ?1').bind(id), db.prepare('DELETE FROM widgets WHERE u = ?1').bind(id),
         db.prepare('DELETE FROM invitaciones WHERE u = ?1').bind(id), db.prepare('DELETE FROM push_subs WHERE u = ?1').bind(id)]);
       return json({ ok: true });
     }
