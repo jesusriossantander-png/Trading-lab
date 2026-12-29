@@ -61,7 +61,7 @@ En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del b
 
 ## Analizar un tramo
 
-Clic derecho en el gráfico → **Analizar un tramo**, o su botón en la barra de dibujo (en el celular, ••• → Analizar un tramo). Se marcan el inicio y el final, y los bordes se pueden mover después. El panel muestra qué pasó, qué hizo el precio después de tramos parecidos, las operaciones de la estrategia y las señales que no entraron, con el motivo, y los indicadores. Dos botones crean alertas en el máximo y el mínimo.
+Clic derecho en el gráfico → **Analizar un tramo**, o su botón en la barra de dibujo (en el celular, ••• → Analizar un tramo). Se marcan el inicio y el final, y los bordes se pueden mover después. El panel muestra qué pasó, qué hizo el precio después de tramos parecidos, las operaciones de la estrategia y las señales que no entraron, con el motivo, y los indicadores. También busca la **estructura** (máximos y mínimos crecientes o decrecientes, y si se rompió), **divergencias** normales y ocultas con el RSI 14, y **patrones**: doble techo y piso, hombro cabeza hombro, triángulos, cuñas, canales y rangos. Tocar uno lo dibuja. Son reglas fijas medidas en ATR (`Analisis.patrones`). Velas japonesas, Elliott y armónicos no se buscan. Dos botones crean alertas en el máximo y el mínimo.
 
 El análisis no usa IA ni manda datos afuera: todo se calcula con las velas cargadas (bloques `Analisis` y `Tramo` de `index.html`). Un tramo es parecido si la forma coincide (correlación de 0,85 o más) y el recorrido mide entre la mitad y el doble. El resultado se compara con lo que pasa desde cualquier vela, y con menos de 10 casos no se muestra porcentaje.
 

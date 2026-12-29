@@ -48,3 +48,31 @@ test('métricas: rendimientos por fecha, extremos del año y volumen', () => {
   cerca(r['7 días'], (499 / 491 - 1) * 100); assert.equal(m.max, 500); assert.equal(m.anio, true); cerca(r['En lo que va del año'], (499 / 137 - 1) * 100); cerca(m.volAyer, 20 / (310 / 30));
   const c = Object.fromEntries(medir(B.slice(-20), hoy).rend); assert.equal(c['30 días'], null); assert.equal(c['1 año'], null); assert.equal(medir(B.slice(-1), hoy).desvio, null);
 });
+
+// recorrido con giros en los precios dados, 10 velas por tramo; atr fijo para que las distancias sean fáciles de leer
+const camino = (P, paso = 10) => { const C = [P[0]]; for (let j = 1; j < P.length; j++) for (let i = 1; i <= paso; i++) C.push(P[j - 1] + (P[j] - P[j - 1]) * i / paso); return serie(C); };
+const pat = (P, rsi) => { const d = camino(P), n = d.c.length; return A.patrones(d, 0, n - 1, d.c.map((_, i) => rsi ? rsi(i) : 50), d.c.map(() => 1)); };
+test('estructura: alcista, bajista, lateral y su ruptura', () => {
+  const up = pat([100, 110, 105, 116, 111, 122, 119]); assert.equal(up.est.dir, 1); assert.equal(up.est.rompe, null);
+  assert.equal(pat([100, 90, 95, 84, 89, 78, 81]).est.dir, -1); assert.equal(pat([100, 110, 100, 110, 100, 110, 105]).est.dir, 0);
+  const x = pat([100, 110, 105, 116, 111, 122, 108]).est; assert.equal(x.dir, 1); assert.equal(x.rompe.s, -1); assert.equal(x.rompe.nivel, 111);
+});
+test('divergencias: sólo si el RSI va al revés que el precio', () => {
+  const P = [100, 110, 104, 114, 108], con = (r0, r1) => pat(P, (i) => i < 15 ? r0 : r1).div.filter(v => v.s < 0);
+  const v = con(70, 60); assert.equal(v.length, 1); assert.equal(v[0].oculta, false); assert.deepEqual(v[0].pts.map(p => p.i), [11, 31]); assert.equal(con(60, 70).length, 0); assert.equal(con(70, 69).length, 0);
+  const o = pat([120, 118, 110, 116, 106], (i) => i < 25 ? 40 : 60); assert.ok(o.div.every(q => q.s > 0 || q.oculta));
+});
+test('doble techo: confirmado, sin confirmar y anulado si lo supera', () => {
+  const f = (P) => pat(P).fig.filter(x => x.tipo === 'doble'), c = f([100, 110, 105, 110.2, 101]); assert.equal(c.length, 1); assert.equal(c[0].s, -1); assert.equal(c[0].cuello, 105); assert.ok(c[0].conf > 30);
+  assert.equal(f([100, 110, 105, 110.2, 107])[0].conf, null); assert.equal(f([100, 110, 105, 110.2, 107, 118, 112]).filter(x => x.s < 0).length, 0); assert.equal(f([100, 110, 105, 113, 101]).length, 0);
+  assert.equal(f([120, 110, 115, 110.2, 119])[0].s, 1);
+});
+test('hombro cabeza hombro, canal y triángulo', () => {
+  const h = pat([100, 110, 105, 115, 105.5, 110.5, 100]).fig; assert.equal(h.length, 1); assert.equal(h[0].tipo, 'hch'); assert.ok(h[0].conf);
+  assert.equal(pat([100, 110, 104, 114, 108, 118, 112, 122, 119]).lin.tipo, 'canal'); assert.equal(pat([100, 120, 102, 117, 105, 114, 108, 112]).lin.tipo, 'tri-sim');
+  assert.equal(pat([100, 120, 104, 120, 109, 120, 114, 118]).lin.tipo, 'tri-asc'); assert.equal(pat([100, 110, 100, 110, 100, 110, 105]).lin.tipo, 'rango');
+});
+test('no rompe con tramos cortos, planos o al borde de las velas', () => {
+  const d = serie(Array(60).fill(5)), z = d.c.map(() => null); assert.ok(A.patrones(d, 0, 9, z, z).corto); assert.ok(A.patrones(d, 0, 59, z, z).corto);
+  const x = A.patrones(d, 0, 59, z, d.c.map(() => 1)); assert.equal(x.est, null); assert.deepEqual(x.fig, []); assert.equal(x.lin, undefined);
+});
