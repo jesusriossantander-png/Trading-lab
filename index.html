@@ -8,6 +8,7 @@
      quien tiene la app abierta la compara con la suya y ve "Hay una versión nueva" con estos textos. Va acá, al principio, para leerla sin bajar toda la página. -->
 <script type="application/json" id="novedades">
 [
+  {"v": 15, "dia": "2026-12-29", "cambios": ["El Asistente ahora busca en tus velas cuándo pasó algo, por ejemplo un cruce de medias", "Muestra las fechas y el precio, y al tocar una la ves en el gráfico", "En Analizar un tramo, el botón Preguntarle al Asistente abre el chat sobre ese tramo"]},
   {"v": 14, "dia": "2026-12-29", "cambios": ["Asistente con IA gratis: preguntale por tu estrategia desde el botón del gráfico", "Ve el resultado del backtest que tenés en pantalla y lo explica en palabras simples", "Para usarlo hay que entrar con tu usuario. Hasta 50 preguntas por día"]},
   {"v": 13, "dia": "2026-12-28", "cambios": ["Comparar: 2 o 3 estrategias o temporalidades lado a lado, junto a comprar y mantener", "Todas se miden en las mismas fechas, con el mismo capital y la misma comisión"]},
   {"v": 12, "dia": "2026-12-28", "cambios": ["Analizar un tramo: marcalo en el gráfico y la app te cuenta qué pasó ahí", "Compara con tramos parecidos del pasado y muestra qué hizo tu estrategia", "Alertas en el máximo o el mínimo del tramo con un toque", "Clic derecho en el gráfico: vista de tabla, información del símbolo y métricas"]},
@@ -805,7 +806,9 @@ body.cel:has(>#tester:not(.collapsed)) .iabt,body.cel .drawsel:not([hidden])~.ia
 #iaDrawer .dhead .mini{margin-right:6px} #iaBody{display:flex;flex-direction:column;gap:10px;padding-top:12px;overscroll-behavior:contain}
 .iam{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere} .iam p{margin:0 0 8px} .iam ul{margin:0 0 8px;padding-left:18px} .iam>:last-child{margin-bottom:0}
 .iam.yo{align-self:flex-end;background:var(--blue);color:#fff;white-space:pre-wrap} .iam.ia{align-self:flex-start;background:var(--panel2)} .iam.mal{align-self:flex-start;border:1px solid var(--down)}
+.iatramo{display:flex;align-self:flex-start;border:1px solid var(--amber);border-radius:16px} .iatramo button{background:none;border:0;padding:7px 12px;text-align:left} .iatramo button+button{padding-left:4px;color:var(--muted)}
 .iasug{display:flex;flex-direction:column;gap:8px;align-items:flex-start} .iasug button{background:none;border:1px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left} .iasug button:hover{background:var(--panel2)}
+.iacasos{display:flex;flex-direction:column;margin:0 -6px 8px} .iacasos button{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:none;border:0;border-radius:6px;padding:7px 6px;font-size:13px;font-variant-numeric:tabular-nums} .iacasos button:hover{background:var(--line)} .iacasos small{grid-column:1/-1;color:var(--muted);font-size:12px} .iam .hint{color:var(--muted)}
 #iaForm{flex:none;border-top:1px solid var(--line);padding:10px 14px} #iaForm>div{display:flex;gap:8px;align-items:flex-end} #iaForm .btn{flex:none}
 #iaIn{flex:1;min-width:0;resize:none;height:60px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px} #iaIn:focus{border-color:var(--blue);outline:none} body.cel #iaIn{font-size:16px} #iaForm .hint{margin:8px 0 0}
 /* pantallas completas: lista y menú */
@@ -8703,7 +8706,7 @@ const Tramo = (() => {
       + sec('Qué pasó', () => kv('Máximo', `${fp(x.max)} · ${fdate(D.t[x.hi])}`) + kv('Mínimo', `${fp(x.min)} · ${fdate(D.t[x.lo])}`) + kv('Distancia entre los dos', n1(x.rango, 2) + '%') + kv('Mayor suba y mayor caída entre cierres', `<span class="pos">${pct(x.suba)}</span> / <span class="neg">${pct(x.caida)}</span>`)
         + kv('Velas que subieron y bajaron', `${x.verdes} / ${x.rojas}`) + (x.vol ? kv('Volumen', fvol(x.vol)) : '') + (x.compra !== null ? kv('Volumen comprador', n1(x.compra) + '%') : ''))
       + sec('Qué pasó otras veces', () => historia(a, b)) + sec('Tu estrategia en este tramo', () => estrategia(a, b)) + sec('Tus indicadores', () => indicadores(a, b))
-      + `<div class="datarow" style="margin-top:14px"><button class="btn ghost" data-otro>Marcar otro tramo</button><button class="btn ghost" data-tabla>Ver en tabla</button></div>
+      + `<button class="btn" style="width:100%;margin-top:16px" data-ia>Preguntarle al Asistente</button><div class="datarow" style="margin-top:10px"><button class="btn ghost" data-otro>Marcar otro tramo</button><button class="btn ghost" data-tabla>Ver en tabla</button></div>
       <p class="hint">Cuentas hechas en la app con las velas cargadas. ${b === D.t.length - 1 ? 'La última vela puede no haber cerrado. ' : ''}No es una recomendación.</p>`;
     cuerpo.scrollTop = y;
   }
@@ -8712,23 +8715,93 @@ const Tramo = (() => {
     if (d.al) { q.disabled = true; const ok = await Alerts.rapida(d.al, +d.v); if (ok) q.textContent = 'Alerta creada'; else q.disabled = false; }
     if (d.ver) { const n = R.b - R.a + 1, s = +d.ver, m = Math.max(10, n); main.timeScale().setVisibleLogicalRange({ from: s - m * .5, to: s + n * 2 + m * (esCel() ? .5 : 1.2) }); Draw.tramo([D.t[s], D.t[s + n - 1]], true); $('[data-vuelve]', cuerpo).hidden = false; }
     if (d.vuelve !== undefined) { const n = R.b - R.a + 1, m = Math.max(20, n); main.timeScale().setVisibleLogicalRange({ from: R.a - m * .5, to: R.b + m }); Draw.tramo([R.t0, R.t1]); q.hidden = true; setTimeout(aLaVista, 60); }
+    if (d.ia !== undefined) return Asistente.abrir({ sym: R.sym, tf: R.tf, src: R.src, t0: R.t0, t1: R.t1, texto: texto() });
     if (d.otro !== undefined) { closeDrawers(); Draw.setTool('tramo'); }
     if (d.tabla !== undefined) Tabla.abrir(R.a, R.b);
   });
+  // lo mismo que muestra el panel, en texto, para el Asistente
+  function texto() {
+    const t = (e) => e.textContent.replace(/\s+/g, ' ').trim(), L = [$('.tr-fechas', cuerpo), $('.tr-frase', cuerpo)].filter(Boolean).map(t);
+    $$('section', cuerpo).forEach(s => {
+      L.push('· ' + t($('h3', s)));
+      $$('.kv, .tr-it, p, .tr-casos button[data-ver]', s).forEach(e => L.push('- ' + (e.matches('.kv, .tr-it, button') ? [...e.children].map(t).join(': ') : t(e))));
+    });
+    return L.join('\n').slice(0, 3000);
+  }
   return { abrir, recargar };
 })();
 
+/* ---------- Buscar en las velas cuándo se cumplieron una o más condiciones ----------
+   Lo usa el Asistente: la IA traduce la pregunta a condiciones y acá se hacen las cuentas. Lo prueba tests/buscar.test.mjs. */
+/* buscar:inicio */
+const Buscar = (() => {
+  const ok = (v) => typeof v === 'number' && isFinite(v), previo = (L) => L.map((_, i) => i ? L[i - 1] : null);
+  // clave: [largo de fábrica (0: no lleva), nombre, cuentas]
+  const SER = {
+    precio: [0, 'el precio', (d) => d.c], apertura: [0, 'la apertura', (d) => d.o], maximo: [0, 'el máximo de la vela', (d) => d.h], minimo: [0, 'el mínimo de la vela', (d) => d.l], volumen: [0, 'el volumen', (d) => d.v],
+    ema: [21, 'la EMA', (d, n) => TA.ema(d.c, n)], sma: [50, 'la SMA', (d, n) => TA.sma(d.c, n)], rsi: [14, 'el RSI', (d, n) => TA.rsi(d.c, n)],
+    macd: [0, 'el MACD', (d) => TA.macd(d.c, 12, 26, 9).macd], macd_senal: [0, 'la señal del MACD', (d) => TA.macd(d.c, 12, 26, 9).signal],
+    adx: [14, 'el ADX', (d, n) => TA.dmi(d.h, d.l, d.c, n, n).adx], atr: [14, 'el ATR', (d, n) => TA.atr(d.h, d.l, d.c, n)],
+    bb_sup: [20, 'la banda superior de Bollinger', (d, n) => TA.bb(d.c, n, 2).upper], bb_inf: [20, 'la banda inferior de Bollinger', (d, n) => TA.bb(d.c, n, 2).lower],
+    estocastico: [14, 'el estocástico', (d, n) => TA.stoch(d.h, d.l, d.c, n, 1, 3).k], volumen_medio: [20, 'el volumen promedio', (d, n) => TA.sma(d.v, n)],
+    max_previo: [20, 'el máximo previo', (d, n) => previo(TA.highest(d.h, n))], min_previo: [20, 'el mínimo previo', (d, n) => previo(TA.lowest(d.l, n))],
+  };
+  const OPS = { cruza_arriba: 'cruza hacia arriba', cruza_abajo: 'cruza hacia abajo', cruza: 'cruza', mayor: 'está por encima de', menor: 'está por debajo de' };
+  const MAL = 'No pude armar esa búsqueda. Puedo buscar con el precio, el volumen, medias, RSI, MACD, ADX, ATR, Bollinger, estocástico y máximos o mínimos previos.';
+  function lado(d, x) {
+    const num = typeof x === 'number' ? x : typeof x === 'string' && /^-?\d+(\.\d+)?$/.test(x.trim()) ? +x : null;
+    if (num !== null) return { num, nombre: num.toLocaleString('es-AR'), en: () => num };
+    const m = /^([a-z_]+)(?::(\d+))?$/.exec(String(x).trim().toLowerCase()), s = m && Object.hasOwn(SER, m[1]) && SER[m[1]]; if (!s) throw new Error(MAL);
+    const n = s[0] ? +(m[2] || s[0]) : 0; if (s[0] && (n < 1 || n > 1000)) throw new Error(MAL);
+    const L = s[2](d, n); return { clave: m[1], nombre: s[1] + (n ? ' ' + n : ''), en: (i) => L[i] };
+  }
+  const fecha = (f) => { if (f === undefined || f === null || f === '') return null; const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(f); if (!m) throw new Error('No entendí las fechas del período.'); return [+m[1], +m[2] - 1, +m[3]]; };
+  /* d: las velas en columnas. utc: las velas duran un día o más, y su fecha es la de UTC.
+     tramo: [desde, hasta] en ms, con la última vela incluida; manda sobre las fechas.
+     Con un cruce, cuenta las velas donde pasó y se cumplía lo demás. Sin cruces, junta las velas seguidas en períodos. */
+  function hacer(d, q, utc = false, tramo = null) {
+    if (!q || !Array.isArray(q.condiciones) || !q.condiciones.length || q.condiciones.length > 4) throw new Error(MAL);
+    const C = q.condiciones.map(c => { if (!c || !Object.hasOwn(OPS, c.op)) throw new Error(MAL); return { op: c.op, a: lado(d, c.a), b: lado(d, c.b) }; });
+    const ms = (f, mas) => f === null ? null : utc ? Date.UTC(f[0], f[1], f[2] + mas) : new Date(f[0], f[1], f[2] + mas).getTime();
+    const t0 = tramo ? tramo[0] : ms(fecha(q.desde), 0) ?? -Infinity, t1 = tramo ? tramo[1] + 1 : ms(fecha(q.hasta), 1) ?? Infinity, cruce = C.some(c => c.op.startsWith('cruza'));
+    const cumple = (c, i) => {
+      const a = c.a.en(i), b = c.b.en(i); if (!ok(a) || !ok(b)) return false;
+      if (c.op === 'mayor') return a > b; if (c.op === 'menor') return a < b;
+      if (!i) return false; const x = c.a.en(i - 1), y = c.b.en(i - 1); if (!ok(x) || !ok(y)) return false;
+      const sube = x <= y && a > b, baja = x >= y && a < b; return c.op === 'cruza_arriba' ? sube : c.op === 'cruza_abajo' ? baja : sube || baja;
+    };
+    const casos = []; let velas = 0, miradas = 0, antes = -2;
+    for (let i = 0; i < d.t.length; i++) {
+      if (d.t[i] < t0 || d.t[i] >= t1) continue; miradas++;
+      if (!C.every(c => cumple(c, i))) continue; velas++;
+      if (!cruce && antes === i - 1) casos[casos.length - 1].b = i; else casos.push({ a: i, b: i }); antes = i;
+    }
+    const y = C.map(c => `${c.a.nombre} ${OPS[c.op]} ${c.b.nombre}`), frase = y.length > 1 ? y.slice(0, -1).join(', ') + ' y ' + y[y.length - 1] : y[0];
+    // los valores que ayudan a comprobarlo, sin repetir y sin el precio
+    const ver = [...new Map(C.flatMap(c => [c.a, c.b]).filter(s => s.clave && s.clave !== 'precio').map(s => [s.nombre, s])).values()].slice(0, 3);
+    return { frase: frase[0].toUpperCase() + frase.slice(1), cruce, casos, velas, miradas, ver };
+  }
+  return { hacer };
+})();
+/* buscar:fin */
+
 /* ---------- Asistente con IA ----------
    Le manda a functions/api/ai.js la pregunta y un resumen de lo que se ve: nunca las velas ni el código de la estrategia.
+   Si la pregunta es cuándo pasó algo, vuelve traducida a condiciones y Buscar hace las cuentas acá.
    La charla vive en esta pestaña y se borra al cerrarla. */
 const Asistente = (() => {
   const dr = $('#iaDrawer'), cuerpo = $('#iaBody'), inp = $('#iaIn'), ULT = 10;
-  const SUG = ['¿Qué tan buena es esta estrategia?', '¿Cuál es su mayor riesgo?', '¿Le gana a comprar y mantener?', '¿Qué me conviene probar para mejorarla?'];
-  let L = [], pensando = false, quedan = null, lista = null, vez = 0;   // L: { de: 'yo' | 'ia' | 'mal', t }
+  const SUG = ['¿Qué tan buena es esta estrategia?', '¿Cuál es su mayor riesgo?', '¿Le gana a comprar y mantener?', '¿Qué me conviene probar para mejorarla?', '¿Cuándo el precio cruzó la EMA 21 con el RSI arriba de 50?'];
+  const SUGT = ['¿Qué pasó en este tramo?', '¿Por qué mi estrategia entró o no entró acá?', '¿Qué pasó otras veces después de algo así?', '¿Cuándo el precio cruzó la EMA 21 en este tramo?'];
+  let L = [], pensando = false, quedan = null, lista = null, vez = 0, marca = 0, tramo = null;   // tramo: el que se mandó desde Analizar un tramo. L: { de: 'yo' | 'ia' | 'mal', t, h? }
   const n = (v, k = 2) => typeof v === 'number' && isFinite(v) ? v.toLocaleString('es-AR', { maximumFractionDigits: k }) : v === Infinity ? 'infinito (sin pérdidas)' : 'sin dato';
+  // el tramo vale mientras el gráfico sea el mismo
+  const hayTramo = () => { if (tramo && (tramo.sym !== S.symbol || tramo.tf !== S.tf || tramo.src !== S.src)) tramo = null; return !!tramo; };
+  const abierto = () => dr.classList.contains('open'), marcar = () => Draw.tramo(hayTramo() && abierto() ? [tramo.t0, tramo.t1] : null, true);
+  const cuando = (t) => (TFMS[S.tf] || 0) >= 864e5 ? new Date(t).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: '2-digit' }) : fdate(t);
   // el resumen, en texto: es lo único que la IA sabe
   function resumen() {
-    const o = [`Activo: ${S.symbol.replace(/^TV:/, '')} · temporalidad: ${tfLbl(S.tf)}`];
+    const hoy = new Date(), o = [`Hoy: ${new Date(hoy - hoy.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}`, `Activo: ${S.symbol.replace(/^TV:/, '')} · temporalidad: ${tfLbl(S.tf)}`];
     if (isTV(S.symbol) && S.src !== 'csv') return o.concat('De este activo sólo está el gráfico de TradingView: la app no tiene sus velas, ni indicadores, ni backtest.').join('\n');
     if (!D || !D.t.length) return o.concat('Todavía no hay velas cargadas.').join('\n');
     const u = D.t.length - 1, desde = Math.max(0, u - 100), alto = Math.max(...D.h.slice(desde)), bajo = Math.min(...D.l.slice(desde));
@@ -8736,6 +8809,7 @@ const Asistente = (() => {
     const I = [...overlaySeries.map(x => [x.inst, x.out]), ...panes.flatMap(p => p.items.map(x => [p.inst, x.out]))].filter(([i, x]) => i.type !== 'cmp' && !x.noLegend && !x.aux && Array.isArray(x.data) && TA.isNum(x.data[u])).slice(0, 12)
       .map(([i, x]) => { const a = i.type === 'user' ? (IndLib.find(q => q.id === i.def) || {}).name || 'Indicador propio' : IND[i.type].short; return `${a}${x.title && x.title !== a ? ' ' + x.title : ''}: ${outVal(x, u)}`; });
     if (I.length) o.push('Indicadores en el gráfico, último valor: ' + I.join('; '));
+    if (hayTramo()) o.push('', 'TRAMO MARCADO POR EL USUARIO, analizado por la app:', tramo.texto, 'FIN DEL TRAMO');
     const r = S.result; if (!r) return o.concat('La estrategia no tiene un resultado: puede tener un error o faltar velas.').join('\n');
     const s = r.stats, a = r.openTrade, total = s.net + (a ? a.unrealized : 0), P = palabras(S.mode, S.strat, S.cfg), lado = (t) => t.side === 1 ? 'largo' : 'corto';
     o.push('', `Estrategia en uso: ${Lib.name() || 'sin guardar'}${Lib.name() && Lib.dirty() ? ' (con cambios sin guardar)' : ''}`, 'Reglas: ' + P.frase, ...P.avisos.map(x => 'Aviso: ' + x));
@@ -8747,7 +8821,31 @@ const Asistente = (() => {
     o.push(a ? `Operación abierta: ${lado(a)} desde el ${fdate(a.entryTime)} a ${fp(a.entry)}, resultado ${money(a.unrealized)}, stop ${fp(a.sl)}, objetivo ${fp(a.tp)}` : 'Operación abierta: ninguna');
     if (r.trades.length) o.push(`Últimas ${Math.min(ULT, r.trades.length)} operaciones, de la más vieja a la más nueva:`, ...r.trades.slice(-ULT).map(t => `- ${lado(t)}, ${fdate(t.entryTime)} a ${fp(t.entry)} → ${fdate(t.exitTime)} a ${fp(t.exit)}: ${pct(t.pnlPct)}${t.reason ? `, salió por ${t.reason}` : ''}`));
     try { const x = document.createElement('div'); x.innerHTML = diagnose(r); o.push('', 'Diagnóstico de la app:', ...$$('li span', x).map(e => '- ' + e.textContent)); } catch {}
-    return o.join('\n').slice(0, 6000);
+    return o.join('\n').slice(0, 9000);
+  }
+  // busca y arma la respuesta: h es lo que se ve y t lo que recuerda la IA para la próxima pregunta
+  const VISTAS = 8;
+  function buscar(q) {
+    if (!D || !D.t.length || (isTV(S.symbol) && S.src !== 'csv')) throw new Error('De este activo la app no tiene velas para buscar.');
+    if (q.tramo && !hayTramo()) throw new Error('Ya no hay un tramo marcado. Marcalo de nuevo y volvé a preguntar.');
+    const dia = (TFMS[S.tf] || 0) >= 864e5, f = (i) => cuando(D.t[i]);
+    const r = Buscar.hacer(D, q, dia, q.tramo ? [tramo.t0, tramo.t1] : null), k = r.casos.length, u = D.t.length - 1, per = (c) => c.a === c.b ? f(c.a) : `${f(c.a)} → ${f(c.b)}`;
+    const val = (s, i) => { const v = s.en(i); return TA.isNum(v) ? `${s.nombre.replace(/^(el|la) /, '')}: ${/^volumen/.test(s.clave) ? fvol(v) : /^(rsi|adx|estocastico)$/.test(s.clave) ? n(v, 1) : fp(v)}` : ''; };
+    const donde = q.tramo ? 'el tramo marcado' : q.desde || q.hasta ? 'el período que pediste' : `las ${n(u + 1)} velas cargadas`, veces = k === 1 ? '1 vez' : `${n(k)} veces`;
+    const dice = !r.miradas ? `No hay velas cargadas de ese período. Las que hay van del ${f(0)} al ${f(u)}.` : !k ? `No pasó ninguna vez en ${donde}, en ${tfLbl(S.tf)}.`
+      : r.cruce ? `Pasó ${veces} en ${donde}, en ${tfLbl(S.tf)}. La última fue el ${f(r.casos[k - 1].a)}, con cierre en ${fp(D.c[r.casos[k - 1].a])}.` : `Se cumplió ${veces} en ${donde}, en ${tfLbl(S.tf)}: ${n(r.velas)} velas en total. ${r.casos[k - 1].b === u ? `Se cumple ahora, desde el ${f(r.casos[k - 1].a)}.` : `La última terminó el ${f(r.casos[k - 1].b)}.`}`;
+    const L = r.casos.slice(-VISTAS).reverse(), abierta = k && r.casos[k - 1].b === u;
+    const h = `<p><b>${esc(r.frase)}</b></p><p>${esc(dice)}</p>` + (k ? `<div class="iacasos">${L.map(c => `<button data-vela="${D.t[c.a]}" data-hasta="${D.t[c.b]}"><span>${esc(per(c))}${c.b === u ? ' *' : ''}</span><b>${esc(fp(D.c[c.a]))}</b><small>${esc(r.ver.map(s => val(s, c.a)).filter(Boolean).join(' · '))}</small></button>`).join('')}</div>
+      <p class="hint">${k > VISTAS ? `Se ven las últimas ${VISTAS}. ` : ''}Tocá una para verla en el gráfico.${abierta ? ' * La última vela puede no haber cerrado.' : ''}</p>` : '') + '<p class="hint">Lo calculó la app con tus velas; la IA sólo interpretó la pregunta.</p>';
+    return { h, sym: S.symbol, tf: S.tf, t: `BUSCAR: ${JSON.stringify(q)}\n[La app mostró: ${dice}${k ? ' Últimas: ' + L.map(c => `${per(c)} a ${fp(D.c[c.a])}`).join('; ') : ''}]`.slice(0, 2500) };
+  }
+  // lleva el gráfico hasta esas velas
+  function mostrar(m, t0, t1) {
+    if (m.sym !== S.symbol || m.tf !== S.tf) { Alerts.toast('Es de otro gráfico', `Volvé a ${m.sym} en ${tfLbl(m.tf)} para verlo.`, ''); return; }
+    const a = D.t.indexOf(t0), b = D.t.indexOf(t1); if (a < 0 || b < 0) return;
+    const w = Math.max(60, (b - a + 1) * 1.6), c = (a + b) / 2; if (esCel()) { closeDrawers(); Cel.ir('grafico'); }
+    main.timeScale().setVisibleLogicalRange({ from: c - w / 2, to: c + w / 2 }); Draw.tramo([D.t[Math.max(0, a === b ? a - 1 : a)], D.t[b]], true);
+    clearTimeout(marca); marca = setTimeout(() => { marca = 0; if (!$('#tramoDrawer').classList.contains('open')) marcar(); }, 6000);
   }
   // negrita, listas y párrafos; todo lo demás se muestra como texto
   function formato(t) {
@@ -8762,33 +8860,36 @@ const Asistente = (() => {
     const s = LabSync.status(), dentro = s.on && !s.fuera;
     cuerpo.innerHTML = !dentro ? '<p>Para usar el asistente, entrá con tu usuario: las preguntas gratis de cada día se reparten entre las personas con acceso.</p><button class="btn" data-entrar>Entrar</button>'
       : lista === false ? '<p>El asistente todavía no está activado en Cloudflare. Falta vincular Workers AI al proyecto.</p>'
-      : (L.length ? '' : `<p>Preguntame por la estrategia que tenés en el gráfico. Veo el resultado del backtest, no tus velas ni tu código.</p><div class="iasug">${SUG.map(x => `<button data-sug>${x}</button>`).join('')}</div>`)
-        + L.map(m => `<div class="iam ${m.de}">${m.de === 'ia' ? formato(m.t) : esc(m.t)}</div>`).join('') + (pensando ? '<div class="iam ia">Pensando…</div>' : '');
+      : (hayTramo() ? `<div class="iatramo"><button data-tramo title="Volver al análisis">Tramo: ${esc(cuando(tramo.t0))} → ${esc(cuando(tramo.t1))}</button><button data-sintramo aria-label="Dejar de preguntar por el tramo">×</button></div>` : '')
+        + (L.length ? '' : tramo ? '<p>Preguntame por el tramo que marcaste. La IA recibe el análisis que viste recién, no tus velas.</p>' : `<p>Preguntame por la estrategia que tenés en el gráfico. También busco en tus velas cuándo pasó algo con el precio o los indicadores. La IA recibe el resultado del backtest, no tus velas ni tu código.</p>`)
+        + L.map((m, i) => `<div class="iam ${m.de}" data-i="${i}">${m.h ? m.h : m.de === 'ia' ? formato(m.t) : esc(m.t)}</div>`).join('') + (pensando ? '<div class="iam ia">Pensando…</div>' : !L.length || (tramo && tramo.n === L.length) ? `<div class="iasug">${(tramo ? SUGT : SUG).map(x => `<button data-sug>${x}</button>`).join('')}</div>` : '');
     $('#iaForm').hidden = !dentro || lista === false; $('#iaNueva').hidden = !L.length; $('#iaGo').disabled = pensando || quedan === 0;
     $('#iaQuedan').textContent = quedan === null ? '' : quedan === 1 ? 'Te queda 1 pregunta hoy. ' : `Te quedan ${quedan} preguntas hoy. `;
     // una respuesta larga se lee desde el principio
     const z = cuerpo.lastElementChild; if (L.length && z) cuerpo.scrollTop = z.offsetTop - cuerpo.offsetTop - 60;
   }
-  async function abrir() {
-    openDrawer('#iaDrawer'); if (!esCel()) { $('#scrim').hidden = true; setTimeout(() => inp.focus(), 60); }   // en PC el gráfico se sigue usando
+  async function abrir(t) {
+    if (t) tramo = { ...t, n: L.length };
+    openDrawer('#iaDrawer'); setTimeout(marcar, 0); if (!esCel()) { $('#scrim').hidden = true; setTimeout(() => inp.focus(), 60); }   // en PC el gráfico se sigue usando
     pintar(); if (!LabSync.status().on) return;
     try { const r = await LabSync.api('api/ai'); lista = r.lista; quedan = r.quedan; } catch (e) { if (e.code === 'none') lista = false; }
     if (!pensando) pintar();
   }
   async function preguntar(t) {
     t = t.trim(); if (!t || pensando || quedan === 0) return;
-    const id = ++vez, M = [...L.filter((m, i) => m.de !== 'mal' && !(L[i + 1] && L[i + 1].de === 'mal')), { de: 'yo', t }].slice(-7);   // lo que falló no se repite
+    const id = ++vez, M = [...L.filter((m, i) => m.de !== 'mal' && !(L[i + 1] && L[i + 1].de === 'mal')), { de: 'yo', t }].slice(-7).map(({ de, t }) => ({ de, t }));   // lo que falló no se repite
     L.push({ de: 'yo', t }); inp.value = ''; pensando = true; pintar(); let m;
-    try { const r = await LabSync.api('api/ai', { contexto: resumen(), mensajes: M }, 60000); quedan = r.quedan; m = { de: 'ia', t: r.texto }; }
+    try { const r = await LabSync.api('api/ai', { contexto: resumen(), mensajes: M }, 60000); quedan = r.quedan; if (r.buscar) try { m = { de: 'ia', ...buscar(r.buscar) }; } catch (e) { m = { de: 'ia', t: e.message }; } else m = { de: 'ia', t: r.texto }; }
     catch (e) { m = { de: 'mal', t: e.code === 'net' ? 'No hubo respuesta. Revisá la conexión y probá de nuevo.' : e.message }; if (id === vez && !inp.value) inp.value = t; }
     if (id !== vez) return;   // mientras tanto se empezó otra charla
     pensando = false; L.push(m); pintar();
   }
-  $('#iaBt').onclick = abrir;
+  new MutationObserver(() => { if (!abierto() && !marca && !$('#tramoDrawer').classList.contains('open')) Draw.tramo(null); }).observe(dr, { attributes: true, attributeFilter: ['class'] });
+  $('#iaBt').onclick = () => abrir();
   $('#iaNueva').onclick = () => { vez++; L = []; pensando = false; inp.value = ''; pintar(); };
   $('#iaForm').onsubmit = (e) => { e.preventDefault(); preguntar(inp.value); };
   inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !esCel()) { e.preventDefault(); preguntar(inp.value); } };
-  cuerpo.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('sug' in b.dataset) preguntar(b.textContent); if ('entrar' in b.dataset) $('#openData').click(); });
+  cuerpo.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('sug' in b.dataset) preguntar(b.textContent); if (b.dataset.vela) mostrar(L[+b.closest('.iam').dataset.i], +b.dataset.vela, +b.dataset.hasta); if ('tramo' in b.dataset && hayTramo()) Tramo.abrir(tramo.t0, tramo.t1); if ('sintramo' in b.dataset) { tramo = null; marcar(); pintar(); } if ('entrar' in b.dataset) $('#openData').click(); });
   return { abrir, resumen };
 })();
 

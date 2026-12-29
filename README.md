@@ -63,7 +63,7 @@ En el código, todo lo de esta vista cuelga de la clase `cel` del `body` y del b
 
 Clic derecho en el gráfico → **Analizar un tramo**, o su botón en la barra de dibujo (en el celular, ••• → Analizar un tramo). Se marcan el inicio y el final, y los bordes se pueden mover después. El panel muestra qué pasó, qué hizo el precio después de tramos parecidos, las operaciones de la estrategia y las señales que no entraron, con el motivo, y los indicadores. Dos botones crean alertas en el máximo y el mínimo.
 
-No usa IA ni manda datos afuera: todo se calcula con las velas cargadas (bloques `Analisis` y `Tramo` de `index.html`). Un tramo es parecido si la forma coincide (correlación de 0,85 o más) y el recorrido mide entre la mitad y el doble. El resultado se compara con lo que pasa desde cualquier vela, y con menos de 10 casos no se muestra porcentaje.
+El análisis no usa IA ni manda datos afuera: todo se calcula con las velas cargadas (bloques `Analisis` y `Tramo` de `index.html`). Un tramo es parecido si la forma coincide (correlación de 0,85 o más) y el recorrido mide entre la mitad y el doble. El resultado se compara con lo que pasa desde cualquier vela, y con menos de 10 casos no se muestra porcentaje.
 
 En el mismo menú están la **vista de tabla**, que se copia o se baja en CSV, y la **información del símbolo** con sus **métricas**.
 
@@ -72,6 +72,8 @@ En el mismo menú están la **vista de tabla**, que se copia o se baja en CSV, y
 El botón **Asistente** del gráfico (en el celular también ••• → Asistente) abre un chat para preguntar por la estrategia en uso. Hay que haber entrado con un usuario.
 
 - **Qué ve la IA:** un resumen en texto con el activo, la temporalidad, las reglas y ajustes de la estrategia, el resultado del backtest, las últimas 10 operaciones, el diagnóstico y el último valor de los indicadores. No se mandan las velas ni el código. La app no guarda las preguntas ni las respuestas.
+- **Cuándo pasó algo:** para preguntas como "¿cuándo el precio cruzó la EMA 21 con el RSI arriba de 50?", la IA traduce la pregunta a condiciones y la app busca las fechas en las velas cargadas (bloque `Buscar` de `index.html`). Hasta 4 condiciones en la misma vela, con precio, volumen, medias, RSI, MACD, ADX, ATR, Bollinger, estocástico y máximos o mínimos previos. Una serie nueva va en `SER` y en las indicaciones de `functions/api/ai.js`.
+- **Sobre un tramo:** en Analizar un tramo, **Preguntarle al Asistente** abre el chat con el texto de ese análisis. Las búsquedas también se pueden limitar al tramo.
 - **Topes:** 50 preguntas por día por usuario, y un corte general a las 9.500 neuronas de las 10.000 gratis que da Cloudflare por día. Se renuevan a las 00:00 UTC.
 - **Activarlo, una sola vez:** en el proyecto de Cloudflare Pages, Settings → Bindings → Add → Workers AI, nombre de la variable `AI`, y volver a publicar. Sin eso, el panel avisa que falta.
 - **Modelos:** están en `MODELOS`, en `functions/api/ai.js`. Si Cloudflare retira el primero, usa el segundo. Los que se retiran se avisan en su [registro de cambios](https://developers.cloudflare.com/changelog/product/workers-ai/).
